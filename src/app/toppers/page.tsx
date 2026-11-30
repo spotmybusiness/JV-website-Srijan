@@ -8,9 +8,25 @@ import type { PlaceholderId } from '@/lib/media/placeholders';
 export const revalidate = 300;
 export const metadata = { title: 'Board Toppers & State Merit Rankers' };
 
+function formatRankOrdinal(rank: number): string {
+  const mod100 = rank % 100;
+  if (mod100 >= 11 && mod100 <= 13) return `${rank}th`;
+  switch (rank % 10) {
+    case 1:
+      return `${rank}st`;
+    case 2:
+      return `${rank}nd`;
+    case 3:
+      return `${rank}rd`;
+    default:
+      return `${rank}th`;
+  }
+}
+
 export default async function ToppersPage() {
   const toppers = await getPublicToppers();
   const fallbackSlots: PlaceholderId[] = [
+    'TOPPER_SWAPNONIL_NATH',
     'TOPPER_SRIJA_UPADHYAY',
     'TOPPER_SOUDEEP_BHADRA',
     'TOPPER_SUCHISMITA_KARMAKAR',
@@ -28,13 +44,13 @@ export default async function ToppersPage() {
           </h1>
           <p className="mt-3 max-w-2xl text-sm text-[#FFF8E7]/85 sm:text-base">
             Celebrating Jadavpur Vidyapith scholars who earned top state ranks in Madhyamik and
-            Higher Secondary board examinations.
+            Higher Secondary board examinations and went on to premier institutions.
           </p>
         </div>
       </section>
 
       <section className="mx-auto max-w-7xl px-4 py-14 sm:px-6">
-        <div className="grid gap-8 md:grid-cols-3">
+        <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
           {toppers.map((topper, idx) => {
             const slot =
               (topper.placeholder_id as PlaceholderId | undefined) ??
@@ -44,20 +60,20 @@ export default async function ToppersPage() {
                 key={topper.id}
                 className="flex flex-col overflow-hidden rounded-2xl border border-[#438BC4]/25 bg-[#FFF8E7]/40 shadow-sm"
               >
-                <div className="relative h-72 w-full">
+                <div className="relative aspect-[3/4] w-full">
                   <SchoolImagePlaceholder
                     placeholderId={slot}
                     overrideSrc={topper.photo_path}
                     className="h-full w-full"
                   />
                   {topper.state_rank && (
-                    <div className="absolute right-3 top-3 inline-flex items-center gap-1 rounded-full bg-[#12284B] px-3 py-1 text-xs font-bold text-[#FFF8E7]">
+                    <div className="absolute right-3 top-3 inline-flex items-center gap-1 rounded-full bg-[#12284B]/90 px-3 py-1 text-xs font-bold text-[#FFF8E7] shadow backdrop-blur-xs">
                       <Award className="h-3.5 w-3.5 text-[#8CC1E9]" aria-hidden="true" />
-                      <span>{topper.state_rank}th in West Bengal</span>
+                      <span>{formatRankOrdinal(topper.state_rank)} in West Bengal</span>
                     </div>
                   )}
                 </div>
-                <div className="flex flex-1 flex-col p-6">
+                <div className="flex flex-1 flex-col p-5">
                   <div className="flex items-center justify-between gap-2">
                     <Badge variant="default">
                       {topper.exam_type === 'hs' ? 'Higher Secondary (XII)' : 'Madhyamik (X)'}{' '}
@@ -67,16 +83,16 @@ export default async function ToppersPage() {
                       <span className="text-xs font-bold text-[#0055A0]">{topper.percentage}%</span>
                     )}
                   </div>
-                  <h2 className="mt-3 font-editorial text-2xl font-bold text-[#12284B]">
+                  <h2 className="mt-3 font-editorial text-xl font-bold text-[#12284B]">
                     {topper.student_name}
                   </h2>
                   {topper.secondary_achievement && (
-                    <p className="mt-1 text-xs font-semibold text-[#438BC4]">
+                    <p className="mt-1 text-xs font-semibold leading-relaxed text-[#438BC4]">
                       {topper.secondary_achievement}
                     </p>
                   )}
                   {topper.message && (
-                    <blockquote className="mt-4 flex gap-2 text-sm italic leading-relaxed text-[#12284B]/80">
+                    <blockquote className="mt-4 flex gap-2 text-xs italic leading-relaxed text-[#12284B]/80">
                       <Quote className="mt-0.5 h-4 w-4 shrink-0 text-[#0055A0]" aria-hidden="true" />
                       <span>&ldquo;{topper.message}&rdquo;</span>
                     </blockquote>

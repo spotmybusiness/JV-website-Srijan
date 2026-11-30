@@ -210,9 +210,13 @@ export function HomeTourChapters({
               </Link>
             </div>
 
-            <div className="mt-10 grid gap-6 md:grid-cols-3">
-              {toppers.slice(0, 3).map((topper, index) => {
+            <div className="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+              {(toppers.filter((t) => Boolean(t.message)).length >= 4
+                ? toppers.filter((t) => Boolean(t.message)).slice(0, 4)
+                : toppers.slice(0, 4)
+              ).map((topper, index) => {
                 const fallbackSlots: PlaceholderId[] = [
+                  'TOPPER_SWAPNONIL_NATH',
                   'TOPPER_SRIJA_UPADHYAY',
                   'TOPPER_SOUDEEP_BHADRA',
                   'TOPPER_SUCHISMITA_KARMAKAR',
@@ -226,7 +230,7 @@ export function HomeTourChapters({
                     key={topper.id}
                     className="flex flex-col overflow-hidden rounded-2xl border border-[#438BC4]/25 bg-white shadow-sm"
                   >
-                    <div className="relative h-64 w-full">
+                    <div className="relative aspect-[3/4] w-full">
                       <SchoolImagePlaceholder
                         placeholderId={slot}
                         overrideSrc={topper.photo_path}
@@ -327,7 +331,8 @@ export function HomeTourChapters({
                   <SchoolImagePlaceholder
                     placeholderId={slot}
                     overrideSrc={member.photo_path}
-                    className="h-56 w-full"
+                    objectPosition={idx === 0 ? 'center 18%' : 'center top'}
+                    className="aspect-[4/5] w-full"
                   />
                   <div className="p-4">
                     <Badge variant="clouds" className="mb-2">

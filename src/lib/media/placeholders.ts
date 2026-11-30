@@ -11,7 +11,52 @@ export interface PhotoPlaceholderEntry {
    * placeholder card to `next/image`.
    */
   src: string | null;
+  objectPosition?: string;
 }
+
+export interface HeroSlideshowSlide {
+  src: string;
+  altEn: string;
+  altBn: string;
+}
+
+export const HERO_SLIDESHOW_IMAGES: HeroSlideshowSlide[] = [
+  {
+    src: '/images/home-hero-banner-1.jpg',
+    altEn: 'Students standing in front of Jadavpur Vidyapith heritage main building',
+    altBn: 'যাদবপুর বিদ্যাপীঠের ঐতিহ্যবাহী মূল ভবনের সামনে শিক্ষার্থীরা',
+  },
+  {
+    src: '/images/home-hero-banner-2.jpg',
+    altEn: 'Jadavpur Vidyapith cultural procession and Independence Day celebration',
+    altBn: 'যাদবপুর বিদ্যাপীঠের স্বাধীনতা দিবস ও সাংস্কৃতিক শোভাযাত্রা',
+  },
+  {
+    src: '/images/home-hero-banner-3.jpg',
+    altEn: 'Jadavpur Vidyapith main campus gate and academic facade',
+    altBn: 'যাদবপুর বিদ্যাপীঠের প্রধান প্রবেশদ্বার ও শিক্ষাভবন',
+  },
+  {
+    src: '/images/home-hero-banner-4.jpg',
+    altEn: 'News 18 Bangla Education Eminence honouring Jadavpur Vidyapith',
+    altBn: 'নিউজ ১৮ বাংলা এডুকেশন এমিনেন্স সম্মাননা মঞ্চে যাদবপুর বিদ্যাপীঠ',
+  },
+  {
+    src: '/images/home-hero-banner-5.jpg',
+    altEn: 'Jadavpur Vidyapith students and teachers participating in Tiranga rally',
+    altBn: 'জাতীয় পতাকা নিয়ে যাদবপুর বিদ্যাপীঠের পদযাত্রা',
+  },
+  {
+    src: '/images/home-hero-banner-6.jpg',
+    altEn: 'Inter-school recitation competition inside Jadavpur Vidyapith auditorium',
+    altBn: 'যাদবপুর বিদ্যাপীঠের সভাগৃহে আন্তঃবিদ্যালয় আবৃত্তি প্রতিযোগিতা',
+  },
+  {
+    src: '/images/home-hero-banner-7.jpg',
+    altEn: 'Vibrant hand-painted heritage classroom inside Jadavpur Vidyapith',
+    altBn: 'যাদবপুর বিদ্যাপীঠের শিল্পসজ্জিত শ্রেণিকক্ষ',
+  },
+];
 
 export const PHOTO_PLACEHOLDERS = {
   HERO_MAIN_CAMPUS: {
@@ -21,7 +66,7 @@ export const PHOTO_PLACEHOLDERS = {
     recommendedSize: '1920x1080',
     caption: 'Main Heritage Campus Building & Courtyard, Jadavpur',
     captionBn: 'যাদবপুর বিদ্যাপীঠ মূল প্রাঙ্গণ ও ঐতিহ্যবাহী ভবন',
-    src: null,
+    src: '/images/home-hero-banner-1.jpg',
   },
   SCHOOL_CREST_EMBLEM: {
     id: 'SCHOOL_CREST_EMBLEM',
@@ -30,7 +75,7 @@ export const PHOTO_PLACEHOLDERS = {
     recommendedSize: '512x512',
     caption: 'Official Jadavpur Vidyapith School Crest',
     captionBn: 'যাদবপুর বিদ্যাপীঠের প্রাতিষ্ঠানিক প্রতীক',
-    src: null,
+    src: '/images/Jadavpur_Vidyapith_Logo.jpg',
   },
   EVENT_EDUCATION_EMINENCE_2023: {
     id: 'EVENT_EDUCATION_EMINENCE_2023',
@@ -48,7 +93,8 @@ export const PHOTO_PLACEHOLDERS = {
     recommendedSize: '1200x750',
     caption: 'News 18 Bangla Education Eminence 2022 Feature',
     captionBn: 'নিউজ ১৮ বাংলা এডুকেশন এমিনেন্স ২০২২ বিশেষ সম্প্রচার',
-    src: null,
+    src: '/images/home-hero-banner-4.jpg',
+    objectPosition: 'center 25%',
   },
   EVENT_RADHAKRISHNAN_AKASHVANI: {
     id: 'EVENT_RADHAKRISHNAN_AKASHVANI',
@@ -84,7 +130,8 @@ export const PHOTO_PLACEHOLDERS = {
     recommendedSize: '1600x1000',
     caption: 'Historic Academic Block & Prayer Assembly Courtyard',
     captionBn: 'মূল শিক্ষাভবন ও প্রাতঃকালীন প্রার্থনা প্রাঙ্গণ',
-    src: null,
+    src: '/images/INFRA_MAIN_BUILDING.jpg',
+    objectPosition: 'center center',
   },
   INFRA_SCIENCE_LABS: {
     id: 'INFRA_SCIENCE_LABS',
@@ -120,7 +167,18 @@ export const PHOTO_PLACEHOLDERS = {
     recommendedSize: '1600x900',
     caption: 'Campus Playground & Athletics Track',
     captionBn: 'বিদ্যালয়ের খেলার মাঠ ও অ্যাথলেটিক্স প্রাঙ্গণ',
-    src: null,
+    src: '/images/INFRA_PLAYGROUND.jpg',
+    objectPosition: 'center center',
+  },
+  TOPPER_SWAPNONIL_NATH: {
+    id: 'TOPPER_SWAPNONIL_NATH',
+    slotLabel: 'TOPPER_SWAPNONIL_NATH',
+    recommendedAspect: '3:4',
+    recommendedSize: '1500x2000',
+    caption: 'Swapnonil Nath — HS 2026 (16th in WB), WBJEE Rank 216, IIT Kharagpur',
+    captionBn: 'স্বপ্ননীল নাথ — উচ্চমাধ্যমিক ২০২৬ (১৬তম), WBJEE র‍্যাঙ্ক ২১৬, আইআইটি খড়গপুর',
+    src: '/images/toppers-alumni/SwapnonilNath.jpg',
+    objectPosition: 'center center',
   },
   TOPPER_SRIJA_UPADHYAY: {
     id: 'TOPPER_SRIJA_UPADHYAY',
@@ -129,7 +187,48 @@ export const PHOTO_PLACEHOLDERS = {
     recommendedSize: '750x1000',
     caption: 'Srija Upadhyay — 7th in West Bengal (HS 2023)',
     captionBn: 'শ্রীজা উপাধ্যায় — পশ্চিমবঙ্গে ৭ম স্থান (উচ্চমাধ্যমিক ২০২৩)',
-    src: null,
+    src: '/images/toppers-alumni/SrijaUpadhyay.jpg',
+    objectPosition: 'center top',
+  },
+  TOPPER_ANKIT_BHATTACHARJEE: {
+    id: 'TOPPER_ANKIT_BHATTACHARJEE',
+    slotLabel: 'TOPPER_ANKIT_BHATTACHARJEE',
+    recommendedAspect: '3:4',
+    recommendedSize: '750x1000',
+    caption: 'Ankit Bhattacharjee — 10th in West Bengal (HS 2023)',
+    captionBn: 'অঙ্কিত ভট্টাচার্য — পশ্চিমবঙ্গে ১০ম স্থান (উচ্চমাধ্যমিক ২০২৩)',
+    src: '/images/toppers-alumni/AnkitBhattacharjee.jpg',
+    objectPosition: 'center top',
+  },
+  TOPPER_INDRASABARNA_HARI: {
+    id: 'TOPPER_INDRASABARNA_HARI',
+    slotLabel: 'TOPPER_INDRASABARNA_HARI',
+    recommendedAspect: '3:4',
+    recommendedSize: '750x1000',
+    caption: 'Indrasabarna Hari — 15th in West Bengal (HS 2023, 96.4%)',
+    captionBn: 'ইন্দ্রসুবর্ণা হরি — পশ্চিমবঙ্গে ১৫তম স্থান (উচ্চমাধ্যমিক ২০২৩, ৯৬.৪%)',
+    src: '/images/toppers-alumni/IndrasabarnaHari.jpg',
+    objectPosition: 'center top',
+  },
+  TOPPER_SAPTASWA_SENGUPTA: {
+    id: 'TOPPER_SAPTASWA_SENGUPTA',
+    slotLabel: 'TOPPER_SAPTASWA_SENGUPTA',
+    recommendedAspect: '3:4',
+    recommendedSize: '750x1000',
+    caption: 'Saptaswa Sengupta — 16th in West Bengal (HS 2023)',
+    captionBn: 'সপ্তর্ষি/সপ্তস্ব সেনগুপ্ত — পশ্চিমবঙ্গে ১৬তম স্থান (উচ্চমাধ্যমিক ২০২৩)',
+    src: '/images/toppers-alumni/SaptaswaSengupta.jpg',
+    objectPosition: 'center top',
+  },
+  TOPPER_ISHA_ROY: {
+    id: 'TOPPER_ISHA_ROY',
+    slotLabel: 'TOPPER_ISHA_ROY',
+    recommendedAspect: '3:4',
+    recommendedSize: '750x1000',
+    caption: 'Isha Roy — 12th in West Bengal & 1st in Kolkata (Madhyamik 2020)',
+    captionBn: 'ঈশা রায় — পশ্চিমবঙ্গে ১২তম ও কলকাতায় প্রথম (মাধ্যমিক ২০২০)',
+    src: '/images/toppers-alumni/Isha.jpg',
+    objectPosition: 'center top',
   },
   TOPPER_SOUDEEP_BHADRA: {
     id: 'TOPPER_SOUDEEP_BHADRA',
@@ -138,7 +237,18 @@ export const PHOTO_PLACEHOLDERS = {
     recommendedSize: '750x1000',
     caption: 'Soudeep Bhadra — WB Merit Ranker (Madhyamik 2017 & HS 2019)',
     captionBn: 'সৌদীপ ভদ্র — মাধ্যমিক ২০১৭ ও উচ্চমাধ্যমিক ২০১৯ মেধা তালিকা',
-    src: null,
+    src: '/images/toppers-alumni/Soudeep.jpg',
+    objectPosition: 'center top',
+  },
+  TOPPER_SOHAM_DAS: {
+    id: 'TOPPER_SOHAM_DAS',
+    slotLabel: 'TOPPER_SOHAM_DAS',
+    recommendedAspect: '3:4',
+    recommendedSize: '750x1000',
+    caption: 'Soham Das — 9th in West Bengal (Madhyamik 2019)',
+    captionBn: 'সোহম দাস — পশ্চিমবঙ্গে ৯ম স্থান (মাধ্যমিক ২০১৯)',
+    src: '/images/toppers-alumni/Soham.jpg',
+    objectPosition: 'center top',
   },
   TOPPER_SUCHISMITA_KARMAKAR: {
     id: 'TOPPER_SUCHISMITA_KARMAKAR',
@@ -147,16 +257,28 @@ export const PHOTO_PLACEHOLDERS = {
     recommendedSize: '750x1000',
     caption: 'Suchismita Karmakar — 17th in West Bengal (Madhyamik 2018, 95.7%)',
     captionBn: 'সুচিস্মিতা কর্মকার — মাধ্যমিক ২০১৮ (৯৫.৭%, পশ্চিমবঙ্গে ১৭তম)',
-    src: null,
+    src: '/images/toppers-alumni/Suchismita.jpg',
+    objectPosition: 'center top',
+  },
+  TOPPER_SOUMYAJIT_BASAK: {
+    id: 'TOPPER_SOUMYAJIT_BASAK',
+    slotLabel: 'TOPPER_SOUMYAJIT_BASAK',
+    recommendedAspect: '3:4',
+    recommendedSize: '750x1000',
+    caption: 'Soumyajit Basak — 9th in West Bengal (Madhyamik 2017)',
+    captionBn: 'সৌম্যজিৎ বসাক — পশ্চিমবঙ্গে ৯ম স্থান (মাধ্যমিক ২০১৭)',
+    src: '/images/toppers-alumni/Soumyajit.jpg',
+    objectPosition: 'center top',
   },
   FACULTY_HEADMASTER: {
     id: 'FACULTY_HEADMASTER',
     slotLabel: 'FACULTY_HEADMASTER',
     recommendedAspect: '4:5',
     recommendedSize: '800x1000',
-    caption: 'Headmaster Portrait — Office of the Headmaster',
-    captionBn: 'প্রধান শিক্ষকের প্রতিকৃতি',
-    src: null,
+    caption: 'Sri Partha Pratim Baidya — Headmaster, Jadavpur Vidyapith',
+    captionBn: 'শ্রী পার্থ প্রতিম বৈদ্য — প্রধান শিক্ষক, যাদবপুর বিদ্যাপীঠ',
+    src: '/images/FACULTY_HEADMASTER.jpg',
+    objectPosition: 'center 18%',
   },
   FACULTY_SCIENCE_DEPT: {
     id: 'FACULTY_SCIENCE_DEPT',
@@ -165,7 +287,8 @@ export const PHOTO_PLACEHOLDERS = {
     recommendedSize: '800x1000',
     caption: 'Senior Faculty — Science Stream (Physics, Chemistry, Mathematics, Bio)',
     captionBn: 'বিজ্ঞান বিভাগের শিক্ষক-শিক্ষিকা বৃন্দ',
-    src: null,
+    src: '/images/faculty/IpsitaKundu.jpg',
+    objectPosition: 'center top',
   },
   FACULTY_HUMANITIES_DEPT: {
     id: 'FACULTY_HUMANITIES_DEPT',
@@ -174,16 +297,18 @@ export const PHOTO_PLACEHOLDERS = {
     recommendedSize: '800x1000',
     caption: 'Senior Faculty — Humanities, Languages & Social Sciences',
     captionBn: 'কলা ও ভাষা বিভাগের শিক্ষক-শিক্ষিকা বৃন্দ',
-    src: null,
+    src: '/images/faculty/AbantikaAdhikary.jpg',
+    objectPosition: 'center top',
   },
   FACULTY_COMMERCE_DEPT: {
     id: 'FACULTY_COMMERCE_DEPT',
     slotLabel: 'FACULTY_COMMERCE_DEPT',
     recommendedAspect: '4:5',
     recommendedSize: '800x1000',
-    caption: 'Senior Faculty — Commerce & Accountancy',
-    captionBn: 'বাণিজ্য বিভাগের শিক্ষক-শিক্ষিকা বৃন্দ',
-    src: null,
+    caption: 'Senior Faculty — Economics, Commerce & Computer Science',
+    captionBn: 'অর্থনীতি, বাণিজ্য ও কম্পিউটার বিভাগের শিক্ষক-শিক্ষিকা বৃন্দ',
+    src: '/images/faculty/RimitaBasu.jpg',
+    objectPosition: 'center top',
   },
   GALLERY_MORNING_ASSEMBLY: {
     id: 'GALLERY_MORNING_ASSEMBLY',
@@ -219,7 +344,8 @@ export const PHOTO_PLACEHOLDERS = {
     recommendedSize: '1200x900',
     caption: 'Bilingual Classroom Instruction (Bengali & English Medium)',
     captionBn: 'বাংলা ও ইংরেজি মাধ্যম শ্রেণিকক্ষ পাঠদান',
-    src: null,
+    src: '/images/GALLERY_CLASSROOM_ENGAGEMENT.jpg',
+    objectPosition: 'center center',
   },
   GALLERY_BOOK_FAIR_SEMINAR: {
     id: 'GALLERY_BOOK_FAIR_SEMINAR',

@@ -18,6 +18,7 @@ interface SchoolImagePlaceholderProps {
   variant?: 'hero' | 'default' | 'compact' | 'crest';
   priority?: boolean;
   hideMetaBadge?: boolean;
+  objectPosition?: string;
 }
 
 export function SchoolImagePlaceholder({
@@ -28,11 +29,32 @@ export function SchoolImagePlaceholder({
   variant = 'default',
   priority = false,
   hideMetaBadge = false,
+  objectPosition,
 }: SchoolImagePlaceholderProps) {
   const { lang } = usePreferences();
   const entry: PhotoPlaceholderEntry = PHOTO_PLACEHOLDERS[placeholderId];
   const resolvedSrc = overrideSrc || entry.src;
   const captionText = lang === 'bn' ? entry.captionBn : entry.caption;
+
+  if (resolvedSrc && variant === 'crest') {
+    return (
+      <div
+        className={cn(
+          'relative overflow-hidden rounded-full border border-white/75 bg-white shadow-sm',
+          className
+        )}
+      >
+        <Image
+          src={resolvedSrc}
+          alt={alt ?? captionText}
+          fill
+          unoptimized
+          priority={priority}
+          className="object-contain p-0.5"
+        />
+      </div>
+    );
+  }
 
   if (resolvedSrc) {
     return (
@@ -43,6 +65,7 @@ export function SchoolImagePlaceholder({
           fill
           unoptimized
           priority={priority}
+          style={{ objectPosition: objectPosition ?? entry.objectPosition ?? 'center center' }}
           className="object-cover"
         />
       </div>
@@ -73,20 +96,17 @@ export function SchoolImagePlaceholder({
         className
       )}
     >
-      {/* Subtle architectural drafting grid and radial lighting */}
       <div className="jv-blueprint-grid pointer-events-none absolute inset-0 opacity-75" />
       <div
         aria-hidden="true"
         className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_30%_25%,rgba(140,193,233,0.32),transparent_60%),linear-gradient(180deg,rgba(18,40,75,0.22)_0%,rgba(18,40,75,0.75)_100%)]"
       />
 
-      {/* Top architectural corner crosshairs */}
       <div className="relative z-10 flex items-center justify-between p-3 text-[10px] font-medium tracking-widest text-[#8CC1E9]/80">
         <span>+ JV ARCHIVE</span>
         <span>{entry.recommendedAspect}</span>
       </div>
 
-      {/* Center subtle camera/frame indicator */}
       {variant !== 'hero' && (
         <div className="relative z-10 flex flex-1 flex-col items-center justify-center px-4 text-center">
           <div className="mb-2 flex h-10 w-10 items-center justify-center rounded-full border border-white/25 bg-[#12284B]/55 backdrop-blur-sm">
@@ -100,7 +120,6 @@ export function SchoolImagePlaceholder({
         </div>
       )}
 
-      {/* Bottom-left slot ID + dimensions badge */}
       {!hideMetaBadge ? (
         <div
           className={cn(
