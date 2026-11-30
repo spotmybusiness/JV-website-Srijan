@@ -1,0 +1,87 @@
+@import "tailwindcss";
+
+:root {
+  --jv-clouds: #FFF8E7;
+  --jv-clear-skies: #8CC1E9;
+  --jv-deep-ocean: #12284B;
+  --jv-blueberry: #0055A0;
+  --jv-bluebird: #438BC4;
+  --jv-white: #FFFFFF;
+}
+
+@theme inline {
+  --color-jv-clouds: var(--jv-clouds);
+  --color-jv-clear-skies: var(--jv-clear-skies);
+  --color-jv-deep-ocean: var(--jv-deep-ocean);
+  --color-jv-blueberry: var(--jv-blueberry);
+  --color-jv-bluebird: var(--jv-bluebird);
+  --color-jv-white: var(--jv-white);
+
+  --font-serif: var(--font-playfair), Georgia, serif;
+  --font-sans: var(--font-jakarta), var(--font-noto-bengali), system-ui, sans-serif;
+  --font-bengali: var(--font-noto-bengali), var(--font-jakarta), sans-serif;
+}
+
+html {
+  scroll-behavior: smooth;
+  font-size: 16px;
+}
+
+html[data-font-scale="sm"] {
+  font-size: 14.5px;
+}
+
+html[data-font-scale="md"] {
+  font-size: 16px;
+}
+
+html[data-font-scale="lg"] {
+  font-size: 18px;
+}
+
+html[data-high-contrast="true"] {
+  --jv-clouds: #FFFFFF;
+  --jv-clear-skies: #6BB4E8;
+  --jv-deep-ocean: #09152B;
+  --jv-blueberry: #003F7D;
+  --jv-bluebird: #1B6CA8;
+}
+
+body {
+  background-color: var(--jv-white);
+  color: var(--jv-deep-ocean);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  overflow-x: clip;
+}
+
+.font-editorial {
+  font-family: var(--font-playfair), Georgia, serif;
+}
+
+.font-bengali {
+  font-family: var(--font-noto-bengali), var(--font-jakarta), sans-serif;
+}
+
+/* Custom subtle architectural grid used on intentional photo placeholders */
+.jv-blueprint-grid {
+  background-image:
+    linear-gradient(to right, rgba(255, 255, 255, 0.08) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.08) 1px, transparent 1px);
+  background-size: 36px 36px;
+}
+
+/* Hide scrollbars cleanly on controllable horizontal strips */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+/* Accessible focus ring across the entire institutional theme */
+:focus-visible {
+  outline: 2px solid var(--jv-blueberry);
+  outline-offset: 2px;
+}

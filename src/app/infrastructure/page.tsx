@@ -1,0 +1,123 @@
+import Link from 'next/link';
+import { ArrowRight, Building2, FlaskConical, Laptop, Library, Trophy } from 'lucide-react';
+import { SchoolImagePlaceholder } from '@/components/shared/SchoolImagePlaceholder';
+import { Badge } from '@/components/ui/badge';
+import type { PlaceholderId } from '@/lib/media/placeholders';
+
+export const revalidate = 300;
+export const metadata = { title: 'Campus Infrastructure & Laboratories' };
+
+const FACILITIES: {
+  anchor: string;
+  slot: PlaceholderId;
+  title: string;
+  tag: string;
+  desc: string;
+  icon: typeof Building2;
+}[] = [
+  {
+    anchor: 'main-building',
+    slot: 'INFRA_MAIN_BUILDING',
+    title: 'Main Heritage Academic Building',
+    tag: 'Established 1957',
+    desc: 'Spacious ventilated classrooms across Secondary (V–X) and Higher Secondary (XI–XII) Bengali & English Medium sections.',
+    icon: Building2,
+  },
+  {
+    anchor: 'science-labs',
+    slot: 'INFRA_SCIENCE_LABS',
+    title: 'Physics, Chemistry & Biology Laboratories',
+    tag: 'WBCHSE Practical Wing',
+    desc: 'Separate equipped laboratories enabling hands-on Higher Secondary practical examinations and scientific inquiry.',
+    icon: FlaskConical,
+  },
+  {
+    anchor: 'library',
+    slot: 'INFRA_LIBRARY',
+    title: 'Central School Library & Reading Room',
+    tag: 'Bilingual Collection',
+    desc: 'Academic reference volumes, Bengali & English literature, board exam archives, and quiet study space.',
+    icon: Library,
+  },
+  {
+    anchor: 'computer-lab',
+    slot: 'INFRA_COMPUTER_LAB',
+    title: 'ICT & Computer Application Laboratory',
+    tag: 'Digital Learning',
+    desc: 'Dedicated desktop workstations for Computer Science, Computer Application, and school-wide digital literacy.',
+    icon: Laptop,
+  },
+  {
+    anchor: 'playground',
+    slot: 'INFRA_PLAYGROUND',
+    title: 'Campus Playground & Athletics Track',
+    tag: 'Sports & Drill',
+    desc: 'Open-air grounds hosting physical education classes, annual sports meets, and morning assembly parades.',
+    icon: Trophy,
+  },
+];
+
+export default function InfrastructurePage() {
+  return (
+    <div className="bg-white">
+      <section className="border-b border-[#438BC4]/25 bg-[#12284B] py-14 text-white">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6">
+          <p className="text-xs font-bold uppercase tracking-[0.25em] text-[#8CC1E9]">
+            Portion 1 • Campus Infrastructure
+          </p>
+          <h1 className="mt-2 font-editorial text-4xl font-bold sm:text-5xl">
+            Campus, Laboratories &amp; Facilities
+          </h1>
+          <p className="mt-3 max-w-2xl text-sm text-[#FFF8E7]/85 sm:text-base">
+            Explore the learning spaces supporting Classes V–XII across Bengali and English Medium
+            streams in Jadavpur.
+          </p>
+        </div>
+      </section>
+
+      <section className="mx-auto max-w-7xl space-y-10 px-4 py-14 sm:px-6">
+        {FACILITIES.map((fac, idx) => {
+          const Icon = fac.icon;
+          return (
+            <div
+              key={fac.anchor}
+              id={fac.anchor}
+              className="grid scroll-mt-24 items-center gap-8 rounded-2xl border border-[#438BC4]/25 bg-[#FFF8E7]/35 p-5 sm:p-8 lg:grid-cols-12"
+            >
+              <div className={`lg:col-span-6 ${idx % 2 === 1 ? 'lg:order-2' : ''}`}>
+                <SchoolImagePlaceholder
+                  placeholderId={fac.slot}
+                  className="h-64 w-full rounded-xl sm:h-80"
+                />
+              </div>
+              <div className="space-y-4 lg:col-span-6">
+                <div className="flex items-center gap-2.5">
+                  <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#0055A0] text-white">
+                    <Icon className="h-5 w-5" aria-hidden="true" />
+                  </div>
+                  <Badge variant="sky">{fac.tag}</Badge>
+                </div>
+                <h2 className="font-editorial text-2xl font-bold text-[#12284B] sm:text-3xl">
+                  {fac.title}
+                </h2>
+                <p className="text-sm leading-relaxed text-[#12284B]/80 sm:text-base">
+                  {fac.desc}
+                </p>
+              </div>
+            </div>
+          );
+        })}
+
+        <div className="flex justify-center pt-4">
+          <Link
+            href="/admissions"
+            className="inline-flex items-center gap-2 rounded-xl bg-[#0055A0] px-6 py-3 text-sm font-bold text-white hover:bg-[#12284B]"
+          >
+            <span>Explore Admissions &amp; Streams</span>
+            <ArrowRight className="h-4 w-4" aria-hidden="true" />
+          </Link>
+        </div>
+      </section>
+    </div>
+  );
+}

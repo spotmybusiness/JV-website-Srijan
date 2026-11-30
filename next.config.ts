@@ -1,0 +1,85 @@
+import type { NextConfig } from 'next';
+import { initOpenNextCloudflareForDev } from '@opennextjs/cloudflare';
+
+initOpenNextCloudflareForDev();
+
+const contentSecurityPolicy = [
+  "default-src 'self'",
+  "script-src 'self' 'unsafe-inline' 'unsafe-eval'",
+  "style-src 'self' 'unsafe-inline'",
+  "img-src 'self' data: blob: https://*.supabase.co",
+  "font-src 'self' data:",
+  "connect-src 'self' https://*.supabase.co wss://*.supabase.co",
+  "frame-src 'self' https://*.supabase.co https://www.youtube.com https://www.youtube-nocookie.com blob:",
+  "object-src 'self' https://*.supabase.co blob:",
+  "base-uri 'self'",
+  "form-action 'self'",
+  "frame-ancestors 'none'",
+  'upgrade-insecure-requests',
+].join('; ');
+
+const nextConfig: NextConfig = {
+  images: {
+    unoptimized: true,
+    remotePatterns: [
+      {
+        protocol: 'https',
+        hostname: '*.supabase.co',
+      },
+    ],
+  },
+  async headers() {
+    return [
+      {
+        source: '/(.*)',
+        headers: [
+          {
+            key: 'Content-Security-Policy',
+            value: contentSecurityPolicy,
+          },
+          {
+            key: 'X-Frame-Options',
+            value: 'DENY',
+          },
+          {
+            key: 'X-Content-Type-Options',
+            value: 'nosniff',
+          },
+          {
+            key: 'Referrer-Policy',
+            value: 'strict-origin-when-cross-origin',
+          },
+          {
+            key: 'Permissions-Policy',
+            value: 'camera=(), microphone=(), geolocation=()',
+          },
+        ],
+      },
+    ];
+  },
+  async redirects() {
+    return [
+      { source: '/Default.aspx', destination: '/', permanent: true },
+      { source: '/glance.aspx', destination: '/about', permanent: true },
+      { source: '/vision.aspx', destination: '/about#vision', permanent: true },
+      { source: '/facilities.aspx', destination: '/infrastructure', permanent: true },
+      { source: '/hm.aspx', destination: '/about/headmaster', permanent: true },
+      { source: '/faculty.aspx', destination: '/faculty', permanent: true },
+      { source: '/admission.aspx', destination: '/admissions', permanent: true },
+      { source: '/rules.aspx', destination: '/academics/rules', permanent: true },
+      { source: '/toppers.aspx', destination: '/toppers', permanent: true },
+      { source: '/topper.aspx', destination: '/toppers', permanent: true },
+      { source: '/notice.aspx', destination: '/notices', permanent: true },
+      { source: '/events.aspx', destination: '/events', permanent: true },
+      { source: '/tender.aspx', destination: '/tenders', permanent: true },
+      { source: '/gallery.aspx', destination: '/gallery', permanent: true },
+      { source: '/activities.aspx', destination: '/activities', permanent: true },
+      { source: '/alumni.aspx', destination: '/alumni', permanent: true },
+      { source: '/membership.aspx', destination: '/alumni/membership', permanent: true },
+      { source: '/contact.aspx', destination: '/contact', permanent: true },
+      { source: '/:legacy(.*\\.aspx)', destination: '/', permanent: true },
+    ];
+  },
+};
+
+export default nextConfig;
