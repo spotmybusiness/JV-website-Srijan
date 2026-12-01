@@ -1,6 +1,7 @@
 import { redirect } from 'next/navigation';
 import { getVerifiedFirebaseSession } from '@/lib/firebase/auth-server';
 import {
+  cleanEnvValue,
   getMissingFirebaseEnvVars,
   isFirebaseAdminConfigured,
   isFirebaseConfigured,
@@ -25,7 +26,7 @@ export default async function HeadmasterLoginPage() {
         firebaseConfigured={isFirebaseConfigured()}
         adminConfigured={isFirebaseAdminConfigured()}
         missingEnvVars={getMissingFirebaseEnvVars()}
-        allowedEmailHint={process.env.NEXT_PUBLIC_HEADMASTER_ALLOWED_EMAIL?.trim() || undefined}
+        allowedEmailHint={cleanEnvValue(process.env.NEXT_PUBLIC_HEADMASTER_ALLOWED_EMAIL) || undefined}
       />
     </div>
   );

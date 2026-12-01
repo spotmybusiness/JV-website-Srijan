@@ -115,6 +115,15 @@ export function HeadmasterGoogleLoginClient({
         }
       } else if (code === 'auth/popup-closed-by-user') {
         setErrorMsg('Google Sign-In popup was closed before completion.');
+      } else if (code === 'auth/unauthorized-domain') {
+        const host = typeof window !== 'undefined' ? window.location.hostname : 'this domain';
+        setErrorMsg(
+          `Domain "${host}" is not authorized in Firebase Console. Go to Firebase Console → Authentication → Settings → Authorized domains and add "${host}".`
+        );
+      } else if (code === 'auth/api-key-not-valid.-please-pass-a-valid-api-key.' || code === 'auth/invalid-api-key') {
+        setErrorMsg(
+          'Firebase API Key is invalid. Check NEXT_PUBLIC_FIREBASE_API_KEY in Vercel Environment Variables (no quotes) and redeploy.'
+        );
       } else {
         setErrorMsg(err instanceof Error ? err.message : 'Google Sign-In failed.');
       }

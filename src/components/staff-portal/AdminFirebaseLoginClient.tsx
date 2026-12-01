@@ -70,6 +70,11 @@ export function AdminFirebaseLoginClient({
         setErrorMsg(
           'Email/Password sign-in is disabled. Enable it in Firebase Console → Authentication → Sign-in method.'
         );
+      } else if (code === 'auth/unauthorized-domain') {
+        const host = typeof window !== 'undefined' ? window.location.hostname : 'this domain';
+        setErrorMsg(
+          `Domain "${host}" is not authorized in Firebase Console. Add "${host}" under Authentication → Settings → Authorized domains.`
+        );
       } else {
         setErrorMsg(err instanceof Error ? err.message : 'Admin sign-in failed.');
       }

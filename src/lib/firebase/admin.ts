@@ -4,11 +4,12 @@ import { cert, getApp, getApps, initializeApp, type App, type ServiceAccount } f
 import { getAuth, type Auth } from 'firebase-admin/auth';
 import { getFirestore, type Firestore } from 'firebase-admin/firestore';
 import { getStorage, type Storage } from 'firebase-admin/storage';
+import { cleanEnvValue } from '@/lib/firebase/config';
 
 let cachedAdminApp: App | null = null;
 
 function resolveServiceAccount(): ServiceAccount {
-  const rawJson = process.env.FIREBASE_SERVICE_ACCOUNT_JSON?.trim();
+  const rawJson = cleanEnvValue(process.env.FIREBASE_SERVICE_ACCOUNT_JSON);
   if (rawJson) {
     const jsonText = rawJson.startsWith('{')
       ? rawJson
@@ -19,17 +20,17 @@ function resolveServiceAccount(): ServiceAccount {
       private_key?: string;
     };
     return {
-      projectId: parsed.projectId ?? parsed.project_id,
-      clientEmail: parsed.clientEmail ?? parsed.client_email,
-      privateKey: (parsed.privateKey ?? parsed.private_key ?? '').replace(/\\n/g, '\n'),
+      projectId: cleanEnvValue(parsed.projectId ?? parsed.project_id),
+      clientEmail: cleanEnvValue(parsed.clientEmail ?? parsed.client_email),
+      privateKey: cleanEnvValue(parsed.privateKey ?? parsed.private_key).replace(/\\n/g, '\n'),
     };
   }
 
-  const projectId = (
+  const projectId = cleanEnvValue(
     process.env.FIREBASE_PROJECT_ID ?? process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID
-  )?.trim();
-  const clientEmail = process.env.FIREBASE_CLIENT_EMAIL?.trim();
-  const privateKey = process.env.FIREBASE_PRIVATE_KEY?.replace(/\\n/g, '\n').trim();
+  );
+  const clientEmail = cleanEnvValue(process.env.FIREBASE_CLIENT_EMAIL);
+  const privateKey = cleanEnvValue(process.env.FIREBASE_PRIVATE_KEY).replace(/\\n/g, '\n');
 
   if (!projectId || !clientEmail || !privateKey) {
     throw new Error(
@@ -52,9 +53,9 @@ export function getFirebaseAdminApp(): App {
   }
 
   const serviceAccount = resolveServiceAccount();
-  const storageBucket = (
+  const storageBucket = cleanEnvValue(
     process.env.FIREBASE_STORAGE_BUCKET ?? process.env.NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET
-  )?.trim();
+  );
 
   cachedAdminApp = initializeApp({
     credential: cert(serviceAccount),

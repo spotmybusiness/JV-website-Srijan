@@ -7,11 +7,16 @@ export interface FirebasePublicConfig {
   appId: string;
 }
 
+export function cleanEnvValue(value: string | undefined): string {
+  if (!value) return '';
+  return value.trim().replace(/^["']+|["']+$/g, '').trim();
+}
+
 export function isFirebaseConfigured(): boolean {
-  const apiKey = process.env.NEXT_PUBLIC_FIREBASE_API_KEY?.trim();
-  const authDomain = process.env.NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN?.trim();
-  const projectId = process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID?.trim();
-  const appId = process.env.NEXT_PUBLIC_FIREBASE_APP_ID?.trim();
+  const apiKey = cleanEnvValue(process.env.NEXT_PUBLIC_FIREBASE_API_KEY);
+  const authDomain = cleanEnvValue(process.env.NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN);
+  const projectId = cleanEnvValue(process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID);
+  const appId = cleanEnvValue(process.env.NEXT_PUBLIC_FIREBASE_APP_ID);
 
   if (!apiKey || !authDomain || !projectId || !appId) {
     return false;
@@ -29,14 +34,14 @@ export function isFirebaseConfigured(): boolean {
 }
 
 export function getFirebasePublicConfig(): FirebasePublicConfig {
-  const apiKey = process.env.NEXT_PUBLIC_FIREBASE_API_KEY?.trim() ?? '';
-  const authDomain = process.env.NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN?.trim() ?? '';
-  const projectId = process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID?.trim() ?? '';
+  const apiKey = cleanEnvValue(process.env.NEXT_PUBLIC_FIREBASE_API_KEY);
+  const authDomain = cleanEnvValue(process.env.NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN);
+  const projectId = cleanEnvValue(process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID);
   const storageBucket =
-    process.env.NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET?.trim() ||
+    cleanEnvValue(process.env.NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET) ||
     (projectId ? `${projectId}.firebasestorage.app` : '');
-  const messagingSenderId = process.env.NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID?.trim() ?? '';
-  const appId = process.env.NEXT_PUBLIC_FIREBASE_APP_ID?.trim() ?? '';
+  const messagingSenderId = cleanEnvValue(process.env.NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID);
+  const appId = cleanEnvValue(process.env.NEXT_PUBLIC_FIREBASE_APP_ID);
 
   if (!apiKey || !authDomain || !projectId || !appId) {
     throw new Error(
@@ -55,15 +60,15 @@ export function getFirebasePublicConfig(): FirebasePublicConfig {
 }
 
 export function isFirebaseAdminConfigured(): boolean {
-  if (process.env.FIREBASE_SERVICE_ACCOUNT_JSON?.trim()) {
+  if (cleanEnvValue(process.env.FIREBASE_SERVICE_ACCOUNT_JSON)) {
     return true;
   }
 
-  const projectId = (
+  const projectId = cleanEnvValue(
     process.env.FIREBASE_PROJECT_ID ?? process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID
-  )?.trim();
-  const clientEmail = process.env.FIREBASE_CLIENT_EMAIL?.trim();
-  const privateKey = process.env.FIREBASE_PRIVATE_KEY?.trim();
+  );
+  const clientEmail = cleanEnvValue(process.env.FIREBASE_CLIENT_EMAIL);
+  const privateKey = cleanEnvValue(process.env.FIREBASE_PRIVATE_KEY);
 
   return Boolean(
     projectId &&
@@ -75,10 +80,11 @@ export function isFirebaseAdminConfigured(): boolean {
 }
 
 export function parseEmailAllowlist(raw: string | undefined): string[] {
-  if (!raw) return [];
-  return raw
+  const cleaned = cleanEnvValue(raw);
+  if (!cleaned) return [];
+  return cleaned
     .split(/[\s,;]+/)
-    .map((item) => item.trim().toLowerCase())
+    .map((item) => cleanEnvValue(item).toLowerCase())
     .filter((item) => item.includes('@'));
 }
 
@@ -95,27 +101,31 @@ export function getAllowedAdminEmails(): string[] {
 export function getMissingFirebaseEnvVars(): string[] {
   const missing: string[] = [];
 
-  if (!process.env.NEXT_PUBLIC_FIREBASE_API_KEY?.trim()) {
+  if (!cleanEnvValue(process.env.NEXT_PUBLIC_FIREBASE_API_KEY)) {
     missing.push('NEXT_PUBLIC_FIREBASE_API_KEY');
   }
-  if (!process.env.NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN?.trim()) {
+  if (!cleanEnvValue(process.env.NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN)) {
     missing.push('NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN');
   }
-  if (!process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID?.trim()) {
+  if (!cleanEnvValue(process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID)) {
     missing.push('NEXT_PUBLIC_FIREBASE_PROJECT_ID');
   }
-  if (!process.env.NEXT_PUBLIC_FIREBASE_APP_ID?.trim()) {
+  if (!cleanEnvValue(process.env.NEXT_PUBLIC_FIREBASE_APP_ID)) {
     missing.push('NEXT_PUBLIC_FIREBASE_APP_ID');
   }
 
-  if (!process.env.FIREBASE_SERVICE_ACCOUNT_JSON?.trim()) {
-    if (!(process.env.FIREBASE_PROJECT_ID ?? process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID)?.trim()) {
+  if (!cleanEnvValue(process.env.FIREBASE_SERVICE_ACCOUNT_JSON)) {
+    if (
+      !cleanEnvValue(
+        process.env.FIREBASE_PROJECT_ID ?? process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID
+      )
+    ) {
       missing.push('FIREBASE_PROJECT_ID');
     }
-    if (!process.env.FIREBASE_CLIENT_EMAIL?.trim()) {
+    if (!cleanEnvValue(process.env.FIREBASE_CLIENT_EMAIL)) {
       missing.push('FIREBASE_CLIENT_EMAIL');
     }
-    if (!process.env.FIREBASE_PRIVATE_KEY?.trim()) {
+    if (!cleanEnvValue(process.env.FIREBASE_PRIVATE_KEY)) {
       missing.push('FIREBASE_PRIVATE_KEY');
     }
   }
