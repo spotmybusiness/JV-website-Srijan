@@ -28,30 +28,16 @@ const LOGIN_ROLES = [
   {
     label: 'Admin Login',
     labelBn: 'অ্যাডমিন লগইন',
-    sub: 'Office & Notice CMS (MFA)',
-    href: '/admin/login?role=admin',
+    sub: 'Office & Notice CMS (Firebase)',
+    href: '/staff-portal/admin',
     icon: ShieldCheck,
   },
   {
     label: 'Headmaster Login',
     labelBn: 'প্রধান শিক্ষক লগইন',
-    sub: 'Executive Desk & Audit Logs',
-    href: '/admin/login?role=headmaster',
+    sub: 'Google Auth Only • Desk & Notices',
+    href: '/staff-portal/headmaster',
     icon: UserCheck,
-  },
-  {
-    label: 'Teacher Login',
-    labelBn: 'শিক্ষক লগইন',
-    sub: 'Faculty Portal (Phase 2)',
-    href: '/teacher/login',
-    icon: BookOpen,
-  },
-  {
-    label: 'Student Login',
-    labelBn: 'শিক্ষার্থী লগইন',
-    sub: 'Student Portal (Phase 3)',
-    href: '/student/login',
-    icon: GraduationCap,
   },
 ] as const;
 
@@ -113,7 +99,7 @@ export function SiteNavbar() {
           'z-40 w-full transition-all duration-300',
           isHome ? 'fixed left-0 right-0' : 'sticky top-0',
           floatingOverHero
-            ? 'top-9 bg-transparent py-3'
+            ? 'top-9 bg-transparent py-1'
             : 'top-0 border-b border-[#438BC4]/25 bg-[#12284B]/95 py-2.5 shadow-lg backdrop-blur-md'
         )}
       >

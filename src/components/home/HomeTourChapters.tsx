@@ -10,7 +10,6 @@ import {
   ExternalLink,
   FileText,
   GraduationCap,
-  Quote,
   ShieldCheck,
   Sparkles,
   Users,
@@ -18,6 +17,7 @@ import {
 } from 'lucide-react';
 import { usePreferences } from '@/components/providers/PreferencesProvider';
 import { SchoolImagePlaceholder } from '@/components/shared/SchoolImagePlaceholder';
+import { AlumniSpotlightSlider } from '@/components/home/AlumniSpotlightSlider';
 import { Badge } from '@/components/ui/badge';
 import { SCHOOL_IDENTITY, UI_COPY } from '@/lib/data/school-seed';
 import type { PlaceholderId } from '@/lib/media/placeholders';
@@ -210,75 +210,7 @@ export function HomeTourChapters({
               </Link>
             </div>
 
-            <div className="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
-              {(toppers.filter((t) => Boolean(t.message)).length >= 4
-                ? toppers.filter((t) => Boolean(t.message)).slice(0, 4)
-                : toppers.slice(0, 4)
-              ).map((topper, index) => {
-                const fallbackSlots: PlaceholderId[] = [
-                  'TOPPER_SWAPNONIL_NATH',
-                  'TOPPER_SRIJA_UPADHYAY',
-                  'TOPPER_SOUDEEP_BHADRA',
-                  'TOPPER_SUCHISMITA_KARMAKAR',
-                ];
-                const slot =
-                  (topper.placeholder_id as PlaceholderId | undefined) ??
-                  fallbackSlots[index % fallbackSlots.length];
-
-                return (
-                  <article
-                    key={topper.id}
-                    className="flex flex-col overflow-hidden rounded-2xl border border-[#438BC4]/25 bg-white shadow-sm"
-                  >
-                    <div className="relative aspect-[3/4] w-full">
-                      <SchoolImagePlaceholder
-                        placeholderId={slot}
-                        overrideSrc={topper.photo_path}
-                        className="h-full w-full"
-                      />
-                      {topper.state_rank && (
-                        <div className="absolute right-3 top-3 rounded-full bg-[#FFF8E7] px-3 py-1 text-xs font-extrabold text-[#12284B] shadow">
-                          Rank #{topper.state_rank} in WB
-                        </div>
-                      )}
-                    </div>
-
-                    <div className="flex flex-1 flex-col justify-between p-6">
-                      <div>
-                        <div className="flex items-center justify-between gap-2">
-                          <Badge variant="default" className="uppercase">
-                            {topper.exam_type === 'hs' ? 'Class XII (HS)' : 'Class X (Madhyamik)'}{' '}
-                            {topper.exam_year}
-                          </Badge>
-                          {topper.percentage && (
-                            <span className="text-xs font-bold text-[#0055A0]">
-                              {topper.percentage}%
-                            </span>
-                          )}
-                        </div>
-                        <h3 className="mt-3 font-editorial text-xl font-bold text-[#12284B]">
-                          {topper.student_name}
-                        </h3>
-                        {topper.secondary_achievement && (
-                          <p className="mt-1 text-xs font-semibold text-[#438BC4]">
-                            {topper.secondary_achievement}
-                          </p>
-                        )}
-                        {topper.message && (
-                          <blockquote className="mt-3 flex gap-2 text-xs italic leading-relaxed text-[#12284B]/80">
-                            <Quote
-                              className="mt-0.5 h-4 w-4 shrink-0 text-[#8CC1E9]"
-                              aria-hidden="true"
-                            />
-                            <span>&ldquo;{topper.message}&rdquo;</span>
-                          </blockquote>
-                        )}
-                      </div>
-                    </div>
-                  </article>
-                );
-              })}
-            </div>
+            <AlumniSpotlightSlider scholars={toppers} />
           </div>
         </section>
 

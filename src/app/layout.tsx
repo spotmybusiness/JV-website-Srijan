@@ -6,7 +6,7 @@ import { UrgentAlertRibbon } from '@/components/layout/UrgentAlertRibbon';
 import { SiteNavbar } from '@/components/layout/SiteNavbar';
 import { SiteFooter } from '@/components/layout/SiteFooter';
 import { getUrgentAlertConfig } from '@/lib/data/queries';
-import { isSupabaseConfigured } from '@/lib/supabase/config';
+import { isFirebaseAdminConfigured } from '@/lib/firebase/config';
 
 const playfair = Playfair_Display({
   subsets: ['latin'],
@@ -54,7 +54,7 @@ export default async function RootLayout({
   children: React.ReactNode;
 }>) {
   const urgentAlert = await getUrgentAlertConfig();
-  const usingSeedFallback = !isSupabaseConfigured();
+  const usingSeedFallback = !isFirebaseAdminConfigured();
 
   return (
     <html

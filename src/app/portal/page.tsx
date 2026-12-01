@@ -1,12 +1,10 @@
-import Link from 'next/link';
+﻿import Link from 'next/link';
 import {
   ArrowRight,
-  BookOpen,
   CalendarDays,
   FileCheck2,
   FileText,
   Gavel,
-  GraduationCap,
   Lock,
   ShieldCheck,
   UserCheck,
@@ -20,49 +18,29 @@ export const revalidate = 300;
 export const metadata = {
   title: 'Official Institutional Portal',
   description:
-    'Official Portal of Jadavpur Vidyapith — Role logins for Admin, Headmaster, Teacher, and Student, plus bilingual notices, government tenders, academic calendar, and school rules.',
+    'Official Portal of Jadavpur Vidyapith — Role logins for Admin and Headmaster, plus bilingual notices, government tenders, academic calendar, and school rules.',
 };
 
 const ROLE_CARDS = [
   {
     title: 'Admin Login',
     titleBn: 'অ্যাডমিন পোর্টাল',
-    badge: 'MFA Required',
+    badge: 'Firebase Auth',
     description:
-      'Publish bilingual notices, upload signed official PDFs, manage tenders & urgent ribbons.',
-    href: '/admin/login?role=admin',
+      'Publish bilingual notices, upload official PDFs across Class V–XII, General, Public & Tender sections.',
+    href: '/staff-portal/admin',
     icon: ShieldCheck,
     accent: 'bg-[#0055A0] text-white',
   },
   {
     title: 'Headmaster Login',
     titleBn: 'প্রধান শিক্ষকের ডেস্ক',
-    badge: 'Email OTP MFA',
+    badge: 'Google Auth Only',
     description:
-      'Executive oversight, institutional approvals, Desk updates, and immutable audit logs.',
-    href: '/admin/login?role=headmaster',
+      'Sign in with the designated Headmaster Google account to publish PDF notices & institutional circulars.',
+    href: '/staff-portal/headmaster',
     icon: UserCheck,
     accent: 'bg-[#12284B] text-[#FFF8E7]',
-  },
-  {
-    title: 'Teacher Login',
-    titleBn: 'শিক্ষক পোর্টাল',
-    badge: 'Phase 2 Ready',
-    description:
-      'Class-wise study materials, assignments, and internal departmental circulars.',
-    href: '/teacher/login',
-    icon: BookOpen,
-    accent: 'bg-[#438BC4] text-white',
-  },
-  {
-    title: 'Student Login',
-    titleBn: 'শিক্ষার্থী পোর্টাল',
-    badge: 'Phase 3 Ready',
-    description:
-      'Class V–XII study materials, academic notices, and Banglar Shiksha linked updates.',
-    href: '/student/login',
-    icon: GraduationCap,
-    accent: 'bg-[#8CC1E9] text-[#12284B]',
   },
 ] as const;
 
@@ -154,7 +132,7 @@ export default async function OfficialPortalPage() {
             </span>
           </div>
 
-          <div className="mt-6 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="mt-6 grid gap-5 sm:grid-cols-2">
             {ROLE_CARDS.map((card) => {
               const Icon = card.icon;
               return (

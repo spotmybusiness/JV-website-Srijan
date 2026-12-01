@@ -1,0 +1,24 @@
+rules_version = '2';
+
+service firebase.storage {
+  match /b/{bucket}/o {
+    match /firebase-notices/{section}/{year}/{month}/{fileName} {
+      // School circulars and tender PDFs are publicly readable
+      allow read: if true;
+
+      // Only verified Headmaster or Admin accounts may upload PDFs up to 15 MB
+      allow write: if request.auth != null
+        && (request.auth.token.role == 'headmaster' || request.auth.token.role == 'admin')
+        && request.resource != null
+        && request.resource.size <= 15 * 1024 * 1024
+        && request.resource.contentType == 'application/pdf';
+
+      allow delete: if request.auth != null
+        && (request.auth.token.role == 'headmaster' || request.auth.token.role == 'admin');
+    }
+
+    match /{allPaths=**} {
+      allow read, write: if false;
+    }
+  }
+}

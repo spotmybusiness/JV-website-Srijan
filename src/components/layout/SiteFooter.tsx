@@ -172,7 +172,7 @@ export function SiteFooter({ usingSeedFallback }: { usingSeedFallback: boolean }
                 Preview Mode: Starter Institutional Seed Data
               </span>
             )}
-            <Link href="/admin/login" className="hover:text-white">
+            <Link href="/staff-portal" className="hover:text-white">
               Staff &amp; Admin Access
             </Link>
           </div>

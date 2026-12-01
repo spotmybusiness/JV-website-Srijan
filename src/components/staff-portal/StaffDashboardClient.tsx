@@ -1,0 +1,837 @@
+'use client';
+
+import { useMemo, useRef, useState } from 'react';
+import Link from 'next/link';
+import { useRouter } from 'next/navigation';
+import { signOut } from 'firebase/auth';
+import {
+  AlertCircle,
+  CheckCircle2,
+  Download,
+  ExternalLink,
+  FileText,
+  FileUp,
+  LogOut,
+  Pin,
+  PinOff,
+  Search,
+  Trash2,
+  UserCheck,
+  ShieldCheck,
+  X,
+} from 'lucide-react';
+import { getFirebaseAuth } from '@/lib/firebase/client';
+import type { FirebaseVerifiedUser } from '@/lib/firebase/auth-server';
+import type { FirebaseNoticeRecord } from '@/lib/firebase/notices';
+import {
+  FIREBASE_NOTICE_SECTIONS,
+  getFirebaseSectionMeta,
+  type FirebaseNoticeSectionId,
+} from '@/lib/firebase/sections';
+import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Input, Label, Textarea } from '@/components/ui/input';
+import { formatDateIST, formatDateTimeIST, formatFileSize } from '@/lib/utils';
+
+interface StaffDashboardClientProps {
+  user: FirebaseVerifiedUser;
+  initialNotices: FirebaseNoticeRecord[];
+}
+
+const MAX_PDF_BYTES = 10 * 1024 * 1024; // 10 MB (Free Spark-plan Firestore chunked upload)
+const CHUNK_SIZE_BYTES = 500 * 1024; // 500 KB per chunk
+
+export function StaffDashboardClient({ user, initialNotices }: StaffDashboardClientProps) {
+  const router = useRouter();
+  const fileInputRef = useRef<HTMLInputElement>(null);
+
+  const [notices, setNotices] = useState<FirebaseNoticeRecord[]>(initialNotices);
+  const [activeSectionTab, setActiveSectionTab] = useState<'all' | FirebaseNoticeSectionId>('all');
+  const [formSection, setFormSection] = useState<FirebaseNoticeSectionId>('general-notice');
+  const [title, setTitle] = useState('');
+  const [titleBn, setTitleBn] = useState('');
+  const [description, setDescription] = useState('');
+  const [descriptionBn, setDescriptionBn] = useState('');
+  const [referenceNo, setReferenceNo] = useState('');
+  const [tenderDeadline, setTenderDeadline] = useState('');
+  const [isPinned, setIsPinned] = useState(false);
+  const [pdfFile, setPdfFile] = useState<File | null>(null);
+  const [externalPdfUrl, setExternalPdfUrl] = useState('');
+  const [uploadProgress, setUploadProgress] = useState<number | null>(null);
+  const [submitting, setSubmitting] = useState(false);
+  const [searchQuery, setSearchQuery] = useState('');
+  const [previewNotice, setPreviewNotice] = useState<FirebaseNoticeRecord | null>(null);
+  const [statusMessage, setStatusMessage] = useState<{
+    type: 'success' | 'error';
+    text: string;
+  } | null>(null);
+
+  const sectionCounts = useMemo(() => {
+    const counts: Record<string, number> = { all: notices.length };
+    for (const sec of FIREBASE_NOTICE_SECTIONS) {
+      counts[sec.id] = 0;
+    }
+    for (const item of notices) {
+      counts[item.section] = (counts[item.section] ?? 0) + 1;
+    }
+    return counts;
+  }, [notices]);
+
+  const filteredNotices = useMemo(() => {
+    const q = searchQuery.trim().toLowerCase();
+    return notices.filter((item) => {
+      if (activeSectionTab !== 'all' && item.section !== activeSectionTab) {
+        return false;
+      }
+      if (q) {
+        const hay = [
+          item.title,
+          item.titleBn ?? '',
+          item.description ?? '',
+          item.descriptionBn ?? '',
+          item.referenceNo ?? '',
+        ]
+          .join(' ')
+          .toLowerCase();
+        if (!hay.includes(q)) return false;
+      }
+      return true;
+    });
+  }, [notices, activeSectionTab, searchQuery]);
+
+  function handleSelectSectionTab(sectionId: 'all' | FirebaseNoticeSectionId) {
+    setActiveSectionTab(sectionId);
+    if (sectionId !== 'all') {
+      setFormSection(sectionId);
+    }
+  }
+
+  async function uploadPdfToFirestoreChunks(
+    file: File
+  ): Promise<{ pdfUrl: string; storagePath: string; fileName: string; fileSizeBytes: number }> {
+    const fileId =
+      typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function'
+        ? crypto.randomUUID()
+        : `${Date.now()}-${Math.random().toString(16).slice(2)}`;
+
+    const totalChunks = Math.max(1, Math.ceil(file.size / CHUNK_SIZE_BYTES));
+    let finalPdfUrl = `/api/firebase/pdf/${fileId}`;
+
+    for (let index = 0; index < totalChunks; index += 1) {
+      const start = index * CHUNK_SIZE_BYTES;
+      const end = Math.min(file.size, start + CHUNK_SIZE_BYTES);
+      const chunkBlob = file.slice(start, end, 'application/pdf');
+
+      const form = new FormData();
+      form.append('fileId', fileId);
+      form.append('chunkIndex', String(index));
+      form.append('totalChunks', String(totalChunks));
+      form.append('fileName', file.name);
+      form.append('fileSizeBytes', String(file.size));
+      form.append('chunk', chunkBlob, file.name);
+
+      const res = await fetch('/api/firebase/pdf/chunk', {
+        method: 'POST',
+        body: form,
+      });
+
+      const data = (await res.json()) as {
+        ok: boolean;
+        pdfUrl?: string;
+        error?: string;
+      };
+
+      if (!res.ok || !data.ok) {
+        throw new Error(data.error ?? `PDF chunk upload failed at part ${index + 1}/${totalChunks}.`);
+      }
+
+      if (data.pdfUrl) {
+        finalPdfUrl = data.pdfUrl;
+      }
+
+      setUploadProgress(Math.round(((index + 1) / totalChunks) * 100));
+    }
+
+    return {
+      pdfUrl: finalPdfUrl,
+      storagePath: `firestore-pdf:${fileId}`,
+      fileName: file.name,
+      fileSizeBytes: file.size,
+    };
+  }
+
+  async function handlePublish(e: React.FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    setStatusMessage(null);
+
+    const trimmedExternalUrl = externalPdfUrl.trim();
+    if (!pdfFile && !trimmedExternalUrl && !description.trim()) {
+      setStatusMessage({
+        type: 'error',
+        text: 'Please upload a PDF file, paste a PDF link, or enter a text description.',
+      });
+      return;
+    }
+
+    if (pdfFile) {
+      if (pdfFile.type !== 'application/pdf' && !pdfFile.name.toLowerCase().endsWith('.pdf')) {
+        setStatusMessage({ type: 'error', text: 'Only PDF files (.pdf) are allowed.' });
+        return;
+      }
+      if (pdfFile.size > MAX_PDF_BYTES) {
+        setStatusMessage({ type: 'error', text: 'PDF file exceeds the 10 MB size limit.' });
+        return;
+      }
+    }
+
+    setSubmitting(true);
+    setUploadProgress(pdfFile ? 0 : null);
+
+    try {
+      let uploaded: {
+        pdfUrl: string;
+        storagePath: string | null;
+        fileName: string | null;
+        fileSizeBytes: number | null;
+      } | null = null;
+
+      if (pdfFile) {
+        uploaded = await uploadPdfToFirestoreChunks(pdfFile);
+      } else if (trimmedExternalUrl) {
+        uploaded = {
+          pdfUrl: trimmedExternalUrl,
+          storagePath: null,
+          fileName: 'External PDF Link',
+          fileSizeBytes: null,
+        };
+      }
+
+      const deadlineIso =
+        formSection === 'tender-notice' && tenderDeadline
+          ? new Date(tenderDeadline).toISOString()
+          : null;
+
+      const res = await fetch('/api/firebase/notices', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          section: formSection,
+          title: title.trim(),
+          titleBn: titleBn.trim() || null,
+          description: description.trim() || null,
+          descriptionBn: descriptionBn.trim() || null,
+          pdfUrl: uploaded?.pdfUrl ?? null,
+          storagePath: uploaded?.storagePath ?? null,
+          fileName: uploaded?.fileName ?? null,
+          fileSizeBytes: uploaded?.fileSizeBytes ?? null,
+          isPinned,
+          referenceNo: referenceNo.trim() || null,
+          tenderDeadline: deadlineIso,
+        }),
+      });
+
+      const data = (await res.json()) as {
+        ok: boolean;
+        notice?: FirebaseNoticeRecord;
+        error?: string;
+      };
+
+      if (!res.ok || !data.ok || !data.notice) {
+        throw new Error(data.error ?? 'Failed to publish notice.');
+      }
+
+      setNotices((prev) => [data.notice!, ...prev]);
+      setTitle('');
+      setTitleBn('');
+      setDescription('');
+      setDescriptionBn('');
+      setReferenceNo('');
+      setTenderDeadline('');
+      setIsPinned(false);
+      setPdfFile(null);
+      setExternalPdfUrl('');
+      if (fileInputRef.current) {
+        fileInputRef.current.value = '';
+      }
+
+      const secLabel = getFirebaseSectionMeta(formSection)?.label ?? formSection;
+      setStatusMessage({
+        type: 'success',
+        text: `Published to ${secLabel} and synced live to the school website.`,
+      });
+      router.refresh();
+    } catch (err) {
+      setStatusMessage({
+        type: 'error',
+        text: err instanceof Error ? err.message : 'Unexpected error publishing notice.',
+      });
+    } finally {
+      setSubmitting(false);
+      setUploadProgress(null);
+    }
+  }
+
+  async function handleTogglePin(item: FirebaseNoticeRecord) {
+    const nextPinned = !item.isPinned;
+    const res = await fetch(`/api/firebase/notices/${item.id}`, {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ isPinned: nextPinned }),
+    });
+    if (res.ok) {
+      setNotices((prev) =>
+        prev.map((n) => (n.id === item.id ? { ...n, isPinned: nextPinned } : n))
+      );
+      router.refresh();
+    }
+  }
+
+  async function handleDelete(item: FirebaseNoticeRecord) {
+    const confirmed = window.confirm(`Delete "${item.title}"? This also removes its attached PDF.`);
+    if (!confirmed) return;
+
+    const res = await fetch(`/api/firebase/notices/${item.id}`, {
+      method: 'DELETE',
+    });
+    const data = (await res.json()) as { ok: boolean; error?: string };
+    if (res.ok && data.ok) {
+      setNotices((prev) => prev.filter((n) => n.id !== item.id));
+      if (previewNotice?.id === item.id) {
+        setPreviewNotice(null);
+      }
+      router.refresh();
+    } else {
+      setStatusMessage({ type: 'error', text: data.error ?? 'Failed to delete notice.' });
+    }
+  }
+
+  async function handleSignOut() {
+    try {
+      await signOut(getFirebaseAuth());
+    } catch {
+      // Ignore client signout error
+    }
+    await fetch('/api/firebase/auth/session', { method: 'DELETE' });
+    router.push('/staff-portal');
+    router.refresh();
+  }
+
+  const classSections = FIREBASE_NOTICE_SECTIONS.filter((s) => s.group === 'classes');
+  const institutionalSections = FIREBASE_NOTICE_SECTIONS.filter(
+    (s) => s.group === 'institutional'
+  );
+
+  return (
+    <div className="space-y-8">
+      {/* Verified Staff Bar */}
+      <div className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-[#438BC4]/25 bg-white p-5 shadow-xs">
+        <div className="flex items-center gap-3.5">
+          <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#12284B] text-[#FFF8E7]">
+            {user.role === 'headmaster' ? (
+              <UserCheck className="h-5 w-5 text-[#8CC1E9]" aria-hidden="true" />
+            ) : (
+              <ShieldCheck className="h-5 w-5 text-[#8CC1E9]" aria-hidden="true" />
+            )}
+          </div>
+          <div>
+            <p className="text-[11px] font-bold uppercase tracking-widest text-[#0055A0]">
+              {user.role === 'headmaster'
+                ? 'Headmaster • Google Authenticated'
+                : 'School Admin • Firebase Authenticated'}
+            </p>
+            <h2 className="font-editorial text-xl font-bold text-[#12284B]">
+              {user.name}{' '}
+              <span className="font-sans text-xs font-medium text-[#12284B]/65">
+                ({user.email})
+              </span>
+            </h2>
+          </div>
+        </div>
+
+        <div className="flex flex-wrap items-center gap-2.5">
+          <Link
+            href="/staff-portal/notices"
+            className="inline-flex items-center gap-1.5 rounded-lg border border-[#438BC4]/35 bg-[#FFF8E7] px-3.5 py-2 text-xs font-bold text-[#12284B] hover:bg-[#8CC1E9]/30"
+          >
+            <ExternalLink className="h-3.5 w-3.5 text-[#0055A0]" aria-hidden="true" />
+            <span>View Public Sections Board</span>
+          </Link>
+          <Button variant="outline" size="sm" onClick={handleSignOut}>
+            <LogOut className="h-4 w-4" aria-hidden="true" />
+            <span>Sign Out</span>
+          </Button>
+        </div>
+      </div>
+
+      {/* 11-Section Navigation Strip */}
+      <div className="space-y-3 rounded-2xl border border-[#438BC4]/25 bg-white p-5 shadow-xs">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h3 className="text-xs font-bold uppercase tracking-widest text-[#0055A0]">
+              Notice &amp; Circular Sections (Classes V–XII, General, Public &amp; Tender)
+            </h3>
+            <p className="text-xs text-[#12284B]/65">
+              Select a section below to filter notices and pre-select the upload target.
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={() => handleSelectSectionTab('all')}
+            className={`rounded-full px-3.5 py-1.5 text-xs font-bold transition-colors cursor-pointer ${
+              activeSectionTab === 'all'
+                ? 'bg-[#12284B] text-white'
+                : 'border border-[#438BC4]/30 bg-slate-50 text-[#12284B] hover:border-[#0055A0]'
+            }`}
+          >
+            All Sections ({sectionCounts.all})
+          </button>
+        </div>
+
+        <div className="space-y-2 pt-1">
+          <div className="flex flex-wrap gap-2">
+            {institutionalSections.map((sec) => {
+              const active = activeSectionTab === sec.id;
+              return (
+                <button
+                  key={sec.id}
+                  type="button"
+                  onClick={() => handleSelectSectionTab(sec.id)}
+                  className={`rounded-full px-3.5 py-1.5 text-xs font-bold transition-colors cursor-pointer ${
+                    active
+                      ? 'bg-[#0055A0] text-white shadow-xs'
+                      : 'border border-[#438BC4]/30 bg-[#FFF8E7]/75 text-[#12284B] hover:border-[#0055A0]'
+                  }`}
+                >
+                  {sec.label} ({sectionCounts[sec.id] ?? 0})
+                </button>
+              );
+            })}
+          </div>
+
+          <div className="flex flex-wrap gap-2">
+            {classSections.map((sec) => {
+              const active = activeSectionTab === sec.id;
+              return (
+                <button
+                  key={sec.id}
+                  type="button"
+                  onClick={() => handleSelectSectionTab(sec.id)}
+                  className={`rounded-full px-3 py-1.5 text-xs font-semibold transition-colors cursor-pointer ${
+                    active
+                      ? 'bg-[#0055A0] text-white shadow-xs'
+                      : 'border border-[#438BC4]/30 bg-slate-50 text-[#12284B] hover:border-[#0055A0]'
+                  }`}
+                >
+                  {sec.label} ({sectionCounts[sec.id] ?? 0})
+                </button>
+              );
+            })}
+          </div>
+        </div>
+      </div>
+
+      <div className="grid gap-8 lg:grid-cols-12">
+        {/* Upload & Publish Form */}
+        <Card className="lg:col-span-5">
+          <CardHeader className="rounded-t-2xl border-b border-[#438BC4]/15 bg-[#FFF8E7]/70">
+            <CardTitle className="font-editorial text-xl">
+              Post PDF Notice &amp; Description
+            </CardTitle>
+          </CardHeader>
+          <CardContent className="p-6">
+            {statusMessage && (
+              <div
+                role="alert"
+                className={`mb-4 flex items-start gap-2.5 rounded-xl border p-3 text-xs font-semibold ${
+                  statusMessage.type === 'success'
+                    ? 'border-emerald-300 bg-emerald-50 text-emerald-900'
+                    : 'border-red-300 bg-red-50 text-red-900'
+                }`}
+              >
+                {statusMessage.type === 'success' ? (
+                  <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
+                ) : (
+                  <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
+                )}
+                <span>{statusMessage.text}</span>
+              </div>
+            )}
+
+            <form onSubmit={handlePublish} className="space-y-4">
+              <div className="space-y-1.5">
+                <Label htmlFor="fb-section">Target Section *</Label>
+                <select
+                  id="fb-section"
+                  value={formSection}
+                  onChange={(e) => setFormSection(e.target.value as FirebaseNoticeSectionId)}
+                  className="h-10 w-full rounded-lg border border-[#438BC4]/40 bg-white px-3 text-sm font-semibold text-[#12284B]"
+                >
+                  <optgroup label="Institutional Notices">
+                    {institutionalSections.map((sec) => (
+                      <option key={sec.id} value={sec.id}>
+                        {sec.label} ({sec.labelBn})
+                      </option>
+                    ))}
+                  </optgroup>
+                  <optgroup label="Class-Wise Sections (Class 5 to Class 12)">
+                    {classSections.map((sec) => (
+                      <option key={sec.id} value={sec.id}>
+                        {sec.label} ({sec.labelBn})
+                      </option>
+                    ))}
+                  </optgroup>
+                </select>
+              </div>
+
+              <div className="space-y-1.5">
+                <Label htmlFor="fb-title">Notice Title *</Label>
+                <Input
+                  id="fb-title"
+                  required
+                  value={title}
+                  onChange={(e) => setTitle(e.target.value)}
+                  placeholder="e.g., Class 10 Pre-Test Schedule & Syllabus"
+                />
+              </div>
+
+              <div className="space-y-1.5">
+                <Label htmlFor="fb-title-bn">Notice Title (বাংলা — Optional)</Label>
+                <Input
+                  id="fb-title-bn"
+                  value={titleBn}
+                  onChange={(e) => setTitleBn(e.target.value)}
+                  placeholder="বাংলা শিরোনাম লিখুন"
+                  className="font-bengali"
+                />
+              </div>
+
+              {formSection === 'tender-notice' && (
+                <div className="grid gap-3 rounded-xl border border-[#438BC4]/25 bg-[#FFF8E7]/50 p-3 sm:grid-cols-2">
+                  <div className="space-y-1">
+                    <Label htmlFor="fb-ref-no">Tender / NIQ Ref No.</Label>
+                    <Input
+                      id="fb-ref-no"
+                      value={referenceNo}
+                      onChange={(e) => setReferenceNo(e.target.value)}
+                      placeholder="JV/NIQ/2026-01"
+                    />
+                  </div>
+                  <div className="space-y-1">
+                    <Label htmlFor="fb-deadline">Submission Deadline</Label>
+                    <Input
+                      id="fb-deadline"
+                      type="datetime-local"
+                      value={tenderDeadline}
+                      onChange={(e) => setTenderDeadline(e.target.value)}
+                    />
+                  </div>
+                </div>
+              )}
+
+              {formSection !== 'tender-notice' && (
+                <div className="space-y-1.5">
+                  <Label htmlFor="fb-ref-no-gen">Circular / Memo No. (Optional)</Label>
+                  <Input
+                    id="fb-ref-no-gen"
+                    value={referenceNo}
+                    onChange={(e) => setReferenceNo(e.target.value)}
+                    placeholder="e.g., JV/HM/2026/14"
+                  />
+                </div>
+              )}
+
+              <div className="space-y-1.5">
+                <Label htmlFor="fb-desc">Description / Notice Text</Label>
+                <Textarea
+                  id="fb-desc"
+                  rows={4}
+                  value={description}
+                  onChange={(e) => setDescription(e.target.value)}
+                  placeholder="Write detailed instructions or announcement text..."
+                />
+              </div>
+
+              <div className="space-y-1.5">
+                <Label htmlFor="fb-desc-bn">Description (বাংলা — Optional)</Label>
+                <Textarea
+                  id="fb-desc-bn"
+                  rows={3}
+                  value={descriptionBn}
+                  onChange={(e) => setDescriptionBn(e.target.value)}
+                  placeholder="বাংলায় বিস্তারিত বিবরণ লিখুন..."
+                  className="font-bengali"
+                />
+              </div>
+
+              <div className="space-y-1.5">
+                <Label htmlFor="fb-pdf">Upload PDF Document (Max 10 MB — Free Firebase Spark Plan)</Label>
+                <div className="rounded-xl border border-dashed border-[#438BC4]/50 bg-[#FFF8E7]/45 p-3.5">
+                  <div className="flex items-center gap-3">
+                    <FileUp className="h-5 w-5 shrink-0 text-[#0055A0]" aria-hidden="true" />
+                    <input
+                      ref={fileInputRef}
+                      id="fb-pdf"
+                      type="file"
+                      accept="application/pdf,.pdf"
+                      onChange={(e) => setPdfFile(e.target.files?.[0] ?? null)}
+                      className="w-full text-xs text-[#12284B]"
+                    />
+                  </div>
+                  {pdfFile && (
+                    <p className="mt-2 text-[11px] font-semibold text-[#0055A0]">
+                      Selected: {pdfFile.name} ({formatFileSize(pdfFile.size)})
+                    </p>
+                  )}
+                  {uploadProgress !== null && (
+                    <div className="mt-2.5 space-y-1">
+                      <div className="flex justify-between text-[11px] font-bold text-[#12284B]">
+                        <span>Uploading PDF to Firestore...</span>
+                        <span>{uploadProgress}%</span>
+                      </div>
+                      <div className="h-2 w-full overflow-hidden rounded-full bg-[#438BC4]/20">
+                        <div
+                          className="h-full bg-[#0055A0] transition-all"
+                          style={{ width: `${uploadProgress}%` }}
+                        />
+                      </div>
+                    </div>
+                  )}
+                </div>
+              </div>
+
+              <div className="space-y-1.5">
+                <Label htmlFor="fb-pdf-url">Or External PDF Link (Optional)</Label>
+                <Input
+                  id="fb-pdf-url"
+                  type="url"
+                  value={externalPdfUrl}
+                  onChange={(e) => setExternalPdfUrl(e.target.value)}
+                  placeholder="https://... (only if not uploading a file above)"
+                />
+              </div>
+
+              <label className="flex cursor-pointer items-center gap-2 text-xs font-semibold text-[#12284B]">
+                <input
+                  type="checkbox"
+                  checked={isPinned}
+                  onChange={(e) => setIsPinned(e.target.checked)}
+                  className="h-4 w-4 accent-[#0055A0]"
+                />
+                <Pin className="h-3.5 w-3.5 text-[#0055A0]" aria-hidden="true" />
+                <span>Pin this notice to top</span>
+              </label>
+
+              <Button type="submit" disabled={submitting} className="w-full">
+                {submitting ? 'Uploading & Publishing...' : 'Publish Notice to Section'}
+              </Button>
+            </form>
+          </CardContent>
+        </Card>
+
+        {/* Published Notices List */}
+        <Card className="lg:col-span-7">
+          <CardHeader className="border-b border-[#438BC4]/15">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <CardTitle className="font-editorial text-xl">
+                {activeSectionTab === 'all'
+                  ? `All Published Notices (${filteredNotices.length})`
+                  : `${getFirebaseSectionMeta(activeSectionTab)?.label ?? activeSectionTab} (${filteredNotices.length})`}
+              </CardTitle>
+              <div className="relative min-w-[210px]">
+                <Search
+                  className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#438BC4]"
+                  aria-hidden="true"
+                />
+                <Input
+                  type="search"
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                  placeholder="Search notices..."
+                  className="h-9 pl-8 text-xs"
+                />
+              </div>
+            </div>
+          </CardHeader>
+
+          <CardContent className="divide-y divide-[#438BC4]/15 p-6">
+            {filteredNotices.length === 0 ? (
+              <div className="py-10 text-center text-sm text-[#12284B]/70">
+                No notices published in this section yet. Use the form on the left to upload a PDF
+                or post a text notice.
+              </div>
+            ) : (
+              filteredNotices.map((item) => {
+                const secMeta = getFirebaseSectionMeta(item.section);
+                return (
+                  <div key={item.id} className="space-y-2.5 py-4 first:pt-0 last:pb-0">
+                    <div className="flex flex-wrap items-start justify-between gap-3">
+                      <div className="space-y-1">
+                        <div className="flex flex-wrap items-center gap-2">
+                          <Badge variant="default" className="text-[10px]">
+                            {secMeta?.label ?? item.section}
+                          </Badge>
+                          {item.isPinned && (
+                            <Badge variant="clouds" className="text-[10px]">
+                              Pinned
+                            </Badge>
+                          )}
+                          {item.pdfUrl && (
+                            <Badge variant="sky" className="text-[10px]">
+                              PDF ({formatFileSize(item.fileSizeBytes)})
+                            </Badge>
+                          )}
+                          {item.referenceNo && (
+                            <span className="font-mono text-[11px] font-semibold text-[#0055A0]">
+                              {item.referenceNo}
+                            </span>
+                          )}
+                          <span className="text-xs text-[#12284B]/60">
+                            {formatDateIST(item.publishedAt)}
+                          </span>
+                        </div>
+
+                        <h3 className="text-sm font-bold text-[#12284B]">{item.title}</h3>
+                        {item.titleBn && (
+                          <p className="font-bengali text-xs font-medium text-[#0055A0]">
+                            {item.titleBn}
+                          </p>
+                        )}
+                        {item.description && (
+                          <p className="line-clamp-3 text-xs leading-relaxed text-[#12284B]/80">
+                            {item.description}
+                          </p>
+                        )}
+                        {item.section === 'tender-notice' && item.tenderDeadline && (
+                          <p className="text-[11px] font-semibold text-[#0055A0]">
+                            Deadline: {formatDateTimeIST(item.tenderDeadline)} IST
+                          </p>
+                        )}
+                        <p className="text-[11px] text-[#12284B]/55">
+                          Posted by {item.authorRole === 'headmaster' ? 'Headmaster' : 'Admin'} (
+                          {item.authorEmail})
+                        </p>
+                      </div>
+
+                      <div className="flex shrink-0 items-center gap-1.5">
+                        {item.pdfUrl && (
+                          <>
+                            <Button
+                              type="button"
+                              variant="outline"
+                              size="sm"
+                              onClick={() => setPreviewNotice(item)}
+                            >
+                              <FileText className="h-3.5 w-3.5" aria-hidden="true" />
+                              <span>Preview</span>
+                            </Button>
+                            <a
+                              href={item.pdfUrl}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              download
+                              aria-label={`Download PDF for ${item.title}`}
+                              className="inline-flex h-8 items-center rounded-lg border border-[#438BC4]/35 bg-[#FFF8E7] px-2.5 text-xs font-bold text-[#12284B] hover:bg-[#8CC1E9]"
+                            >
+                              <Download className="h-3.5 w-3.5" aria-hidden="true" />
+                            </a>
+                          </>
+                        )}
+                        <Button
+                          type="button"
+                          variant="ghost"
+                          size="icon"
+                          aria-label={item.isPinned ? 'Unpin notice' : 'Pin notice'}
+                          onClick={() => handleTogglePin(item)}
+                          className="h-8 w-8 text-[#0055A0]"
+                        >
+                          {item.isPinned ? (
+                            <PinOff className="h-4 w-4" aria-hidden="true" />
+                          ) : (
+                            <Pin className="h-4 w-4" aria-hidden="true" />
+                          )}
+                        </Button>
+                        <Button
+                          type="button"
+                          variant="ghost"
+                          size="icon"
+                          aria-label={`Delete ${item.title}`}
+                          onClick={() => handleDelete(item)}
+                          className="h-8 w-8 text-red-700 hover:bg-red-50"
+                        >
+                          <Trash2 className="h-4 w-4" aria-hidden="true" />
+                        </Button>
+                      </div>
+                    </div>
+                  </div>
+                );
+              })
+            )}
+          </CardContent>
+        </Card>
+      </div>
+
+      {/* Inline PDF Preview Drawer */}
+      {previewNotice && previewNotice.pdfUrl && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label="PDF Notice Preview"
+          className="fixed inset-0 z-50 flex items-end justify-end bg-[#12284B]/65 backdrop-blur-xs sm:items-stretch"
+          onClick={() => setPreviewNotice(null)}
+        >
+          <div
+            className="flex h-[90vh] w-full flex-col bg-white shadow-2xl sm:h-full sm:max-w-2xl"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-start justify-between gap-4 border-b border-[#438BC4]/25 bg-[#12284B] p-5 text-white">
+              <div className="min-w-0">
+                <span className="text-[10px] font-bold uppercase tracking-widest text-[#8CC1E9]">
+                  {getFirebaseSectionMeta(previewNotice.section)?.label} •{' '}
+                  {formatDateIST(previewNotice.publishedAt)}
+                </span>
+                <h3 className="mt-1 line-clamp-2 text-base font-bold">{previewNotice.title}</h3>
+              </div>
+              <button
+                type="button"
+                onClick={() => setPreviewNotice(null)}
+                aria-label="Close preview"
+                className="cursor-pointer rounded-lg border border-white/25 p-1.5 text-white hover:bg-white/10"
+              >
+                <X className="h-4 w-4" aria-hidden="true" />
+              </button>
+            </div>
+
+            <div className="flex flex-1 flex-col gap-3 overflow-y-auto p-5">
+              {previewNotice.description && (
+                <div className="rounded-xl border border-[#438BC4]/25 bg-[#FFF8E7]/50 p-3.5 text-xs leading-relaxed text-[#12284B]">
+                  {previewNotice.description}
+                </div>
+              )}
+              <div className="flex items-center justify-between rounded-xl bg-[#FFF8E7] px-4 py-2.5 text-xs">
+                <span className="font-semibold text-[#12284B]">
+                  {previewNotice.fileName || 'Official Notice PDF'} (
+                  {formatFileSize(previewNotice.fileSizeBytes)})
+                </span>
+                <a
+                  href={previewNotice.pdfUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1 font-bold text-[#0055A0] hover:underline"
+                >
+                  <span>Open in New Tab</span>
+                  <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
+                </a>
+              </div>
+              <iframe
+                src={previewNotice.pdfUrl}
+                title={previewNotice.title}
+                className="min-h-[460px] w-full flex-1 rounded-xl border border-[#438BC4]/30"
+              />
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}

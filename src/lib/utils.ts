@@ -44,3 +44,11 @@ export function isDeadlineOpen(isoDeadline: string): boolean {
   if (Number.isNaN(timestamp)) return false;
   return timestamp > Date.now();
 }
+
+export function getPublicMediaUrl(path: string | null | undefined): string | null {
+  if (!path) return null;
+  if (path.startsWith('http://') || path.startsWith('https://') || path.startsWith('/')) {
+    return path;
+  }
+  return null;
+}
