@@ -33,7 +33,7 @@ export function AdminLoginForm({
     reason === 'unconfigured'
       ? 'Supabase credentials are not configured in .env.local yet. Configure NEXT_PUBLIC_SUPABASE_URL and NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY to authenticate.'
       : reason === 'unauthorized'
-        ? 'Your account does not have an active institutional profile.'
+        ? 'Your account does not have an active institutional profile in public.profiles.'
         : reason === 'forbidden'
           ? 'Your profile role is not authorized to access the Administration CMS.'
           : null;
@@ -49,9 +49,11 @@ export function AdminLoginForm({
     setSubmitting(true);
 
     try {
+      const normalizedEmail = email.trim();
       const supabase = createClient();
+
       const { error } = await supabase.auth.signInWithPassword({
-        email: email.trim(),
+        email: normalizedEmail,
         password,
       });
 
@@ -61,12 +63,46 @@ export function AdminLoginForm({
         return;
       }
 
-      const { data: aalData } = await supabase.auth.mfa.getAuthenticatorAssuranceLevel();
-      if (aalData?.currentLevel === 'aal2') {
+      const { data: alreadyVerified, error: checkError } = await supabase.rpc('is_mfa_verified');
+      if (!checkError && alreadyVerified === true) {
         router.push('/admin/notices');
-      } else {
-        router.push('/admin/mfa-setup');
+        router.refresh();
+        return;
       }
+
+      const { error: stepError } = await supabase.rpc('record_admin_password_step');
+      if (stepError) {
+        const lower = stepError.message.toLowerCase();
+        if (lower.includes('record_admin_password_step') || lower.includes('could not find the function')) {
+          setErrorMsg(
+            'Email OTP MFA migration is not applied yet. Please run supabase/migrations/0005_email_otp_mfa.sql in your Supabase SQL Editor.'
+          );
+        } else {
+          setErrorMsg(stepError.message);
+        }
+        setSubmitting(false);
+        return;
+      }
+
+      const { error: otpError } = await supabase.auth.signInWithOtp({
+        email: normalizedEmail,
+        options: {
+          shouldCreateUser: false,
+        },
+      });
+
+      if (otpError) {
+        const lower = otpError.message.toLowerCase();
+        if (lower.includes('seconds') || lower.includes('rate limit')) {
+          router.push('/admin/mfa-setup?sent=cooldown');
+        } else {
+          router.push(`/admin/mfa-setup?error=${encodeURIComponent(otpError.message)}`);
+        }
+        router.refresh();
+        return;
+      }
+
+      router.push('/admin/mfa-setup?sent=1');
       router.refresh();
     } catch {
       setErrorMsg('Unable to connect to authentication service.');
@@ -82,7 +118,7 @@ export function AdminLoginForm({
             <Icon className="h-5 w-5" aria-hidden="true" />
           </div>
           <span className="rounded-full border border-[#8CC1E9]/40 bg-white/10 px-3 py-1 text-[10px] font-bold uppercase tracking-widest text-[#8CC1E9]">
-            AAL2 TOTP Protected
+            Email OTP MFA
           </span>
         </div>
         <CardTitle className="mt-4 font-editorial text-2xl text-white">
@@ -150,14 +186,14 @@ export function AdminLoginForm({
             className="w-full"
           >
             <Lock className="h-4 w-4" aria-hidden="true" />
-            <span>{submitting ? 'Signing in...' : 'Sign In & Verify TOTP'}</span>
+            <span>{submitting ? 'Sending Email OTP...' : 'Sign In & Send Email OTP'}</span>
           </Button>
         </form>
 
         <div className="space-y-2 border-t border-[#438BC4]/15 pt-4 text-xs text-[#12284B]/70">
           <p>
             Public registration is disabled. Accounts are provisioned internally by the School
-            Super Admin and require a free TOTP Authenticator App (Google/Microsoft Authenticator).
+            Super Admin and verified via a one-time code sent to your official email.
           </p>
           <div className="flex items-center justify-between pt-1">
             <Link

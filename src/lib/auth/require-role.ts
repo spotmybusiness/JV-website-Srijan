@@ -10,6 +10,7 @@ export interface VerifiedSessionContext {
   email: string | undefined;
   profile: Profile;
   aal: string | null;
+  mfaVerified: boolean;
 }
 
 const ADMIN_ROLES: ProfileRole[] = ['super_admin', 'headmaster', 'office_admin'];
@@ -18,6 +19,26 @@ interface RequireRoleOptions {
   requireMfa?: boolean;
   loginRedirect?: string;
   mfaRedirect?: string;
+}
+
+async function checkMfaVerified(
+  supabase: Awaited<ReturnType<typeof createClient>>
+): Promise<{ verified: boolean; aal: string | null }> {
+  const { data: rpcVerified, error: rpcError } = await supabase.rpc('is_mfa_verified');
+
+  if (!rpcError) {
+    return {
+      verified: rpcVerified === true,
+      aal: rpcVerified === true ? 'aal2' : 'aal1',
+    };
+  }
+
+  const { data: aalData } = await supabase.auth.mfa.getAuthenticatorAssuranceLevel();
+  const currentLevel = aalData?.currentLevel ?? null;
+  return {
+    verified: currentLevel === 'aal2',
+    aal: currentLevel,
+  };
 }
 
 export async function requireRoleForPage(
@@ -57,20 +78,18 @@ export async function requireRoleForPage(
     redirect(`${loginRedirect}?reason=forbidden`);
   }
 
-  const { data: aalData, error: aalError } =
-    await supabase.auth.mfa.getAuthenticatorAssuranceLevel();
+  const mfa = await checkMfaVerified(supabase);
 
-  if (requireMfa) {
-    if (aalError || !aalData || aalData.currentLevel !== 'aal2') {
-      redirect(mfaRedirect);
-    }
+  if (requireMfa && !mfa.verified) {
+    redirect(mfaRedirect);
   }
 
   return {
     userId: user.id,
     email: user.email,
     profile,
-    aal: aalData?.currentLevel ?? null,
+    aal: mfa.aal,
+    mfaVerified: mfa.verified,
   };
 }
 
@@ -114,13 +133,12 @@ export async function verifyRoleForAction(
     return { ok: false, error: 'Your role does not have permission for this action.' };
   }
 
-  const { data: aalData, error: aalError } =
-    await supabase.auth.mfa.getAuthenticatorAssuranceLevel();
+  const mfa = await checkMfaVerified(supabase);
 
-  if (requireMfa && (aalError || !aalData || aalData.currentLevel !== 'aal2')) {
+  if (requireMfa && !mfa.verified) {
     return {
       ok: false,
-      error: 'Two-factor authenticator verification (AAL2) is required.',
+      error: 'Email OTP two-factor verification is required.',
     };
   }
 
@@ -130,7 +148,8 @@ export async function verifyRoleForAction(
       userId: user.id,
       email: user.email,
       profile,
-      aal: aalData?.currentLevel ?? null,
+      aal: mfa.aal,
+      mfaVerified: mfa.verified,
     },
   };
 }

@@ -81,7 +81,7 @@ export function HeroSection() {
 
       {/* Center Focal Stack with Opaque Backdrop Card */}
       <div className="relative z-10 mx-auto w-full max-w-4xl px-4 pb-14 pt-32 sm:px-6 sm:pt-36">
-        <div className="flex flex-col items-center rounded-3xl border border-white/20 bg-[#12284B]/30 px-6 py-8 text-center shadow-2xl backdrop-blur-xs sm:px-12 sm:py-10">
+        <div className="flex flex-col items-center rounded-3xl border border-white/20 bg-[#12284B]/30 px-6 py-8 text-center shadow-2xl backdrop-blur-[1px] sm:px-12 sm:py-10">
           {/* Top Eyebrow flanked by architectural '+' markers */}
           <div className="flex w-full max-w-2xl items-center justify-between gap-4 text-[11px] font-semibold uppercase tracking-[0.28em] text-[#8CC1E9]">
             <span aria-hidden="true" className="hidden text-base font-light text-white/60 sm:inline">

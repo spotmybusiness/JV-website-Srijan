@@ -37,7 +37,7 @@ const ROLE_CARDS = [
   {
     title: 'Headmaster Login',
     titleBn: 'প্রধান শিক্ষকের ডেস্ক',
-    badge: 'AAL2 Verified',
+    badge: 'Email OTP MFA',
     description:
       'Executive oversight, institutional approvals, Desk updates, and immutable audit logs.',
     href: '/admin/login?role=headmaster',

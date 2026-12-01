@@ -173,7 +173,7 @@ export function AdminNoticesClient({
       <div className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-[#438BC4]/25 bg-white p-5 shadow-xs">
         <div>
           <p className="text-xs font-bold uppercase tracking-widest text-[#0055A0]">
-            Verified AAL2 Session • {staffRole}
+            Verified MFA Session • {staffRole}
           </p>
           <h2 className="mt-0.5 font-editorial text-2xl font-bold text-[#12284B]">
             Welcome, {staffName}
