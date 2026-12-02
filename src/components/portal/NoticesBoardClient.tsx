@@ -13,14 +13,13 @@ import { usePreferences } from '@/components/providers/PreferencesProvider';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { getPublicMediaUrl } from '@/lib/supabase/config';
-import { formatDateIST, formatFileSize } from '@/lib/utils';
+import { formatDateIST, formatFileSize, getPublicMediaUrl } from '@/lib/utils';
 import type { Notice, NoticeCategory, SchoolClass } from '@/types/database';
 
 interface NoticesBoardClientProps {
   notices: Notice[];
   classes: SchoolClass[];
-  dataSource: 'supabase' | 'seed';
+  dataSource: 'firebase' | 'seed';
 }
 
 const CATEGORY_OPTIONS: { id: 'all' | NoticeCategory; labelEn: string; labelBn: string }[] = [
@@ -150,9 +149,9 @@ export function NoticesBoardClient({
             {filteredNotices.length === 1 ? '' : 's'}
           </span>
           <span className="font-medium">
-            {dataSource === 'supabase'
-              ? 'Live Database Feed (Supabase)'
-              : 'Starter Institutional Seed Data (Connect Supabase for Live CMS)'}
+            {dataSource === 'firebase'
+              ? 'Live Database Feed (Firebase)'
+              : 'Starter Institutional Seed Data (Connect Firebase for Live CMS)'}
           </span>
         </div>
       </div>

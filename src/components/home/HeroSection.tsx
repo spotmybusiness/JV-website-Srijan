@@ -3,8 +3,9 @@
 import { useEffect, useState } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
-import { ArrowUpRight, MapPin } from 'lucide-react';
+import { ArrowUpRight, Award, Landmark, MapPin } from 'lucide-react';
 import { usePreferences } from '@/components/providers/PreferencesProvider';
+import { SchoolImagePlaceholder } from '@/components/shared/SchoolImagePlaceholder';
 import { UI_COPY } from '@/lib/data/school-seed';
 import { HERO_SLIDESHOW_IMAGES } from '@/lib/media/placeholders';
 import { cn } from '@/lib/utils';
@@ -79,18 +80,47 @@ export function HeroSection() {
         </span>
       </div>
 
-      {/* Center Focal Stack with Opaque Backdrop Card */}
-      <div className="relative z-10 mx-auto w-full max-w-4xl px-4 pb-14 pt-32 sm:px-6 sm:pt-36">
-        <div className="flex flex-col items-center rounded-3xl border border-white/20 bg-[#12284B]/30 px-6 py-8 text-center shadow-2xl backdrop-blur-[1px] sm:px-12 sm:py-10">
-          {/* Top Eyebrow flanked by architectural '+' markers */}
-          <div className="flex w-full max-w-2xl items-center justify-between gap-4 text-[11px] font-semibold uppercase tracking-[0.28em] text-[#8CC1E9]">
-            <span aria-hidden="true" className="hidden text-base font-light text-white/60 sm:inline">
-              
-            </span>
-            <span className="mx-auto">{copy.heroEyebrowTop}</span>
-            <span aria-hidden="true" className="hidden text-base font-light text-white/60 sm:inline">
-              
-            </span>
+      {/* Center Focal Stack with 1957 Heritage Legacy Plaque Card */}
+      <div className="relative z-10 mx-auto w-full max-w-4xl px-4 pb-14 pt-28 sm:px-6 sm:pt-32">
+        <div className="relative flex flex-col items-center rounded-3xl border border-[#F5E6C4]/40 bg-[#12284B]/55 px-6 py-8 text-center shadow-[0_24px_80px_rgba(10,22,44,0.65)] ring-1 ring-inset ring-[#F5E6C4]/20 backdrop-blur-[3px] sm:px-12 sm:py-10">
+          {/* Heritage Corner Brackets */}
+          <span
+            aria-hidden="true"
+            className="pointer-events-none absolute top-3.5 left-3.5 h-5 w-5 rounded-tl-lg border-t-2 border-l-2 border-[#F5E6C4]/55"
+          />
+          <span
+            aria-hidden="true"
+            className="pointer-events-none absolute top-3.5 right-3.5 h-5 w-5 rounded-tr-lg border-t-2 border-r-2 border-[#F5E6C4]/55"
+          />
+          <span
+            aria-hidden="true"
+            className="pointer-events-none absolute bottom-3.5 left-3.5 h-5 w-5 rounded-bl-lg border-b-2 border-l-2 border-[#F5E6C4]/55"
+          />
+          <span
+            aria-hidden="true"
+            className="pointer-events-none absolute right-3.5 bottom-3.5 h-5 w-5 rounded-br-lg border-r-2 border-b-2 border-[#F5E6C4]/55"
+          />
+
+          {/* Top Heritage Crest & Established 1957 Ribbon */}
+          <div className="flex w-full max-w-2xl items-center gap-3">
+            <span
+              aria-hidden="true"
+              className="hidden h-px flex-1 bg-gradient-to-r from-transparent to-[#F5E6C4]/55 sm:block"
+            />
+            <div className="mx-auto inline-flex items-center gap-2.5 rounded-full border border-[#F5E6C4]/45 bg-[#12284B]/75 px-4 py-1.5 shadow-sm">
+              <SchoolImagePlaceholder
+                placeholderId="SCHOOL_CREST_EMBLEM"
+                variant="crest"
+                className="h-6 w-6 shrink-0"
+              />
+              <span className="text-[11px] font-bold uppercase tracking-[0.22em] text-[#FFF8E7]">
+                {lang === 'bn' ? 'স্থাপিত ১৯৫৭ • যাদবপুর, কলকাতা' : 'ESTABLISHED IN 1957 • KOLKATA'}
+              </span>
+            </div>
+            <span
+              aria-hidden="true"
+              className="hidden h-px flex-1 bg-gradient-to-l from-transparent to-[#F5E6C4]/55 sm:block"
+            />
           </div>
 
           {/* Second Eyebrow */}
@@ -100,7 +130,7 @@ export function HeroSection() {
 
           {/* Display Serif Title: Jadavpur Vidyapith */}
           <h1
-            className={`mt-4 max-w-4xl font-editorial text-4xl font-bold leading-[1.06] tracking-tight text-white drop-shadow-md sm:text-6xl lg:text-7xl ${
+            className={`mt-3.5 max-w-4xl font-editorial text-4xl font-bold leading-[1.06] tracking-tight text-white drop-shadow-md sm:text-6xl lg:text-7xl ${
               lang === 'bn' ? 'font-bengali tracking-normal' : ''
             }`}
           >
@@ -109,26 +139,42 @@ export function HeroSection() {
 
           {/* Tagline directly below */}
           <p
-            className={`mt-2.5 font-editorial text-xl font-medium italic tracking-wide text-[#8CC1E9] sm:text-2xl lg:text-3xl ${
+            className={`mt-2.5 font-editorial text-xl font-medium italic tracking-wide text-[#F5E6C4] sm:text-2xl lg:text-3xl ${
               lang === 'bn' ? 'font-bengali not-italic tracking-normal' : ''
             }`}
           >
             {copy.heroTagline}
           </p>
 
-          {/* Small Address directly below tagline */}
-          <p className="mt-3 inline-flex max-w-2xl items-center justify-center gap-1.5 text-xs font-medium text-[#FFF8E7]/85 sm:text-sm">
+          {/* Legacy Pillars Strip */}
+          <div className="mt-4 flex flex-wrap items-center justify-center gap-2.5 text-[11px] font-semibold uppercase tracking-wider text-[#FFF8E7]">
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-[#F5E6C4]/30 bg-white/10 px-3 py-1">
+              <Landmark className="h-3.5 w-3.5 text-[#F5E6C4]" aria-hidden="true" />
+              <span>{lang === 'bn' ? '১৯৫৭ সাল থেকে ঐতিহ্য' : 'Since 1957 Heritage'}</span>
+            </span>
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-[#8CC1E9]/35 bg-[#0055A0]/45 px-3 py-1">
+              <Award className="h-3.5 w-3.5 text-[#8CC1E9]" aria-hidden="true" />
+              <span>
+                {lang === 'bn'
+                  ? 'জাতীয় শিক্ষা পরিষদের আদর্শে'
+                  : 'NCE Bengal Academic Tradition'}
+              </span>
+            </span>
+          </div>
+
+          {/* Small Address directly below */}
+          <p className="mt-4 inline-flex max-w-2xl items-center justify-center gap-1.5 text-xs font-medium text-[#FFF8E7]/85 sm:text-sm">
             <MapPin className="h-3.5 w-3.5 shrink-0 text-[#8CC1E9]" aria-hidden="true" />
             <span>{copy.heroAddress}</span>
           </p>
 
           {/* Concise Subheadline */}
-          <p className="mt-5 max-w-2xl text-sm leading-relaxed text-[#FFF8E7]/90 sm:text-base">
+          <p className="mt-3.5 max-w-2xl text-sm leading-relaxed text-[#FFF8E7]/90 sm:text-base">
             {copy.heroSubheadline}
           </p>
 
           {/* Dual Primary/Secondary CTAs */}
-          <div className="mt-8 flex flex-wrap items-center justify-center gap-4">
+          <div className="mt-7 flex flex-wrap items-center justify-center gap-4">
             <a
               href="#tour"
               className="inline-flex items-center gap-3 rounded-xl bg-[#FFF8E7] px-7 py-3.5 text-sm font-bold text-[#12284B] shadow-lg transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#8CC1E9]"
