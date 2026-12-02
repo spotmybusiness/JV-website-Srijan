@@ -1,7 +1,5 @@
 import 'server-only';
 
-import { Timestamp } from 'firebase-admin/firestore';
-import { getAdminDb, getAdminStorage } from '@/lib/firebase/admin';
 import { isFirebaseAdminConfigured } from '@/lib/firebase/config';
 import {
   getFirebaseSectionMeta,
@@ -53,8 +51,13 @@ export interface CreateFirebaseNoticeInput {
 }
 
 function toIsoString(value: unknown): string {
-  if (value instanceof Timestamp) {
-    return value.toDate().toISOString();
+  if (
+    value &&
+    typeof value === 'object' &&
+    'toDate' in value &&
+    typeof (value as { toDate: () => Date }).toDate === 'function'
+  ) {
+    return (value as { toDate: () => Date }).toDate().toISOString();
   }
   if (typeof value === 'string' && value.trim()) {
     return value;
@@ -64,7 +67,7 @@ function toIsoString(value: unknown): string {
 
 function mapDocToNoticeRecord(
   id: string,
-  data: FirebaseFirestore.DocumentData
+  data: Record<string, unknown>
 ): FirebaseNoticeRecord {
   return {
     id,
@@ -98,6 +101,7 @@ export async function listFirebaseNotices(
   }
 
   try {
+    const { getAdminDb } = await import('@/lib/firebase/admin');
     const db = getAdminDb();
     const colRef = db.collection(FIREBASE_NOTICES_COLLECTION);
     const snap = section
@@ -106,7 +110,6 @@ export async function listFirebaseNotices(
 
     const items = snap.docs.map((doc) => mapDocToNoticeRecord(doc.id, doc.data()));
 
-    // Sort pinned first, then newest publishedAt descending
     items.sort((a, b) => {
       if (a.isPinned !== b.isPinned) {
         return a.isPinned ? -1 : 1;
@@ -123,6 +126,10 @@ export async function listFirebaseNotices(
 export async function createFirebaseNotice(
   input: CreateFirebaseNoticeInput
 ): Promise<FirebaseNoticeRecord> {
+  const [{ Timestamp }, { getAdminDb }] = await Promise.all([
+    import('firebase-admin/firestore'),
+    import('@/lib/firebase/admin'),
+  ]);
   const db = getAdminDb();
   const nowIso = new Date().toISOString();
 
@@ -163,6 +170,7 @@ export async function updateFirebaseNotice(
     section: FirebaseNoticeSectionId;
   }>
 ): Promise<boolean> {
+  const { getAdminDb } = await import('@/lib/firebase/admin');
   const db = getAdminDb();
   const ref = db.collection(FIREBASE_NOTICES_COLLECTION).doc(id);
   const snap = await ref.get();
@@ -178,6 +186,7 @@ export async function updateFirebaseNotice(
 }
 
 export async function deleteFirebaseNotice(id: string): Promise<boolean> {
+  const { getAdminDb, getAdminStorage } = await import('@/lib/firebase/admin');
   const db = getAdminDb();
   const ref = db.collection(FIREBASE_NOTICES_COLLECTION).doc(id);
   const snap = await ref.get();
