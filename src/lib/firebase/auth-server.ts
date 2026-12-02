@@ -2,7 +2,6 @@ import 'server-only';
 
 import { cookies } from 'next/headers';
 import type { DecodedIdToken } from 'firebase-admin/auth';
-import { getAdminAuth, getAdminDb } from '@/lib/firebase/admin';
 import {
   getAllowedAdminEmails,
   getAllowedHeadmasterEmails,
@@ -33,6 +32,7 @@ async function getFirestoreAccessLists(): Promise<{
   adminEmails: string[];
 }> {
   try {
+    const { getAdminDb } = await import('@/lib/firebase/admin');
     const snap = await getAdminDb().collection('staff_access').doc('config').get();
     if (!snap.exists) {
       return { headmasterEmails: [], adminEmails: [] };
@@ -195,6 +195,7 @@ export async function getVerifiedFirebaseSession(): Promise<FirebaseVerifiedUser
       return null;
     }
 
+    const { getAdminAuth } = await import('@/lib/firebase/admin');
     const decoded = await getAdminAuth().verifySessionCookie(sessionCookie, true);
     const authResult = await authorizeDecodedFirebaseUser(decoded);
     if (!authResult.ok) {

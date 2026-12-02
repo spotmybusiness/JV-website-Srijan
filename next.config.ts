@@ -1,8 +1,9 @@
 import type { NextConfig } from 'next';
-import { initOpenNextCloudflareForDev } from '@opennextjs/cloudflare';
 
 if (!process.env.VERCEL && process.env.NODE_ENV === 'development') {
-  initOpenNextCloudflareForDev();
+  void import('@opennextjs/cloudflare')
+    .then((m) => m.initOpenNextCloudflareForDev())
+    .catch(() => {});
 }
 
 const contentSecurityPolicy = [
@@ -21,6 +22,12 @@ const contentSecurityPolicy = [
 ].join('; ');
 
 const nextConfig: NextConfig = {
+  serverExternalPackages: [
+    'firebase-admin',
+    '@google-cloud/firestore',
+    'google-gax',
+    '@grpc/grpc-js',
+  ],
   images: {
     unoptimized: true,
     remotePatterns: [

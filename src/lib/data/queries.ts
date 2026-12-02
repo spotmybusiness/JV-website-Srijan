@@ -1,10 +1,5 @@
 import { isFirebaseAdminConfigured } from '@/lib/firebase/config';
 import {
-  listFirebaseNotices,
-  mapFirebaseNoticesToPublicNotices,
-  mapFirebaseNoticesToPublicTenders,
-} from '@/lib/firebase/notices';
-import {
   SEED_CLASSES,
   SEED_EVENTS,
   SEED_FACULTY,
@@ -32,6 +27,9 @@ export async function getPublicNotices(): Promise<{
   }
 
   try {
+    const { listFirebaseNotices, mapFirebaseNoticesToPublicNotices } = await import(
+      '@/lib/firebase/notices'
+    );
     const records = await listFirebaseNotices();
     const firebaseNotices = mapFirebaseNoticesToPublicNotices(records);
     if (firebaseNotices.length > 0) {
@@ -75,6 +73,9 @@ export async function getPublicTenders(): Promise<Tender[]> {
   }
 
   try {
+    const { listFirebaseNotices, mapFirebaseNoticesToPublicTenders } = await import(
+      '@/lib/firebase/notices'
+    );
     const records = await listFirebaseNotices('tender-notice');
     const firebaseTenders = mapFirebaseNoticesToPublicTenders(records);
     return firebaseTenders.length > 0 ? firebaseTenders : SEED_TENDERS;
