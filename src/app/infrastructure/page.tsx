@@ -84,7 +84,7 @@ const FACILITIES: {
   {
     anchor: 'room-308-auditorium',
     slot: 'INFRA_ROOM_308_AUDITORIUM',
-    title: 'Room 308 — “Ananda Parisar” Smart Seminar Hall & Auditorium',
+    title: 'Room 308 - Smart Seminar Hall & Auditorium',
     tag: 'Air-Conditioned AV Hall',
     desc: 'Modern air-conditioned multi-purpose auditorium and audio-visual seminar hall decorated with traditional Bengal Patachitra murals, interactive flat-panel display, podium, and tiered seating for academic seminars, competitions, and cultural workshops.',
     icon: Presentation,

@@ -45,6 +45,7 @@ export const metadata: Metadata = {
     siteName: 'Jadavpur Vidyapith',
     locale: 'en_IN',
     type: 'website',
+    images: ['/images/Jadavpur_Vidyapith_Logo.jpg'],
   },
 };
 
