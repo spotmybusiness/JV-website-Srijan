@@ -1,8 +1,10 @@
+import Image from 'next/image';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import {
   ArrowLeft,
   CalendarDays,
+  Camera,
   ExternalLink,
   MapPin,
   Users,
@@ -103,7 +105,7 @@ export default async function EventDetailPage({
               <h2 className="font-editorial text-2xl font-bold text-[#12284B]">
                 Event Overview
               </h2>
-              <p className="text-base leading-relaxed text-[#12284B]/85">
+              <p className="whitespace-pre-line text-base leading-relaxed text-[#12284B]/85">
                 {event.description_en || event.summary_en}
               </p>
 
@@ -112,12 +114,42 @@ export default async function EventDetailPage({
                   <h3 className="font-bengali text-sm font-bold text-[#0055A0]">
                     বাংলা বিবরণ
                   </h3>
-                  <p className="font-bengali mt-2 text-base leading-relaxed text-[#12284B]/85">
+                  <p className="font-bengali mt-2 whitespace-pre-line text-base leading-relaxed text-[#12284B]/85">
                     {event.description_bn || event.summary_bn}
                   </p>
                 </div>
               )}
             </div>
+
+            {event.gallery_images && event.gallery_images.length > 0 && (
+              <div className="space-y-4 rounded-2xl border border-[#438BC4]/25 bg-white p-6 shadow-xs sm:p-8">
+                <div className="flex items-center justify-between gap-2">
+                  <h2 className="flex items-center gap-2 font-editorial text-2xl font-bold text-[#12284B]">
+                    <Camera className="h-5 w-5 text-[#0055A0]" aria-hidden="true" />
+                    <span>Event Photo Gallery</span>
+                  </h2>
+                  <Badge variant="clouds" className="text-[11px]">
+                    {event.gallery_images.length} Photos
+                  </Badge>
+                </div>
+                <div className="grid gap-4 sm:grid-cols-2">
+                  {event.gallery_images.map((src, idx) => (
+                    <div
+                      key={`${event.slug}-photo-${idx}`}
+                      className="group relative aspect-[4/3] overflow-hidden rounded-xl border border-[#438BC4]/25 bg-[#12284B]"
+                    >
+                      <Image
+                        src={src}
+                        alt={`${event.title_en} — photo ${idx + 1}`}
+                        fill
+                        unoptimized
+                        className="object-cover transition-transform duration-300 group-hover:scale-[1.03]"
+                      />
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
           </div>
 
           <aside className="space-y-6 lg:col-span-4">

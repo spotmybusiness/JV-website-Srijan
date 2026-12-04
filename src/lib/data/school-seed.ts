@@ -154,6 +154,310 @@ export const SEED_NOTICES: Notice[] = [
 
 export const SEED_EVENTS: EventItem[] = [
   {
+    id: 'seed-event-aranya-saptaha-2026',
+    slug: 'aranya-saptaha-2026',
+    title_en: 'Aranya Saptaha 2026 — Greening Pledge & Eco Club Celebrations',
+    title_bn: 'অরণ্য সপ্তাহ ২০২৬: সবুজায়নের অঙ্গীকার ও উৎসবমুখর প্রথম দিন',
+    summary_en:
+      'Week-long environmental observance (14–20 July 2026) organized by the Eco Club featuring drawing, essay, speech, and quiz competitions.',
+    summary_bn:
+      '১৪–২০ জুলাই ২০২৬ ইকো ক্লাবের উদ্যোগে বৃক্ষরোপণ, অঙ্কন, প্রবন্ধ, বক্তৃতা ও কুইজ প্রতিযোগিতা।',
+    description_en:
+      'From 14 July to 20 July 2026, Jadavpur Vidyapith observed Aranya Saptaha following government directives with great enthusiasm. During the morning assembly, an awareness talk highlighted environmental conservation and tree plantation, and the Hon’ble Chief Minister’s inspiring greeting message was read aloud to students.\n\nThe programmes were organized by Eco Club Joint Convenors Sri Utpal Mandal and Smt. Swati Senapati. Students participated actively in Drawing, Essay, Speech, and Quiz competitions.\n\nCompetition Winners:\n• Drawing Competition: 1st Niladri Dutta (Class X-A, Roll 07), 2nd Anurag Sardar (Class VI-A, Roll 10)\n• Essay Competition: 1st Ujani Maity (Class VII-B, Roll 67), 2nd Niladri Dutta (Class X-A, Roll 07)\n• Speech Competition: 1st Anushka Dutta (Class XII-C), 2nd Ahana Roychowdhury (Class IX-B)\n• Quiz Competition: 1st Dhrubajyoti Pathak (Class XI-B, Roll 02), 2nd Tamohit Bhattacharya (Class IX-B, Roll 27)',
+    description_bn:
+      'অরণ্য সপ্তাহ ২০২৬: সবুজায়নের অঙ্গীকার ও উৎসবমুখর প্রথম দিন 🌿\n\n১৪ই জুলাই, ২০২৬ থেকে শুরু হলো ‘অরণ্য সপ্তাহ’ (১৪.০৭.২০২৬ - ২০.০৭.২০২৬)। সরকারি নির্দেশিকা মেনে আমাদের বিদ্যালয়ে অত্যন্ত জাঁকজমক ও উদ্দীপনার মধ্য দিয়ে উদযাপিত হলো অরণ্য সপ্তাহের প্রথম দিন।\n\nসকালের বিশেষ প্রার্থনাসভায় (Morning Assembly) শিক্ষার্থীদের পরিবেশ, বন ও বৃক্ষরোপণের গুরুত্ব সম্পর্কে সচেতন করতে একটি তথ্যসমৃদ্ধ আলোচনা সভার আয়োজন করা হয়। একই সাথে, মাননীয় মুখ্যমন্ত্রীর অত্যন্ত অনুপ্রেরণাদায়ক ‘শুভেচ্ছা বার্তা’ ছাত্র-ছাত্রীদের উদ্দেশ্যে পাঠ করে শোনানো হয়।\n\nসমগ্র অনুষ্ঠানটি অত্যন্ত সুশৃঙ্খল ও সুন্দরভাবে রূপায়িত করার দায়িত্বে ছিলেন আমাদের বিদ্যালয়ের ইকো ক্লাবের (Eco Club) দুই সুযোগ্য যুগ্ম আহ্বায়ক— শ্রী উৎপল মণ্ডল এবং স্বাতী সেনাপতি মহাশয়া।\n\n🏆 বিভিন্ন প্রতিযোগিতার বিজয়ীদের তালিকা:\n• অঙ্কন প্রতিযোগিতা: প্রথম স্থান — নীলাদ্রি দত্ত (দশম-A, রোল: ০৭), দ্বিতীয় স্থান — অনুরাগ সরদার (ষষ্ঠ-A, রোল: ১০)\n• প্রবন্ধ প্রতিযোগিতা: প্রথম স্থান — উজানি মাইতি (সপ্তম-B, রোল: ৬৭), দ্বিতীয় স্থান — নীলাদ্রি দত্ত (দশম-A, রোল: ০৭)\n• বক্তৃতা প্রতিযোগিতা: প্রথম স্থান — অনুষ্কা দত্ত (দ্বাদশ-C), দ্বিতীয় স্থান — অহনা রায়চৌধুরী (নবম-B)\n• কুইজ প্রতিযোগিতা: প্রথম স্থান — ধ্রুবজ্যোতি পাঠক (একাদশ-B, রোল: ০২), দ্বিতীয় স্থান — তমোহিত ভট্টাচার্য (নবম-B, রোল: ২৭)',
+    category: 'ceremony',
+    audience: 'all',
+    starts_at: '2026-07-14T05:30:00.000Z',
+    ends_at: '2026-07-20T10:30:00.000Z',
+    location: 'Ananda Parisar (Room 308) & Main Courtyard',
+    cover_image_path:
+      '/images/gallery/campus/750977735_27289071560794785_4021588693516030568_n.jpg',
+    is_featured: true,
+    created_by: null,
+    created_at: '2026-07-14T05:30:00.000Z',
+    placeholder_id: 'EVENT_ARANYA_SAPTAHA_2026',
+    source_label: 'Eco Club • Aranya Saptaha',
+    gallery_images: [
+      '/images/gallery/campus/750977735_27289071560794785_4021588693516030568_n.jpg',
+      '/images/gallery/events/aronyo-soptaho/745235913_27223613777340564_5032402077576466898_n.jpg',
+      '/images/gallery/events/aronyo-soptaho/746269630_27223615250673750_639798373898085636_n.jpg',
+      '/images/gallery/events/aronyo-soptaho/747038457_27223614500673825_5879018022027566949_n.jpg',
+      '/images/gallery/events/aronyo-soptaho/747273881_27223613970673878_7810098703487911539_n.jpg',
+      '/images/gallery/events/aronyo-soptaho/747369727_27223611094007499_826801109689238701_n.jpg',
+      '/images/gallery/events/aronyo-soptaho/747409296_27223615350673740_4202700652784306367_n.jpg',
+      '/images/gallery/events/aronyo-soptaho/747653689_27223614837340458_2783457603243442281_n.jpg',
+      '/images/gallery/events/aronyo-soptaho/748763685_27223614814007127_777065041821932553_n.jpg',
+    ],
+  },
+  {
+    id: 'seed-event-aista-2025',
+    slug: 'aista-50th-annual-prize-distribution-2025',
+    title_en: 'AISTA West Bengal 50th Annual Prize Distribution Ceremony (SATST & SPO)',
+    title_bn:
+      'অল ইন্ডিয়া সায়েন্স টিচার্স অ্যাসোসিয়েশন, ওয়েস্ট বেঙ্গল — ৫০তম বার্ষিক পুরস্কার বিতরণী অনুষ্ঠান',
+    summary_en:
+      'Jadavpur Vidyapith hosted the Golden Jubilee prize distribution ceremony of the All India Science Teachers’ Association (West Bengal).',
+    summary_bn:
+      'যাদবপুর বিদ্যাপীঠ প্রাঙ্গণে অল ইন্ডিয়া সায়েন্স টিচার্স অ্যাসোসিয়েশনের ৫০তম বার্ষিক পুরস্কার বিতরণী (SATST & SPO, 2025)।',
+    description_en:
+      'Jadavpur Vidyapith proudly hosted the 50th Annual Prize Distribution Ceremony (SATST & SPO, 2025) of the All India Science Teachers’ Association (West Bengal).\n\nFaculty members Sri Swapanendu Bag, Sri Utpal Maity, Sri Suman Mukherjee, and Sri Sajal Sarkar seamlessly coordinated every responsibility alongside dedicated student volunteers Shamil, Pritam, and Jitaditya. The ceremony celebrated scientific curiosity and honoured meritorious young scholars from across the region.',
+    description_bn:
+      'যাদবপুর বিদ্যাপীঠের প্রাঙ্গণে আয়োজিত হয়েছিল ‘অল ইন্ডিয়া সায়েন্স টিচার্স অ্যাসোসিয়েশন, ওয়েস্ট বেঙ্গল’-এর ৫০তম বার্ষিক পুরস্কার বিতরণী অনুষ্ঠান (SATST & SPO, 2025)।\n\nবিদ্যালয়ের শিক্ষকবৃন্দ— শ্রী স্বপনেন্দু বাগ, শ্রী উৎপল মাইতি, শ্রী সুমন মুখার্জি এবং শ্রী সজল সরকার— প্রতিটি দায়িত্ব সুচারুভাবে পালন করেছেন। পাশাপাশি তিন নিবেদিতপ্রাণ ছাত্র— শামিল, প্রিতম ও জিতাদিত্য— বিদ্যালয়ের আয়োজনের সর্বাঙ্গীণ সাফল্যে গুরুত্বপূর্ণ ভূমিকা রেখেছে। বিজ্ঞানের প্রসার ও ছাত্রছাত্রীদের অদম্য মেধার স্বীকৃতি প্রদানের এই অনুষ্ঠান শিক্ষক ও শিক্ষার্থী সকলের জন্যই এক স্মরণীয় অভিজ্ঞতা হয়ে রইল।',
+    category: 'academic',
+    audience: 'all',
+    starts_at: '2026-07-12T05:30:00.000Z',
+    ends_at: null,
+    location: 'Ananda Parisar (Room 308), Jadavpur Vidyapith',
+    cover_image_path:
+      '/images/gallery/events/aista-prize-distribution/746264205_27224496907252251_1200609513158185090_n.jpg',
+    is_featured: true,
+    created_by: null,
+    created_at: '2026-07-12T05:30:00.000Z',
+    placeholder_id: 'EVENT_AISTA_PRIZE_2025',
+    source_label: 'AISTA West Bengal • 50th Yr',
+    gallery_images: [
+      '/images/gallery/events/aista-prize-distribution/746264205_27224496907252251_1200609513158185090_n.jpg',
+      '/images/gallery/events/aista-prize-distribution/746947281_27224498543918754_531861389670556169_n.jpg',
+      '/images/gallery/events/aista-prize-distribution/746026918_27224497560585519_6360890698350832221_n.jpg',
+      '/images/gallery/events/aista-prize-distribution/746209546_27224517340583541_4706788507892147352_n.jpg',
+      '/images/gallery/events/aista-prize-distribution/747145848_27224496457252296_4562715433248662503_n.jpg',
+      '/images/gallery/events/aista-prize-distribution/747178237_27224498227252119_8848005921560644874_n.jpg',
+    ],
+  },
+  {
+    id: 'seed-event-shobdo-jobdo-2026',
+    slug: 'anandabazar-shobdo-jobdo-2026',
+    title_en: 'Anandabazar.com Shobdo Jobdo 2026 — Inter-Class Bengali Word Contest',
+    title_bn: 'আনন্দবাজার.কম নিবেদিত শব্দভিত্তিক প্রতিযোগিতা — ‘শব্দ জব্দ ২০২৬’',
+    summary_en:
+      'Spirited participation by Classes VIII–XII students in the Anandabazar.com Bengali vocabulary and presence-of-mind competition.',
+    summary_bn:
+      'অষ্টম থেকে দ্বাদশ শ্রেণির পড়ুয়াদের অংশগ্রহণে আনন্দবাজার.কম আয়োজিত ‘শব্দ জব্দ ২০২৬’ মেধা ও শব্দের উৎসব।',
+    description_en:
+      'On 07 July 2026, Jadavpur Vidyapith hosted the engaging Bengali word-game competition “Shobdo Jobdo 2026”, presented by Anandabazar.com.\n\nDesigned to sharpen the intellect, vocabulary, and quick thinking of students from Classes VIII to XII, the event saw enthusiastic campus-wide participation. Teachers commended how intellectual games beyond textbooks enrich students’ linguistic command and confidence.',
+    description_bn:
+      '০৭/০৭/২০২৬ তারিখে যাদবপুর বিদ্যাপীঠে আয়োজিত হলো আনন্দবাজার.কম নিবেদিত আকর্ষণীয় শব্দভিত্তিক প্রতিযোগিতা— ‘শব্দ জব্দ ২০২৬’। বাংলার শব্দভাণ্ডার ও বুদ্ধিবৃত্তিক লড়াইয়ের এই আসরে স্কুলের ছাত্র-ছাত্রীদের অংশগ্রহণ ছিল চোখে পড়ার মতো।\n\nঅষ্টম থেকে দ্বাদশ শ্রেণির পড়ুয়াদের মেধা ও উপস্থিত বুদ্ধিকে শান দেওয়ার লক্ষ্যে আয়োজিত এই প্রতিযোগিতায় শিক্ষার্থীদের মধ্যে এক দারুণ উদ্দীপনা লক্ষ্য করা গেছে। পাঠ্যবইয়ের গণ্ডি পেরিয়ে শব্দের গোলকধাঁধায় নিজেদের শ্রেষ্ঠত্ব প্রমাণের লড়াইয়ে শামিল হয়েছিলেন বহু প্রতিযোগী। বুদ্ধিবৃত্তিক চর্চাকে জনপ্রিয় করতে এই ধরনের উদ্যোগ আগামী দিনে শিক্ষার্থীদের আরও সমৃদ্ধ করবে বলে মনে করছেন শিক্ষক-শিক্ষিকাবৃন্দ।',
+    category: 'academic',
+    audience: 'secondary',
+    starts_at: '2026-07-07T06:00:00.000Z',
+    ends_at: null,
+    location: 'Ananda Parisar (Room 308), Jadavpur Vidyapith',
+    cover_image_path:
+      '/images/gallery/events/abp-shobdo-jobdo/740286440_27161947320173877_5411536840663195430_n.jpg',
+    is_featured: true,
+    created_by: null,
+    created_at: '2026-07-07T06:00:00.000Z',
+    placeholder_id: 'EVENT_ABP_SHOBDO_JOBDO_2026',
+    source_label: 'আনন্দবাজার.কম • শব্দ জব্দ',
+    gallery_images: [
+      '/images/gallery/events/abp-shobdo-jobdo/740286440_27161947320173877_5411536840663195430_n.jpg',
+      '/images/gallery/events/abp-shobdo-jobdo/740846461_27161949146840361_6041476044212486785_n.jpg',
+      '/images/gallery/events/abp-shobdo-jobdo/741475386_27161948286840447_8183043958930272453_n.jpg',
+      '/images/gallery/events/abp-shobdo-jobdo/741556279_27161963263505616_3327206956879243433_n.jpg',
+      '/images/gallery/events/abp-shobdo-jobdo/742951524_27161946243507318_8265441530545698796_n.jpg',
+    ],
+  },
+  {
+    id: 'seed-event-theatre-workshop-2026',
+    slug: 'curtain-call-theatre-workshop-2026',
+    title_en: 'Curtain Call Theatre Workshop — School Education Programme',
+    title_bn: 'কার্টেন কল (Curtain Call) নিবেদিত থিয়েটার কর্মশালা',
+    summary_en:
+      'Interactive theatre workshop at Ananda Parisar organized with Curtain Call through alumnus Atanu Chatterjee.',
+    summary_bn:
+      'প্রাক্তন ছাত্র অতনু চ্যাটার্জির সৌজন্যে এবং নাট্যগোষ্ঠী ‘কার্টেন কল’-এর আয়োজনে আনন্দ পরিসরে থিয়েটার কর্মশালা।',
+    description_en:
+      'Held at Ananda Parisar on 27 June 2026, renowned theatre group “Curtain Call” conducted an engaging School Education Programme workshop facilitated by Jadavpur Vidyapith alumnus Sri Atanu Chatterjee.\n\nStudents gained hands-on exposure to stagecraft, dramatic expression, voice modulation, and theatre aesthetics through interactive group exercises.',
+    description_bn:
+      'আনন্দ পরিসরে বিশিষ্ট নাট্যগোষ্ঠী ‘কার্টেন কল’ (Curtain Call)-এর আয়োজনে এক অসাধারণ থিয়েটার কর্মশালা অনুষ্ঠিত হলো। বিদ্যাপীঠের প্রাক্তন ছাত্র অতনু চ্যাটার্জি-র সৌজন্যে আয়োজিত এই কর্মশালায় আমাদের ছাত্রছাত্রীরা নাট্যকলার খুঁটিনাটি, অভিনয়ের কৌশল এবং মঞ্চের নান্দনিকতা সম্পর্কে অনেক কিছু নতুন করে শেখার ও বোঝার সুযোগ পেল। শিক্ষার্থীদের মধ্যে এমন প্রাণবন্ত অংশগ্রহণ সত্যিই প্রশংসনীয়।',
+    category: 'cultural',
+    audience: 'all',
+    starts_at: '2026-06-27T06:00:00.000Z',
+    ends_at: null,
+    location: 'Ananda Parisar (Room 308), Jadavpur Vidyapith',
+    cover_image_path:
+      '/images/gallery/events/theatre-workshop/732610219_27037033609331916_1825890737121582310_n.jpg',
+    is_featured: true,
+    created_by: null,
+    created_at: '2026-06-27T06:00:00.000Z',
+    placeholder_id: 'EVENT_THEATRE_WORKSHOP_2026',
+    source_label: 'Curtain Call • Alumni Initiative',
+    gallery_images: [
+      '/images/gallery/events/theatre-workshop/732610219_27037033609331916_1825890737121582310_n.jpg',
+      '/images/gallery/events/theatre-workshop/730917690_27037033919331885_6096200670196121852_n.jpg',
+      '/images/gallery/events/theatre-workshop/730621211_27037036025998341_422904375597272387_n.jpg',
+      '/images/gallery/campus/730598660_27037043292664281_1212135705502162124_n.jpg',
+      '/images/gallery/308/731023166_27037042425997701_3995914642868138410_n.jpg',
+    ],
+  },
+  {
+    id: 'seed-event-nasha-mukt-2026',
+    slug: 'nasha-mukt-bharat-abhiyan-2026',
+    title_en: 'Nasha Mukt Bharat Abhiyan — Awareness Pledge & Scout Rally',
+    title_bn: 'নেশা মুক্ত ভারত অভিযান — শপথ গ্রহণ ও সচেতনতা পদযাত্রা',
+    summary_en:
+      'Campus-wide pledge ceremony and street awareness rally by Bharat Scouts & Guides and students in front of Jadavpur Vidyapith.',
+    summary_bn:
+      'যাদবপুর বিদ্যাপীঠের প্রধান শিক্ষক, শিক্ষক-শিক্ষিকা, স্কাউট-গাইড ও শিক্ষার্থীদের অংশগ্রহণে নেশা মুক্ত ভারত সচেতনতা পদযাত্রা।',
+    description_en:
+      'On 24 June 2026, Jadavpur Vidyapith organized the Nasha Mukt Bharat Abhiyan awareness pledge and community rally led by Headmaster Sri Partha Pratim Baidya, faculty members, and the Bharat Scouts & Guides troupe.\n\nStudents carrying bilingual awareness banners pledged to build a drug-free, healthy campus and community along Raja Subodh Chandra Mallick Road.',
+    description_bn:
+      '২৪শে জুন, ২০২৬ তারিখে যাদবপুর বিদ্যাপীঠের প্রধান শিক্ষক শ্রী পার্থ প্রতিম বৈদ্য, শিক্ষক-শিক্ষিকা এবং ভারত স্কাউটস অ্যান্ড গাইডস ও ছাত্রছাত্রীদের সম্মিলিত অংশগ্রহণে “নেশা মুক্ত ভারত অভিযান” শপথ গ্রহণ ও সচেতনতা পদযাত্রা অনুষ্ঠিত হয়।',
+    category: 'ceremony',
+    audience: 'all',
+    starts_at: '2026-06-24T06:30:00.000Z',
+    ends_at: null,
+    location: 'Jadavpur Vidyapith Main Gate & Raja S. C. Mallick Road',
+    cover_image_path:
+      '/images/gallery/events/nesha-mukti/729518211_27003558639346080_8983143310933975417_n.jpg',
+    is_featured: true,
+    created_by: null,
+    created_at: '2026-06-24T06:30:00.000Z',
+    placeholder_id: 'EVENT_NASHA_MUKT_2026',
+    source_label: 'Bharat Scouts & Guides',
+    gallery_images: [
+      '/images/gallery/events/nesha-mukti/729518211_27003558639346080_8983143310933975417_n.jpg',
+      '/images/gallery/events/nesha-mukti/729603505_27003558152679462_7664481026719662183_n.jpg',
+      '/images/gallery/events/nesha-mukti/730498094_27003557086012902_5365224852067089579_n.jpg',
+      '/images/gallery/events/nesha-mukti/730688126_27003561856012425_6239754204839146161_n.jpg',
+      '/images/gallery/events/nesha-mukti/731093976_27003557512679526_4986338242897930085_n.jpg',
+    ],
+  },
+  {
+    id: 'seed-event-yoga-day-2026',
+    slug: 'international-yoga-day-2026-red-road',
+    title_en: '12th International Day of Yoga 2026 — Red Road State Delegation',
+    title_bn: 'আন্তর্জাতিক যোগ দিবস ২০২৬: রেড রোডে যাদবপুর বিদ্যাপীঠের গর্বিত অংশগ্রহণ',
+    summary_en:
+      'Thirty selected students from Jadavpur Vidyapith participated in the 12th International Day of Yoga celebration at Red Road, Kolkata.',
+    summary_bn:
+      'কলকাতার রেড রোডে দ্বাদশ আন্তর্জাতিক যোগ দিবস ২০২৬ উদযাপনে যাদবপুর বিদ্যাপীঠের ৩০ জন কৃতী শিক্ষার্থীর অংশগ্রহণ।',
+    description_en:
+      'On the occasion of International Day of Yoga 2026 (21 June 2026), 30 meritorious students from Jadavpur Vidyapith earned the proud opportunity to participate in the grand state-level yoga congregation at Red Road, Kolkata, attended by the Hon’ble Prime Minister on the main stage.\n\nThe invitation and disciplined participation of our students brought immense pride to the entire school family.',
+    description_bn:
+      'আন্তর্জাতিক যোগ দিবস ২০২৬: এক অবিস্মরণীয় মুহূর্ত! ✨\n\nবিশ্ব যোগ দিবসের মাহেন্দ্রক্ষণে এক অনন্য অভিজ্ঞতার সাক্ষী হলো আমাদের প্রিয় যাদবপুর বিদ্যাপীঠ। আন্তর্জাতিক যোগ দিবস ২০২৬ উদযাপন উপলক্ষ্যে কলকাতার রেড রোডে আয়োজিত এই বর্ণাঢ্য অনুষ্ঠানে আমাদের বিদ্যালয়ের ৩০ জন কৃতী ছাত্রছাত্রী অংশগ্রহণ করার বিরল সুযোগ পেয়েছে।\n\nসবচেয়ে গর্বের বিষয় হলো, আমাদের মাননীয় প্রধানমন্ত্রী নিজে কলকাতার এই দ্বাদশ আন্তর্জাতিক যোগ দিবসের মূল মঞ্চে উপস্থিত ছিলেন। এমন একটি গুরুত্বপূর্ণ ও মর্যাদাপূর্ণ রাষ্ট্রীয় অনুষ্ঠানে আমাদের ছাত্রছাত্রীদের আমন্ত্রণ পাওয়া এবং তাদের সাফল্যের সাথে অংশগ্রহণ করা আমাদের জন্য অত্যন্ত আনন্দ ও গৌরবের।',
+    category: 'sports',
+    audience: 'all',
+    starts_at: '2026-06-21T02:00:00.000Z',
+    ends_at: null,
+    location: 'Red Road, Kolkata',
+    cover_image_path:
+      '/images/gallery/events/yoga-day/730491266_27024298110605466_6126039940661503782_n.jpg',
+    is_featured: true,
+    created_by: null,
+    created_at: '2026-06-21T02:00:00.000Z',
+    placeholder_id: 'EVENT_YOGA_DAY_2026',
+    source_label: '12th International Yoga Day',
+    gallery_images: [
+      '/images/gallery/events/yoga-day/730491266_27024298110605466_6126039940661503782_n.jpg',
+      '/images/gallery/events/yoga-day/730259078_27024294463939164_2353859917536714638_n.jpg',
+      '/images/gallery/events/yoga-day/730481005_27024296070605670_6755982648168073729_n.jpg',
+      '/images/gallery/events/yoga-day/730518049_27024293547272589_4141695203433639874_n.jpg',
+      '/images/gallery/events/yoga-day/730571290_27024294713939139_1594057329090931855_n.jpg',
+      '/images/gallery/events/yoga-day/730776860_27024295063939104_5212498975459806879_n.jpg',
+      '/images/gallery/events/yoga-day/731059858_27024293850605892_7722859724978845072_n.jpg',
+    ],
+  },
+  {
+    id: 'seed-event-rakhi-bandhan-2026',
+    slug: 'rakhi-bandhan-craft-harmony-festival',
+    title_en: 'Rakhi Bandhan & Handcrafted Patriotic Art Celebration',
+    title_bn: 'রাখী বন্ধন উৎসব ও শিক্ষার্থীদের সৃজনশীল হস্তশিল্প প্রদর্শনী',
+    summary_en:
+      'Students crafted vibrant floral and tricolour rakhis celebrating harmony, brotherhood, and creative expression across classrooms.',
+    summary_bn:
+      'সম্প্রীতি ও ভ্রাতৃত্বের বার্তা নিয়ে ছাত্রছাত্রীদের হাতে তৈরি তেরঙ্গা ও ফুলের রাখী প্রদর্শনী।',
+    description_en:
+      'Inspired by the timeless cultural spirit of Rakhi Bandhan in Bengal, Jadavpur Vidyapith students designed and crafted colourful handmade rakhis adorned with floral motifs, beads, and national tricolour ribbons during campus art sessions.',
+    description_bn:
+      'বাংলার সম্প্রীতি ও ভ্রাতৃত্বের ঐতিহ্যবাহী রাখী বন্ধন উৎসবে যাদবপুর বিদ্যাপীঠের ছাত্রছাত্রীরা নিজেদের হাতে রঙিন ফুল, পুঁতি ও তেরঙ্গা সজ্জিত রাখী তৈরি করে সৃজনশীলতার উজ্জ্বল পরিচয় দিয়েছে।',
+    category: 'cultural',
+    audience: 'all',
+    starts_at: '2026-08-28T05:30:00.000Z',
+    ends_at: null,
+    location: 'Jadavpur Vidyapith Classrooms',
+    cover_image_path:
+      '/images/gallery/events/rakhi-bandhan/786916426_27717512584617345_559939801725245894_n.jpg',
+    is_featured: true,
+    created_by: null,
+    created_at: '2026-08-28T05:30:00.000Z',
+    placeholder_id: 'EVENT_RAKHI_BANDHAN_2026',
+    source_label: 'Student Heritage Craft',
+    gallery_images: [
+      '/images/gallery/events/rakhi-bandhan/786916426_27717512584617345_559939801725245894_n.jpg',
+      '/images/gallery/events/rakhi-bandhan/787342198_27717536661281604_5198723209535658668_n.jpg',
+      '/images/gallery/events/rakhi-bandhan/787367692_27717518974616706_4156631464000593190_n.jpg',
+      '/images/gallery/events/rakhi-bandhan/787524237_27717511324617471_5054411142417218835_n.jpg',
+      '/images/gallery/events/rakhi-bandhan/787557722_27717673244601279_8372268024158825927_n.jpg',
+    ],
+  },
+  {
+    id: 'seed-event-tv9-expo-2025',
+    slug: 'tv9-education-expo-2025',
+    title_en: 'TV9 Bangla Education Expo 2025 — Cultural Stage Showcase',
+    title_bn: 'TV9 এর Education Expo-2025 অনুষ্ঠানে যাদবপুর বিদ্যাপীঠের সাত ছাত্রী',
+    summary_en:
+      'Seven students from Jadavpur Vidyapith performed on the TV9 Bangla Uttaran Academic Excellence Award & Education Expo stage.',
+    summary_bn:
+      'TV9 এর Education Expo-2025 অনুষ্ঠানে যাদবপুর বিদ্যাপীঠের সাত ছাত্রী— অদ্রিজা বিশ্বাস, সৃজা সেন, রোশনাই, সম্পূর্ণা, অহনা, সোহিনি ও সৃজিতা।',
+    description_en:
+      'At the TV9 Bangla Education Expo 2025 & Uttaran Academic Excellence Award stage, seven talented students represented Jadavpur Vidyapith in a vibrant classical cultural performance:\n\nAdrija Biswas, Srija Sen, Roshnai, Sampurna, Ahana, Sohini, and Srijita.',
+    description_bn:
+      'TV9 এর Education Expo-2025 অনুষ্ঠানে যাদবপুর বিদ্যাপীঠের সাত ছাত্রী— অদ্রিজা বিশ্বাস, সৃজা সেন, রোশনাই, সম্পূর্ণা, অহনা, সোহিনি ও সৃজিতা— নৃত্য ও সাংস্কৃতিক পরিবেশনায় দর্শকদের মন জয় করে।',
+    category: 'media',
+    audience: 'all',
+    starts_at: '2025-08-10T10:00:00.000Z',
+    ends_at: null,
+    location: 'Kolkata • TV9 Bangla Uttaran Stage',
+    cover_image_path:
+      '/images/gallery/events/tv9-education-expo/903977657_28791078060594120_7512385875036568759_n.jpg',
+    is_featured: true,
+    created_by: null,
+    created_at: '2025-08-10T10:00:00.000Z',
+    placeholder_id: 'EVENT_TV9_EXPO_2025',
+    source_label: 'TV9 বাংলা • Education Expo',
+    gallery_images: [
+      '/images/gallery/events/tv9-education-expo/903977657_28791078060594120_7512385875036568759_n.jpg',
+      '/images/gallery/events/tv9-education-expo/903874771_28791077957260797_368003532109115562_n.jpg',
+      '/images/gallery/events/tv9-education-expo/904564587_28791077657260827_7108536236692940385_n.jpg',
+      '/images/gallery/events/tv9-education-expo/906289495_28791077457260847_1967359409613660819_n.jpg',
+      '/images/gallery/events/tv9-education-expo/906713642_28791077980594128_7554584992565764618_n.jpg',
+    ],
+  },
+  {
+    id: 'seed-event-naktala-science-2025',
+    slug: 'naktala-platinum-jubilee-science-model-2025',
+    title_en: '2nd Prize — "Greenhouse Garden" at Naktala High School Science Competition',
+    title_bn: 'নাকতলা হাই স্কুল বিজ্ঞান মডেল প্রতিযোগিতায় দ্বিতীয় পুরস্কার (২০২৫)',
+    summary_en:
+      'Shuvam Mondal (IX-B) & Piyanshu Sarkar (IX-C) won 2nd Prize with their "Greenhouse Garden" model mentored by Susanta Gupta & Prosunkali Bhowmik.',
+    summary_bn:
+      '“গ্রিনহাউস গার্ডেন” বিজ্ঞান মডেলের জন্য নবম শ্রেণির শুভম মণ্ডল ও পিয়াংশু সরকারের দ্বিতীয় স্থান অর্জন।',
+    description_en:
+      'On July 22, 2025, Naktala High School buzzed with scientific fervor as it hosted a captivating science model competition, a highlight of its ongoing Platinum Jubilee celebrations. Among the impressive array of innovations, our students distinguished themselves with their ingenious model, the "Greenhouse Garden," earning a commendable second prize.\n\nThe visionary minds behind this achievement were:\n• Shuvam Mondal (IXB)\n• Piyanshu Sarkar (IXC)\n\nTheir remarkable efforts were meticulously guided by the invaluable mentorship of teachers Susanta Gupta and Prosunkali Bhowmik.',
+    description_bn:
+      '২২ জুলাই, ২০২৫ তারিখে নাকতলা হাই স্কুলের প্লাটিনাম জুবিলি উদযাপন উপলক্ষে আয়োজিত আন্তঃবিদ্যালয় বিজ্ঞান মডেল প্রতিযোগিতায় যাদবপুর বিদ্যাপীঠের ছাত্ররা তাদের উদ্ভাবনী মডেল “গ্রিনহাউস গার্ডেন” (Greenhouse Garden)-এর জন্য দ্বিতীয় পুরস্কার অর্জন করে।\n\nএই সাফল্যের রূপকার:\n• শুভম মণ্ডল (IX-B)\n• পিয়াংশু সরকার (IX-C)\n\nশিক্ষক সুশান্ত গুপ্ত এবং প্রসূনকালী ভৌমিকের মূল্যবান দিকনির্দেশনায় তারা এই কৃতিত্ব অর্জন করে।',
+    category: 'academic',
+    audience: 'secondary',
+    starts_at: '2025-07-22T06:00:00.000Z',
+    ends_at: null,
+    location: 'Naktala High School • Platinum Jubilee Science Fair',
+    cover_image_path:
+      '/images/gallery/events/naktala-science-model-2025/904002600_28780018938366699_4088392841521541440_n.jpg',
+    is_featured: true,
+    created_by: null,
+    created_at: '2025-07-22T06:00:00.000Z',
+    placeholder_id: 'EVENT_NAKTALA_SCIENCE_2025',
+    source_label: '2nd Prize • Inter-School STEM',
+    gallery_images: [
+      '/images/gallery/events/naktala-science-model-2025/904002600_28780018938366699_4088392841521541440_n.jpg',
+      '/images/gallery/events/naktala-science-model-2025/903908864_28780017928366800_8520992378159072177_n.jpg',
+      '/images/gallery/events/naktala-science-model-2025/901518814_28780017918366801_3112786875825227890_n.jpg',
+      '/images/gallery/events/naktala-science-model-2025/900498808_28780017661700160_7163444410012452658_n.jpg',
+    ],
+  },
+  {
     id: 'seed-event-1',
     slug: 'education-eminence-2023',
     title_en: 'Education Eminence 2023 — Best Public School for Academic Excellence',

@@ -177,6 +177,48 @@ export function SiteFooter({ usingSeedFallback }: { usingSeedFallback: boolean }
             </Link>
           </div>
         </div>
+
+        <div className="mt-4 flex flex-col items-start justify-between gap-2.5 border-t border-white/10 pt-4 text-xs text-white/65 sm:flex-row sm:items-center">
+          <p>
+            Created and Maintained by{' '}
+            <a
+              href="https://spotmybusiness.in"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="font-semibold text-[#FFF8E7] underline-offset-4 transition-colors hover:text-[#8CC1E9] hover:underline"
+            >
+              Spot My Business
+            </a>{' '}
+            • © 2026
+          </p>
+          <div className="flex flex-wrap items-center gap-4">
+            <a
+              href="https://spotmybusiness.in"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-1.5 text-white/80 transition-colors hover:text-[#8CC1E9]"
+            >
+              <ExternalLink className="h-3.5 w-3.5 text-[#8CC1E9]" aria-hidden="true" />
+              <span>spotmybusiness.in</span>
+            </a>
+            <a
+              href="https://www.linkedin.com/company/spot-my-business/posts/?feedView=all"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-1.5 text-white/80 transition-colors hover:text-[#8CC1E9]"
+            >
+              <svg
+                className="h-3.5 w-3.5 shrink-0 text-[#8CC1E9]"
+                viewBox="0 0 24 24"
+                fill="currentColor"
+                aria-hidden="true"
+              >
+                <path d="M19 3a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h14m-.5 15.5v-5.3a3.26 3.26 0 0 0-3.26-3.26c-.85 0-1.84.52-2.28 1.3v-1.11h-2.79v8.37h2.79v-4.93c0-.77.62-1.4 1.39-1.4a1.4 1.4 0 0 1 1.4 1.4v4.93h2.75M6.88 8.56a1.68 1.68 0 0 0 1.68-1.68c0-.93-.75-1.69-1.68-1.69a1.69 1.69 0 0 0-1.69 1.69c0 .93.76 1.68 1.69 1.68m1.39 9.94v-8.37H5.5v8.37h2.77Z" />
+              </svg>
+              <span>LinkedIn</span>
+            </a>
+          </div>
+        </div>
       </div>
     </footer>
   );

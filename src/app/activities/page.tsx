@@ -37,6 +37,7 @@ export default async function ActivitiesPage() {
             >
               <SchoolImagePlaceholder
                 placeholderId={(event.placeholder_id as PlaceholderId) ?? 'GALLERY_RABINDRA_JAYANTI'}
+                overrideSrc={event.cover_image_path}
                 className="h-52 w-full"
               />
               <div className="p-5">

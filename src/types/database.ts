@@ -74,6 +74,7 @@ export interface EventItem {
   needs_verification?: boolean;
   external_link?: string;
   source_label?: string;
+  gallery_images?: string[];
 }
 
 export interface Tender {
