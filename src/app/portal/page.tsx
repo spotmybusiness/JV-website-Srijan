@@ -8,6 +8,7 @@ import {
   Lock,
 } from 'lucide-react';
 import { getPublicNotices, getPublicTenders } from '@/lib/data/queries';
+import { NoticeAlertsToggle } from '@/components/notices/NoticeAlertsToggle';
 import { Badge } from '@/components/ui/badge';
 import { formatDateIST } from '@/lib/utils';
 
@@ -140,13 +141,16 @@ export default async function OfficialPortalPage() {
                   Official notifications for WBBSE &amp; WBCHSE wings (Classes V–XII)
                 </p>
               </div>
-              <Link
-                href="/notices"
-                className="inline-flex items-center gap-1.5 rounded-lg bg-[#0055A0] px-3.5 py-2 text-xs font-bold text-white hover:bg-[#12284B]"
-              >
-                <span>Open Full Notice Board</span>
-                <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
-              </Link>
+              <div className="flex flex-wrap items-center gap-2">
+                <NoticeAlertsToggle variant="compact" />
+                <Link
+                  href="/notices"
+                  className="inline-flex items-center gap-1.5 rounded-lg bg-[#0055A0] px-3.5 py-2 text-xs font-bold text-white hover:bg-[#12284B]"
+                >
+                  <span>Open Full Notice Board</span>
+                  <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+                </Link>
+              </div>
             </div>
 
             <div className="mt-4 divide-y divide-[#438BC4]/15">

@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from 'react';
 import Image from 'next/image';
 import { BookOpen, Clock, ExternalLink, Loader2, RotateCcw, Search, X } from 'lucide-react';
 import { usePreferences } from '@/components/providers/PreferencesProvider';
+import { MobileCardCarousel } from '@/components/shared/MobileCardCarousel';
 
 interface OnlineClassVideo {
   id: string;
@@ -399,18 +400,15 @@ export function BanglarShikshaOnlineSection() {
           </div>
         )}
 
-        {/* YouTube Video Cards Grid */}
-        <div
-          data-motion-skip-batch="true"
-          className="grid grid-cols-1 gap-5 sm:gap-6 md:grid-cols-2 lg:grid-cols-3"
-        >
-          {videos.map((video) => (
+        {/* YouTube Video Cards: Mobile Swiping Carousel + Tablet/Desktop Grid */}
+        {(() => {
+          const videoCards = videos.map((video) => (
             <button
               key={video.id}
               type="button"
               onClick={() => setActiveVideo(video)}
               aria-label={`Play online class: ${video.title}`}
-              className="group flex cursor-pointer flex-col justify-between overflow-hidden rounded-2xl border border-[#8CC1E9]/30 bg-white text-left text-[#12284B] shadow-xl transition-all duration-300 hover:-translate-y-1 hover:border-[#FFF8E7] hover:shadow-2xl"
+              className="group flex h-full w-full cursor-pointer flex-col justify-between overflow-hidden rounded-2xl border border-[#8CC1E9]/30 bg-white text-left text-[#12284B] shadow-xl transition-all duration-300 hover:-translate-y-1 hover:border-[#FFF8E7] hover:shadow-2xl"
             >
               <div className="relative aspect-video w-full overflow-hidden bg-[#12284B]">
                 <Image
@@ -471,8 +469,28 @@ export function BanglarShikshaOnlineSection() {
                 </div>
               </div>
             </button>
-          ))}
-        </div>
+          ));
+
+          return (
+            <>
+              <MobileCardCarousel
+                label="Banglar Shiksha online classes"
+                theme="dark"
+                resetKey={activeQuery ?? 'featured'}
+                className="sm:hidden"
+              >
+                {videoCards}
+              </MobileCardCarousel>
+
+              <div
+                data-motion-skip-batch="true"
+                className="hidden grid-cols-1 gap-5 sm:grid sm:grid-cols-2 sm:gap-6 lg:grid-cols-3"
+              >
+                {videoCards}
+              </div>
+            </>
+          );
+        })()}
       </div>
 
       {/* Inline YouTube Video Player Modal */}

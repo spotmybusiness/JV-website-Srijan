@@ -17,6 +17,7 @@ import {
 } from 'lucide-react';
 import { usePreferences } from '@/components/providers/PreferencesProvider';
 import { SchoolImagePlaceholder } from '@/components/shared/SchoolImagePlaceholder';
+import { MobileCardCarousel } from '@/components/shared/MobileCardCarousel';
 import { AlumniSpotlightSlider } from '@/components/home/AlumniSpotlightSlider';
 import { BanglarShikshaOnlineSection } from '@/components/home/BanglarShikshaOnlineSection';
 import { Badge } from '@/components/ui/badge';
@@ -38,6 +39,70 @@ export function HomeTourChapters({
 }: HomeTourChaptersProps) {
   const { lang } = usePreferences();
   const copy = UI_COPY[lang];
+
+  const facultyCards = faculty.slice(0, 4).map((member, idx) => {
+    const fallbackSlots: PlaceholderId[] = [
+      'FACULTY_HEADMASTER',
+      'FACULTY_SCIENCE_DEPT',
+      'FACULTY_HUMANITIES_DEPT',
+      'FACULTY_COMMERCE_DEPT',
+    ];
+    const slot =
+      (member.placeholder_id as PlaceholderId | undefined) ??
+      fallbackSlots[idx % fallbackSlots.length];
+
+    return (
+      <div
+        key={member.id}
+        className="h-full overflow-hidden rounded-2xl border border-[#438BC4]/25 bg-white shadow-sm"
+      >
+        <SchoolImagePlaceholder
+          placeholderId={slot}
+          overrideSrc={member.photo_path}
+          objectPosition={idx === 0 ? 'center 18%' : 'center top'}
+          className="aspect-[4/5] w-full"
+        />
+        <div className="p-4">
+          <Badge variant="clouds" className="mb-2">
+            {member.designation}
+          </Badge>
+          <h3 className="text-sm font-bold text-[#12284B]">{member.full_name}</h3>
+          <p className="mt-1 text-xs text-[#0055A0]">{member.department}</p>
+          {member.qualification && (
+            <p className="mt-1.5 text-[11px] text-[#12284B]/65">{member.qualification}</p>
+          )}
+        </div>
+      </div>
+    );
+  });
+
+  const cultureMediaCards = (
+    [
+      { id: 'GALLERY_MORNING_ASSEMBLY', title: 'Morning Assembly & School Anthem' },
+      { id: 'GALLERY_RABINDRA_JAYANTI', title: 'Rabindra Jayanti & Cultural Stage' },
+      { id: 'GALLERY_NCC_SCOUTS', title: 'Independence Day Parade & Squads' },
+      { id: 'GALLERY_CLASSROOM_ENGAGEMENT', title: 'Bengali & English Medium Classrooms' },
+      { id: 'GALLERY_BOOK_FAIR_SEMINAR', title: 'Academic Seminars & Literary Quiz' },
+      { id: 'GALLERY_ALUMNI_REUNION', title: 'Alumni Homecoming & Foundation Day' },
+    ] satisfies { id: PlaceholderId; title: string }[]
+  ).map((item) => (
+    <Link
+      key={item.id}
+      href="/gallery"
+      className="group block h-full overflow-hidden rounded-2xl border border-[#438BC4]/25 bg-white shadow-sm"
+    >
+      <SchoolImagePlaceholder
+        placeholderId={item.id}
+        className="h-52 w-full transition-transform duration-300 group-hover:scale-[1.03]"
+      />
+      <div className="flex items-center justify-between px-4 py-3">
+        <span className="text-sm font-bold text-[#12284B] group-hover:text-[#0055A0]">
+          {item.title}
+        </span>
+        <Sparkles className="h-4 w-4 text-[#438BC4]" aria-hidden="true" />
+      </div>
+    </Link>
+  ));
 
   return (
     <>
@@ -252,44 +317,17 @@ export function HomeTourChapters({
             </div>
           </div>
 
-          <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-            {faculty.slice(0, 4).map((member, idx) => {
-              const fallbackSlots: PlaceholderId[] = [
-                'FACULTY_HEADMASTER',
-                'FACULTY_SCIENCE_DEPT',
-                'FACULTY_HUMANITIES_DEPT',
-                'FACULTY_COMMERCE_DEPT',
-              ];
-              const slot =
-                (member.placeholder_id as PlaceholderId | undefined) ??
-                fallbackSlots[idx % fallbackSlots.length];
+          <MobileCardCarousel
+            label="Faculty spotlight"
+            theme="light"
+            autoAdvanceMs={5000}
+            className="mt-8 sm:hidden"
+          >
+            {facultyCards}
+          </MobileCardCarousel>
 
-              return (
-                <div
-                  key={member.id}
-                  className="overflow-hidden rounded-2xl border border-[#438BC4]/25 bg-white shadow-sm"
-                >
-                  <SchoolImagePlaceholder
-                    placeholderId={slot}
-                    overrideSrc={member.photo_path}
-                    objectPosition={idx === 0 ? 'center 18%' : 'center top'}
-                    className="aspect-[4/5] w-full"
-                  />
-                  <div className="p-4">
-                    <Badge variant="clouds" className="mb-2">
-                      {member.designation}
-                    </Badge>
-                    <h3 className="text-sm font-bold text-[#12284B]">{member.full_name}</h3>
-                    <p className="mt-1 text-xs text-[#0055A0]">{member.department}</p>
-                    {member.qualification && (
-                      <p className="mt-1.5 text-[11px] text-[#12284B]/65">
-                        {member.qualification}
-                      </p>
-                    )}
-                  </div>
-                </div>
-              );
-            })}
+          <div className="mt-10 hidden gap-5 sm:grid sm:grid-cols-2 lg:grid-cols-4">
+            {facultyCards}
           </div>
         </section>
 
@@ -335,34 +373,17 @@ export function HomeTourChapters({
               </div>
             </div>
 
-            <div className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-              {(
-                [
-                  { id: 'GALLERY_MORNING_ASSEMBLY', title: 'Morning Assembly & School Anthem' },
-                  { id: 'GALLERY_RABINDRA_JAYANTI', title: 'Rabindra Jayanti & Cultural Stage' },
-                  { id: 'GALLERY_NCC_SCOUTS', title: 'Independence Day Parade & Squads' },
-                  { id: 'GALLERY_CLASSROOM_ENGAGEMENT', title: 'Bengali & English Medium Classrooms' },
-                  { id: 'GALLERY_BOOK_FAIR_SEMINAR', title: 'Academic Seminars & Literary Quiz' },
-                  { id: 'GALLERY_ALUMNI_REUNION', title: 'Alumni Homecoming & Foundation Day' },
-                ] satisfies { id: PlaceholderId; title: string }[]
-              ).map((item) => (
-                <Link
-                  key={item.id}
-                  href="/gallery"
-                  className="group overflow-hidden rounded-2xl border border-[#438BC4]/25 bg-white shadow-sm"
-                >
-                  <SchoolImagePlaceholder
-                    placeholderId={item.id}
-                    className="h-52 w-full transition-transform duration-300 group-hover:scale-[1.03]"
-                  />
-                  <div className="flex items-center justify-between px-4 py-3">
-                    <span className="text-sm font-bold text-[#12284B] group-hover:text-[#0055A0]">
-                      {item.title}
-                    </span>
-                    <Sparkles className="h-4 w-4 text-[#438BC4]" aria-hidden="true" />
-                  </div>
-                </Link>
-              ))}
+            <MobileCardCarousel
+              label="Campus life, culture and media highlights"
+              theme="light"
+              autoAdvanceMs={5200}
+              className="mt-8 sm:hidden"
+            >
+              {cultureMediaCards}
+            </MobileCardCarousel>
+
+            <div className="mt-10 hidden gap-4 sm:grid sm:grid-cols-2 lg:grid-cols-3">
+              {cultureMediaCards}
             </div>
           </div>
         </section>

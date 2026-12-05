@@ -258,6 +258,10 @@ export function StaffDashboardClient({
       const data = (await res.json()) as {
         ok: boolean;
         notice?: FirebaseNoticeRecord;
+        notificationStats?: {
+          total: number;
+          sent: number;
+        };
         error?: string;
       };
 
@@ -280,9 +284,13 @@ export function StaffDashboardClient({
       }
 
       const secLabel = getFirebaseSectionMeta(formSection)?.label ?? formSection;
+      const sentCount = data.notificationStats?.sent ?? 0;
       setStatusMessage({
         type: 'success',
-        text: `Published to ${secLabel} and synced live to the school website.`,
+        text:
+          sentCount > 0
+            ? `Published to ${secLabel}, synced live, and pushed browser notifications to ${sentCount} device${sentCount === 1 ? '' : 's'}.`
+            : `Published to ${secLabel} and synced live to the school website.`,
       });
       router.refresh();
     } catch (err) {

@@ -1,6 +1,6 @@
 'use client';
 
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import {
   Download,
   ExternalLink,
@@ -10,6 +10,11 @@ import {
   X,
 } from 'lucide-react';
 import { usePreferences } from '@/components/providers/PreferencesProvider';
+import { NoticeAlertsToggle } from '@/components/notices/NoticeAlertsToggle';
+import {
+  NoticesPwaManager,
+  OPEN_NOTICES_INSTALL_POPUP_EVENT,
+} from '@/components/notices/NoticesPwaManager';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -41,6 +46,18 @@ export function NoticesBoardClient({
   const [classFilter, setClassFilter] = useState<string>('all');
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedNotice, setSelectedNotice] = useState<Notice | null>(null);
+
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const noticeId = params.get('notice');
+    if (!noticeId) return;
+    const match = notices.find((item) => item.id === noticeId);
+    if (!match) return;
+    const timer = window.setTimeout(() => {
+      setSelectedNotice(match);
+    }, 0);
+    return () => window.clearTimeout(timer);
+  }, [notices]);
 
   const classMap = useMemo(() => {
     const map = new Map<string, SchoolClass>();
@@ -83,6 +100,17 @@ export function NoticesBoardClient({
 
   return (
     <div className="space-y-6">
+      {/* Notices-Only Install Prompt (auto-blocked when already installed) */}
+      <NoticesPwaManager />
+
+      {/* Browser Push & Live Notice Alerts Control */}
+      <NoticeAlertsToggle
+        variant="banner"
+        onRequestInstallHelp={() =>
+          window.dispatchEvent(new CustomEvent(OPEN_NOTICES_INSTALL_POPUP_EVENT))
+        }
+      />
+
       {/* Controls Bar */}
       <div className="rounded-2xl border border-[#438BC4]/25 bg-white p-4 shadow-xs sm:p-5">
         <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">

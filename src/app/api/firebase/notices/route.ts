@@ -4,7 +4,12 @@ import { z } from 'zod';
 import { getVerifiedFirebaseSession } from '@/lib/firebase/auth-server';
 import { isFirebaseAdminConfigured } from '@/lib/firebase/config';
 import { createFirebaseNotice, listFirebaseNotices } from '@/lib/firebase/notices';
-import { FIREBASE_SECTION_IDS, type FirebaseNoticeSectionId } from '@/lib/firebase/sections';
+import {
+  FIREBASE_SECTION_IDS,
+  getFirebaseSectionMeta,
+  type FirebaseNoticeSectionId,
+} from '@/lib/firebase/sections';
+import { sendNoticePushBroadcast } from '@/lib/notifications/push-server';
 
 const MAX_PDF_BYTES = 10 * 1024 * 1024; // 10 MB
 
@@ -122,5 +127,26 @@ export async function POST(request: Request) {
   revalidatePath('/staff-portal/notices');
   revalidatePath('/staff-portal/dashboard');
 
-  return NextResponse.json({ ok: true, notice }, { status: 201 });
+  const sectionMeta = getFirebaseSectionMeta(notice.section);
+  const noticePublicId = `fb-${notice.id}`;
+  let notificationStats = { total: 0, sent: 0, removed: 0, failed: 0, configured: false };
+  try {
+    notificationStats = await sendNoticePushBroadcast({
+      id: noticePublicId,
+      title: notice.title,
+      titleBn: notice.titleBn,
+      body: notice.description || sectionMeta?.label || null,
+      category: sectionMeta?.defaultCategory ?? 'general',
+      referenceNo: notice.referenceNo,
+      url:
+        notice.section === 'tender-notice'
+          ? '/tenders'
+          : `/notices?notice=${encodeURIComponent(noticePublicId)}`,
+      publishedAt: notice.publishedAt,
+    });
+  } catch {
+    // Never fail notice publishing due to Web Push errors
+  }
+
+  return NextResponse.json({ ok: true, notice, notificationStats }, { status: 201 });
 }

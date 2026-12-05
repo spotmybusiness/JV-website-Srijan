@@ -7,11 +7,11 @@ import {
   BookOpen,
   CalendarDays,
   Compass,
+  FileText,
   GraduationCap,
   LayoutGrid,
   Menu,
   ShieldCheck,
-  Users,
   X,
 } from 'lucide-react';
 import { usePreferences } from '@/components/providers/PreferencesProvider';
@@ -69,6 +69,7 @@ export function SiteNavbar() {
     { label: copy.navAcademics, href: '/academics/calendar', icon: BookOpen },
     { label: copy.navAdmissions, href: '/admissions', icon: GraduationCap },
     { label: copy.navEvents, href: '/events', icon: CalendarDays },
+    { label: copy.navNotices, href: '/notices', icon: FileText },
     { label: copy.navPortal, href: '/portal', icon: LayoutGrid },
   ];
 
@@ -122,7 +123,7 @@ export function SiteNavbar() {
                   key={item.label}
                   href={item.href}
                   className={cn(
-                    'inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-[11px] font-semibold uppercase tracking-wider transition-colors',
+                    'inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-[11px] font-semibold uppercase tracking-wider transition-colors xl:px-3.5',
                     isActive
                       ? 'bg-[#0055A0] text-white'
                       : 'text-white/90 hover:bg-white/15 hover:text-[#FFF8E7]'
@@ -209,14 +210,6 @@ export function SiteNavbar() {
                   </Link>
                 );
               })}
-              <Link
-                href="/notices"
-                onClick={() => setMobileOpen(false)}
-                className="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-semibold text-[#FFF8E7] hover:bg-white/10"
-              >
-                <Users className="h-4 w-4 text-[#8CC1E9]" aria-hidden="true" />
-                <span>{lang === 'bn' ? 'বিজ্ঞপ্তি বোর্ড' : 'Notice Board'}</span>
-              </Link>
               {showAdminLogin && (
                 <Link
                   href="/staff-portal"

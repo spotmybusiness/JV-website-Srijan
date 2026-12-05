@@ -3,6 +3,7 @@ import { Noto_Sans_Bengali, Playfair_Display, Plus_Jakarta_Sans } from 'next/fon
 import './globals.css';
 import { PreferencesProvider } from '@/components/providers/PreferencesProvider';
 import { MotionProvider } from '@/components/motion/MotionProvider';
+import { NoticePushWatcher } from '@/components/notifications/NoticePushWatcher';
 import { UrgentAlertRibbon } from '@/components/layout/UrgentAlertRibbon';
 import { SiteNavbar } from '@/components/layout/SiteNavbar';
 import { SiteFooter } from '@/components/layout/SiteFooter';
@@ -80,6 +81,7 @@ export default async function RootLayout({
               {children}
             </main>
             <SiteFooter usingSeedFallback={usingSeedFallback} />
+            <NoticePushWatcher />
           </MotionProvider>
         </PreferencesProvider>
       </body>

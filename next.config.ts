@@ -15,6 +15,8 @@ const contentSecurityPolicy = [
   "connect-src 'self' https://*.supabase.co wss://*.supabase.co https://*.googleapis.com https://apis.google.com https://accounts.google.com https://*.firebaseio.com wss://*.firebaseio.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://firestore.googleapis.com https://firebasestorage.googleapis.com",
   "frame-src 'self' https://*.supabase.co https://*.firebaseapp.com https://accounts.google.com https://www.google.com https://maps.google.com https://firebasestorage.googleapis.com https://*.googleapis.com https://www.youtube.com https://www.youtube-nocookie.com blob:",
   "object-src 'self' https://*.supabase.co https://firebasestorage.googleapis.com https://*.googleapis.com blob:",
+  "worker-src 'self'",
+  "manifest-src 'self'",
   "base-uri 'self'",
   "form-action 'self'",
   "frame-ancestors 'none'",
@@ -58,6 +60,19 @@ const nextConfig: NextConfig = {
   },
   async headers() {
     return [
+      {
+        source: '/notices-sw.js',
+        headers: [
+          {
+            key: 'Cache-Control',
+            value: 'no-cache, no-store, must-revalidate',
+          },
+          {
+            key: 'Service-Worker-Allowed',
+            value: '/notices',
+          },
+        ],
+      },
       {
         source: '/(.*)',
         headers: [
