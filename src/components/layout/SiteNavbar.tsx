@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import {
@@ -27,12 +27,25 @@ export function SiteNavbar() {
   const copy = UI_COPY[lang];
 
   const [scrolled, setScrolled] = useState(false);
+  const [hiddenByScroll, setHiddenByScroll] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
   const [a11yOpen, setA11yOpen] = useState(false);
+  const lastScrollYRef = useRef(0);
 
   useEffect(() => {
     const onScroll = () => {
-      setScrolled(window.scrollY > 48);
+      const currentY = window.scrollY;
+      setScrolled(currentY > 48);
+
+      const delta = currentY - lastScrollYRef.current;
+      if (currentY <= 120) {
+        setHiddenByScroll(false);
+      } else if (delta > 8) {
+        setHiddenByScroll(true);
+      } else if (delta < -8) {
+        setHiddenByScroll(false);
+      }
+      lastScrollYRef.current = currentY;
     };
     onScroll();
     window.addEventListener('scroll', onScroll, { passive: true });
@@ -61,31 +74,33 @@ export function SiteNavbar() {
 
   const floatingOverHero = isHome && !scrolled;
   const showAdminLogin = pathname.startsWith('/portal') || pathname.startsWith('/notices');
+  const shouldHideHeader = hiddenByScroll && !mobileOpen && !a11yOpen;
 
   return (
     <>
       <header
         className={cn(
-          'z-40 w-full transition-all duration-300',
+          'z-40 w-full transition-all duration-300 will-change-transform',
           isHome ? 'fixed left-0 right-0' : 'sticky top-0',
+          shouldHideHeader ? '-translate-y-full' : 'translate-y-0',
           floatingOverHero
             ? 'top-9 bg-transparent py-1'
             : 'top-0 border-b border-[#438BC4]/25 bg-[#12284B]/95 py-2.5 shadow-lg backdrop-blur-md'
         )}
       >
-        <div className="mx-auto flex max-w-7xl items-center justify-between gap-3 px-4 sm:px-6">
+        <div className="mx-auto flex max-w-7xl items-center justify-between gap-2 px-3 sm:gap-3 sm:px-6">
           {/* Left: School Crest & Name */}
-          <Link href="/" className="group flex shrink-0 items-center gap-3">
+          <Link href="/" className="group flex min-w-0 items-center gap-2.5 sm:gap-3">
             <SchoolImagePlaceholder
               placeholderId="SCHOOL_CREST_EMBLEM"
               variant="crest"
-              className="h-10 w-10 shrink-0 transition-transform group-hover:scale-105"
+              className="h-9 w-9 shrink-0 transition-transform group-hover:scale-105 sm:h-10 sm:w-10"
             />
-            <div className="leading-tight">
-              <div className="font-editorial text-sm font-bold tracking-wider text-white sm:text-base">
+            <div className="min-w-0 leading-tight">
+              <div className="truncate font-editorial text-[13px] font-bold tracking-wider text-white sm:text-base">
                 {lang === 'bn' ? 'যাদবপুর বিদ্যাপীঠ' : 'JADAVPUR VIDYAPITH'}
               </div>
-              <div className="text-[10px] font-semibold uppercase tracking-[0.2em] text-[#8CC1E9]">
+              <div className="truncate text-[9px] font-semibold uppercase tracking-[0.18em] text-[#8CC1E9] sm:text-[10px] sm:tracking-[0.2em]">
                 {lang === 'bn' ? 'স্থাপিত ১৯৫৭ • কলকাতা' : 'ESTD. 1957 • KOLKATA'}
               </div>
             </div>
@@ -147,20 +162,22 @@ export function SiteNavbar() {
             {showAdminLogin && (
               <Link
                 href="/staff-portal"
-                className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border border-[#8CC1E9]/50 bg-[#0055A0] px-3.5 py-1.5 text-xs font-bold uppercase tracking-wider text-white shadow-sm transition-colors hover:bg-[#438BC4]"
+                data-motion="magnetic"
+                className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border border-[#8CC1E9]/50 bg-[#0055A0] px-2.5 py-1.5 text-[10px] font-bold uppercase tracking-wider text-white shadow-sm transition-colors hover:bg-[#438BC4] active:scale-[0.97] sm:px-3.5 sm:text-xs"
               >
-                <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" />
-                <span>{copy.adminLoginBtn}</span>
+                <ShieldCheck className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                <span className="sm:hidden">{lang === 'bn' ? 'লগইন' : 'Admin Login'}</span>
+                <span className="hidden sm:inline">{copy.adminLoginBtn}</span>
               </Link>
             )}
 
-            {/* Mobile menu button */}
+            {/* Mobile & Tablet menu button */}
             <button
               type="button"
               onClick={() => setMobileOpen((prev) => !prev)}
               aria-expanded={mobileOpen}
               aria-label="Toggle navigation menu"
-              className="inline-flex rounded-full border border-white/25 bg-[#12284B]/70 p-2 text-white lg:hidden cursor-pointer"
+              className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-white/25 bg-[#12284B]/70 text-white lg:hidden cursor-pointer"
             >
               {mobileOpen ? (
                 <X className="h-4 w-4" aria-hidden="true" />
@@ -171,10 +188,13 @@ export function SiteNavbar() {
           </div>
         </div>
 
-        {/* Mobile Menu Drawer */}
+        {/* Mobile & Tablet Menu Drawer */}
         {mobileOpen && (
-          <div className="mx-4 mt-3 rounded-2xl border border-white/15 bg-[#12284B]/95 p-4 text-white shadow-2xl backdrop-blur-md lg:hidden">
-            <div className="grid gap-1">
+          <div
+            data-lenis-prevent
+            className="mx-3 mt-3 max-h-[calc(100dvh-5rem)] overflow-y-auto rounded-2xl border border-white/15 bg-[#12284B]/95 p-4 text-white shadow-2xl backdrop-blur-md sm:mx-6 lg:hidden"
+          >
+            <div className="grid gap-1 sm:grid-cols-2 sm:gap-2">
               {navItems.map((item) => {
                 const Icon = item.icon;
                 return (

@@ -24,7 +24,7 @@ export default function AboutPage() {
 
       <section className="mx-auto max-w-7xl space-y-12 px-4 py-14 sm:px-6">
         <div className="grid items-center gap-8 lg:grid-cols-12">
-          <div className="lg:col-span-6">
+          <div data-motion="media" className="overflow-hidden rounded-2xl lg:col-span-6">
             <SchoolImagePlaceholder
               placeholderId="INFRA_MAIN_BUILDING"
               className="h-72 w-full rounded-2xl sm:h-96"

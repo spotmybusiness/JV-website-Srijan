@@ -76,11 +76,15 @@ export default async function OfficialPortalPage() {
             <div className="flex flex-wrap gap-3 text-xs">
               <div className="rounded-xl border border-white/15 bg-white/10 px-4 py-2.5">
                 <div className="text-[#8CC1E9]">Active Circulars</div>
-                <div className="text-lg font-bold text-white">{notices.length}</div>
+                <div data-count-to={notices.length} className="text-lg font-bold text-white">
+                  {notices.length}
+                </div>
               </div>
               <div className="rounded-xl border border-white/15 bg-white/10 px-4 py-2.5">
                 <div className="text-[#8CC1E9]">Open Tenders</div>
-                <div className="text-lg font-bold text-white">{openTendersCount}</div>
+                <div data-count-to={openTendersCount} className="text-lg font-bold text-white">
+                  {openTendersCount}
+                </div>
               </div>
             </div>
           </div>

@@ -51,14 +51,14 @@ export function FacultyDirectoryClient({ faculty }: { faculty: FacultyMember[] }
 
   return (
     <div className="space-y-8">
-      <div className="flex flex-col gap-4 rounded-2xl border border-[#438BC4]/25 bg-[#FFF8E7]/50 p-4 sm:flex-row sm:items-center sm:justify-between">
-        <div className="flex flex-wrap gap-2">
+      <div className="flex flex-col gap-3 rounded-2xl border border-[#438BC4]/25 bg-[#FFF8E7]/50 p-3.5 sm:flex-row sm:items-center sm:justify-between sm:gap-4 sm:p-4">
+        <div className="no-scrollbar flex flex-nowrap gap-2 overflow-x-auto pb-1 sm:flex-wrap sm:overflow-visible sm:pb-0">
           {filterTabs.map((tab) => (
             <button
               key={tab.id}
               type="button"
               onClick={() => setFilter(tab.id)}
-              className={`rounded-full px-4 py-1.5 text-xs font-bold transition-colors cursor-pointer ${
+              className={`shrink-0 rounded-full px-4 py-2 text-xs font-bold transition-colors cursor-pointer sm:py-1.5 ${
                 filter === tab.id
                   ? 'bg-[#0055A0] text-white'
                   : 'border border-[#438BC4]/30 bg-white text-[#12284B] hover:border-[#0055A0]'
@@ -69,7 +69,7 @@ export function FacultyDirectoryClient({ faculty }: { faculty: FacultyMember[] }
           ))}
         </div>
 
-        <div className="relative min-w-[240px]">
+        <div className="relative w-full min-w-0 sm:w-64">
           <Search
             className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#438BC4]"
             aria-hidden="true"
@@ -84,7 +84,7 @@ export function FacultyDirectoryClient({ faculty }: { faculty: FacultyMember[] }
         </div>
       </div>
 
-      <div className="grid gap-6 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
+      <div data-motion-skip-batch="true" className="grid gap-6 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
         {filtered.map((member, idx) => {
           const slot =
             (member.placeholder_id as PlaceholderId | undefined) ?? 'FACULTY_SCIENCE_DEPT';

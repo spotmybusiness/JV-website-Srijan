@@ -138,7 +138,10 @@ export default function InfrastructurePage() {
               id={fac.anchor}
               className="grid scroll-mt-24 items-center gap-8 rounded-2xl border border-[#438BC4]/25 bg-[#FFF8E7]/35 p-5 sm:p-8 lg:grid-cols-12"
             >
-              <div className={`lg:col-span-6 ${idx % 2 === 1 ? 'lg:order-2' : ''}`}>
+              <div
+                data-motion="media"
+                className={`overflow-hidden rounded-xl lg:col-span-6 ${idx % 2 === 1 ? 'lg:order-2' : ''}`}
+              >
                 <SchoolImagePlaceholder
                   placeholderId={fac.slot}
                   className="h-64 w-full rounded-xl sm:h-80"

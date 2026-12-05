@@ -24,7 +24,7 @@ export default async function StaffPortalLoginPage() {
   }
 
   return (
-    <div className="relative flex min-h-[84vh] items-center justify-center overflow-hidden bg-[#12284B] px-4 py-14 sm:px-6">
+    <div className="relative flex min-h-[84svh] items-center justify-center overflow-hidden bg-[#12284B] px-3.5 py-10 sm:px-6 sm:py-14">
       <Image
         src="/images/INFRA_MAIN_BUILDING.jpg"
         alt="Jadavpur Vidyapith heritage campus building"

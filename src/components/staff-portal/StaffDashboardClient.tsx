@@ -389,14 +389,18 @@ export function StaffDashboardClient({
       </div>
 
       {/* Studio Switcher + Spark Free Plan Storage Status */}
-      <div className="flex flex-col justify-between gap-4 rounded-2xl border border-[#438BC4]/25 bg-white p-4 shadow-xs lg:flex-row lg:items-center">
-        <div role="tablist" aria-label="Dashboard Publishing Studios" className="flex flex-wrap gap-2">
+      <div className="flex flex-col justify-between gap-3 rounded-2xl border border-[#438BC4]/25 bg-white p-3.5 shadow-xs sm:p-4 lg:flex-row lg:items-center">
+        <div
+          role="tablist"
+          aria-label="Dashboard Publishing Studios"
+          className="no-scrollbar flex flex-nowrap gap-2 overflow-x-auto pb-1 sm:flex-wrap sm:overflow-visible sm:pb-0"
+        >
           <button
             type="button"
             role="tab"
             aria-selected={studioTab === 'notices'}
             onClick={() => setStudioTab('notices')}
-            className={`inline-flex cursor-pointer items-center gap-2 rounded-xl px-4 py-2 text-xs font-bold transition-colors ${
+            className={`inline-flex shrink-0 cursor-pointer items-center gap-2 rounded-xl px-3.5 py-2.5 text-xs font-bold transition-colors sm:px-4 sm:py-2 ${
               studioTab === 'notices'
                 ? 'bg-[#12284B] text-white shadow-xs'
                 : 'border border-[#438BC4]/30 bg-slate-50 text-[#12284B] hover:border-[#0055A0]'
@@ -411,7 +415,7 @@ export function StaffDashboardClient({
             role="tab"
             aria-selected={studioTab === 'events'}
             onClick={() => setStudioTab('events')}
-            className={`inline-flex cursor-pointer items-center gap-2 rounded-xl px-4 py-2 text-xs font-bold transition-colors ${
+            className={`inline-flex shrink-0 cursor-pointer items-center gap-2 rounded-xl px-3.5 py-2.5 text-xs font-bold transition-colors sm:px-4 sm:py-2 ${
               studioTab === 'events'
                 ? 'bg-[#12284B] text-white shadow-xs'
                 : 'border border-[#438BC4]/30 bg-slate-50 text-[#12284B] hover:border-[#0055A0]'
@@ -426,7 +430,7 @@ export function StaffDashboardClient({
             role="tab"
             aria-selected={studioTab === 'gallery'}
             onClick={() => setStudioTab('gallery')}
-            className={`inline-flex cursor-pointer items-center gap-2 rounded-xl px-4 py-2 text-xs font-bold transition-colors ${
+            className={`inline-flex shrink-0 cursor-pointer items-center gap-2 rounded-xl px-3.5 py-2.5 text-xs font-bold transition-colors sm:px-4 sm:py-2 ${
               studioTab === 'gallery'
                 ? 'bg-[#12284B] text-white shadow-xs'
                 : 'border border-[#438BC4]/30 bg-slate-50 text-[#12284B] hover:border-[#0055A0]'
@@ -449,19 +453,23 @@ export function StaffDashboardClient({
       </div>
 
       {studioTab === 'events' && (
-        <StaffEventsStudio
-          events={events}
-          onEventsChange={setEvents}
-          onSyncedGalleryPhotos={(added) => setGalleryPhotos((prev) => [...added, ...prev])}
-        />
+        <div data-motion-skip-batch="true">
+          <StaffEventsStudio
+            events={events}
+            onEventsChange={setEvents}
+            onSyncedGalleryPhotos={(added) => setGalleryPhotos((prev) => [...added, ...prev])}
+          />
+        </div>
       )}
 
       {studioTab === 'gallery' && (
-        <StaffGalleryStudio photos={galleryPhotos} onPhotosChange={setGalleryPhotos} />
+        <div data-motion-skip-batch="true">
+          <StaffGalleryStudio photos={galleryPhotos} onPhotosChange={setGalleryPhotos} />
+        </div>
       )}
 
       {studioTab === 'notices' && (
-        <>
+        <div data-motion-skip-batch="true" className="space-y-8">
           {/* 11-Section Navigation Strip */}
       <div className="space-y-3 rounded-2xl border border-[#438BC4]/25 bg-white p-5 shadow-xs">
         <div className="flex flex-wrap items-center justify-between gap-2">
@@ -487,7 +495,7 @@ export function StaffDashboardClient({
         </div>
 
         <div className="space-y-2 pt-1">
-          <div className="flex flex-wrap gap-2">
+          <div className="no-scrollbar flex flex-nowrap gap-2 overflow-x-auto pb-1 sm:flex-wrap sm:overflow-visible sm:pb-0">
             {institutionalSections.map((sec) => {
               const active = activeSectionTab === sec.id;
               return (
@@ -495,7 +503,7 @@ export function StaffDashboardClient({
                   key={sec.id}
                   type="button"
                   onClick={() => handleSelectSectionTab(sec.id)}
-                  className={`rounded-full px-3.5 py-1.5 text-xs font-bold transition-colors cursor-pointer ${
+                  className={`shrink-0 rounded-full px-3.5 py-2 text-xs font-bold transition-colors cursor-pointer sm:py-1.5 ${
                     active
                       ? 'bg-[#0055A0] text-white shadow-xs'
                       : 'border border-[#438BC4]/30 bg-[#FFF8E7]/75 text-[#12284B] hover:border-[#0055A0]'
@@ -507,7 +515,7 @@ export function StaffDashboardClient({
             })}
           </div>
 
-          <div className="flex flex-wrap gap-2">
+          <div className="no-scrollbar flex flex-nowrap gap-2 overflow-x-auto pb-1 sm:flex-wrap sm:overflow-visible sm:pb-0">
             {classSections.map((sec) => {
               const active = activeSectionTab === sec.id;
               return (
@@ -515,7 +523,7 @@ export function StaffDashboardClient({
                   key={sec.id}
                   type="button"
                   onClick={() => handleSelectSectionTab(sec.id)}
-                  className={`rounded-full px-3 py-1.5 text-xs font-semibold transition-colors cursor-pointer ${
+                  className={`shrink-0 rounded-full px-3 py-2 text-xs font-semibold transition-colors cursor-pointer sm:py-1.5 ${
                     active
                       ? 'bg-[#0055A0] text-white shadow-xs'
                       : 'border border-[#438BC4]/30 bg-slate-50 text-[#12284B] hover:border-[#0055A0]'
@@ -730,13 +738,13 @@ export function StaffDashboardClient({
         {/* Published Notices List */}
         <Card className="lg:col-span-7">
           <CardHeader className="border-b border-[#438BC4]/15">
-            <div className="flex flex-wrap items-center justify-between gap-3">
+            <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
               <CardTitle className="font-editorial text-xl">
                 {activeSectionTab === 'all'
                   ? `All Published Notices (${filteredNotices.length})`
                   : `${getFirebaseSectionMeta(activeSectionTab)?.label ?? activeSectionTab} (${filteredNotices.length})`}
               </CardTitle>
-              <div className="relative min-w-[210px]">
+              <div className="relative w-full min-w-0 sm:w-56">
                 <Search
                   className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#438BC4]"
                   aria-hidden="true"
@@ -879,10 +887,10 @@ export function StaffDashboardClient({
           onClick={() => setPreviewNotice(null)}
         >
           <div
-            className="flex h-[90vh] w-full flex-col bg-white shadow-2xl sm:h-full sm:max-w-2xl"
+            className="flex h-[92dvh] w-full flex-col overflow-hidden rounded-t-2xl bg-white shadow-2xl sm:h-full sm:max-w-2xl sm:rounded-none"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="flex items-start justify-between gap-4 border-b border-[#438BC4]/25 bg-[#12284B] p-5 text-white">
+            <div className="flex items-start justify-between gap-4 border-b border-[#438BC4]/25 bg-[#12284B] p-4 text-white sm:p-5">
               <div className="min-w-0">
                 <span className="text-[10px] font-bold uppercase tracking-widest text-[#8CC1E9]">
                   {getFirebaseSectionMeta(previewNotice.section)?.label} •{' '}
@@ -894,19 +902,19 @@ export function StaffDashboardClient({
                 type="button"
                 onClick={() => setPreviewNotice(null)}
                 aria-label="Close preview"
-                className="cursor-pointer rounded-lg border border-white/25 p-1.5 text-white hover:bg-white/10"
+                className="inline-flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-lg border border-white/25 text-white hover:bg-white/10"
               >
                 <X className="h-4 w-4" aria-hidden="true" />
               </button>
             </div>
 
-            <div className="flex flex-1 flex-col gap-3 overflow-y-auto p-5">
+            <div data-lenis-prevent className="flex flex-1 flex-col gap-3 overflow-y-auto p-4 sm:p-5">
               {previewNotice.description && (
                 <div className="rounded-xl border border-[#438BC4]/25 bg-[#FFF8E7]/50 p-3.5 text-xs leading-relaxed text-[#12284B]">
                   {previewNotice.description}
                 </div>
               )}
-              <div className="flex items-center justify-between rounded-xl bg-[#FFF8E7] px-4 py-2.5 text-xs">
+              <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-[#FFF8E7] px-3.5 py-2.5 text-xs sm:px-4">
                 <span className="font-semibold text-[#12284B]">
                   {previewNotice.fileName || 'Official Notice PDF'} (
                   {formatFileSize(previewNotice.fileSizeBytes)})
@@ -924,13 +932,13 @@ export function StaffDashboardClient({
               <iframe
                 src={previewNotice.pdfUrl}
                 title={previewNotice.title}
-                className="min-h-[460px] w-full flex-1 rounded-xl border border-[#438BC4]/30"
+                className="min-h-[300px] w-full flex-1 rounded-xl border border-[#438BC4]/30 sm:min-h-[460px]"
               />
             </div>
           </div>
         </div>
       )}
-        </>
+        </div>
       )}
     </div>
   );

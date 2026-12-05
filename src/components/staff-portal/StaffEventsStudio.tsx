@@ -577,12 +577,12 @@ export function StaffEventsStudio({
                 <ExternalLink className="h-3 w-3" aria-hidden="true" />
               </Link>
             </div>
-            <div className="flex flex-wrap items-center gap-2">
+            <div className="flex w-full flex-col gap-2 sm:w-auto sm:flex-row sm:flex-wrap sm:items-center">
               <select
                 aria-label="Filter events by category"
                 value={filterCategory}
                 onChange={(e) => setFilterCategory(e.target.value as 'all' | EventCategory)}
-                className="h-9 rounded-lg border border-[#438BC4]/35 bg-white px-2.5 text-xs font-semibold text-[#12284B]"
+                className="h-9 w-full rounded-lg border border-[#438BC4]/35 bg-white px-2.5 text-xs font-semibold text-[#12284B] sm:w-auto"
               >
                 <option value="all">All Categories</option>
                 {EVENT_CATEGORY_OPTIONS.map((opt) => (
@@ -591,7 +591,7 @@ export function StaffEventsStudio({
                   </option>
                 ))}
               </select>
-              <div className="relative min-w-[180px]">
+              <div className="relative w-full min-w-0 sm:w-48">
                 <Search
                   className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#438BC4]"
                   aria-hidden="true"

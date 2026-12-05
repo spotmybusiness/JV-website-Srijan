@@ -1,8 +1,10 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
+import gsap from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { ArrowUpRight, Award, Landmark, MapPin } from 'lucide-react';
 import { usePreferences } from '@/components/providers/PreferencesProvider';
 import { SchoolImagePlaceholder } from '@/components/shared/SchoolImagePlaceholder';
@@ -14,6 +16,8 @@ export function HeroSection() {
   const { lang } = usePreferences();
   const copy = UI_COPY[lang];
   const [activeSlide, setActiveSlide] = useState(0);
+  const sectionRef = useRef<HTMLElement>(null);
+  const bgLayerRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     const prefersReducedMotion =
@@ -31,13 +35,60 @@ export function HeroSection() {
     return () => window.clearInterval(timerId);
   }, []);
 
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+    gsap.registerPlugin(ScrollTrigger);
+    const root = sectionRef.current;
+    if (!root) return;
+
+    const ctx = gsap.context(() => {
+      const mm = gsap.matchMedia();
+
+      if (bgLayerRef.current) {
+        gsap.fromTo(
+          bgLayerRef.current,
+          { scale: 1.07, opacity: 0.78 },
+          { scale: 1, opacity: 1, duration: 1.35, ease: 'power3.out', clearProps: 'transform,opacity' }
+        );
+
+        mm.add('(min-width: 768px)', () => {
+          gsap.to(bgLayerRef.current, {
+            yPercent: 10,
+            ease: 'none',
+            scrollTrigger: {
+              trigger: root,
+              start: 'top top',
+              end: 'bottom top',
+              scrub: true,
+            },
+          });
+        });
+      }
+
+      gsap.from('.hero-stagger', {
+        y: 26,
+        opacity: 0,
+        duration: 0.8,
+        stagger: 0.08,
+        ease: 'power3.out',
+        clearProps: 'transform,opacity',
+      });
+    }, root);
+
+    return () => ctx.revert();
+  }, []);
+
   return (
     <section
+      ref={sectionRef}
+      data-motion-manual="true"
       aria-label="Jadavpur Vidyapith Hero Showcase"
-      className="relative flex min-h-[92vh] w-full flex-col items-center justify-center overflow-hidden bg-[#12284B] text-white"
+      className="relative flex min-h-[92svh] w-full flex-col items-center justify-center overflow-hidden bg-[#12284B] text-white"
     >
       {/* Full-bleed 7-Banner Slideshow Background with Deep Ocean Editorial Overlay */}
-      <div className="absolute inset-0">
+      <div ref={bgLayerRef} className="absolute inset-0 will-change-transform">
         {HERO_SLIDESHOW_IMAGES.map((slide, idx) => {
           const isActive = idx === activeSlide;
           return (
@@ -81,8 +132,8 @@ export function HeroSection() {
       </div>
 
       {/* Center Focal Stack with 1957 Heritage Legacy Plaque Card */}
-      <div className="relative z-10 mx-auto w-full max-w-4xl px-4 pb-14 pt-28 sm:px-6 sm:pt-32">
-        <div className="relative flex flex-col items-center rounded-3xl border border-[#F5E6C4]/40 bg-[#12284B]/55 px-6 py-8 text-center shadow-[0_24px_80px_rgba(10,22,44,0.65)] ring-1 ring-inset ring-[#F5E6C4]/20 backdrop-blur-[3px] sm:px-12 sm:py-10">
+      <div className="relative z-10 mx-auto w-full max-w-4xl px-3.5 pb-10 pt-24 sm:px-6 sm:pb-14 sm:pt-32">
+        <div className="relative flex flex-col items-center rounded-2xl border border-[#F5E6C4]/40 bg-[#12284B]/55 px-4 py-6 text-center shadow-[0_24px_80px_rgba(10,22,44,0.65)] ring-1 ring-inset ring-[#F5E6C4]/20 backdrop-blur-[3px] sm:rounded-3xl sm:px-10 sm:py-10 md:px-12">
           {/* Heritage Corner Brackets */}
           <span
             aria-hidden="true"
@@ -102,7 +153,7 @@ export function HeroSection() {
           />
 
           {/* Top Heritage Crest & Established 1957 Ribbon */}
-          <div className="flex w-full max-w-2xl items-center gap-3">
+          <div className="hero-stagger flex w-full max-w-2xl items-center gap-3">
             <span
               aria-hidden="true"
               className="hidden h-px flex-1 bg-gradient-to-r from-transparent to-[#F5E6C4]/55 sm:block"
@@ -124,13 +175,13 @@ export function HeroSection() {
           </div>
 
           {/* Second Eyebrow */}
-          <p className="mt-4 max-w-2xl text-[11px] font-semibold uppercase tracking-[0.2em] text-[#FFF8E7]/95 sm:text-xs">
+          <p className="hero-stagger mt-4 max-w-2xl text-[11px] font-semibold uppercase tracking-[0.2em] text-[#FFF8E7]/95 sm:text-xs">
             {copy.heroEyebrowSub}
           </p>
 
           {/* Display Serif Title: Jadavpur Vidyapith */}
           <h1
-            className={`mt-3.5 max-w-4xl font-editorial text-4xl font-bold leading-[1.06] tracking-tight text-white drop-shadow-md sm:text-6xl lg:text-7xl ${
+            className={`hero-stagger mt-3.5 max-w-4xl font-editorial text-3xl font-bold leading-[1.08] tracking-tight text-white drop-shadow-md sm:text-5xl md:text-6xl lg:text-7xl ${
               lang === 'bn' ? 'font-bengali tracking-normal' : ''
             }`}
           >
@@ -139,7 +190,7 @@ export function HeroSection() {
 
           {/* Tagline directly below */}
           <p
-            className={`mt-2.5 font-editorial text-xl font-medium italic tracking-wide text-[#F5E6C4] sm:text-2xl lg:text-3xl ${
+            className={`hero-stagger mt-2.5 font-editorial text-lg font-medium italic tracking-wide text-[#F5E6C4] sm:text-2xl lg:text-3xl ${
               lang === 'bn' ? 'font-bengali not-italic tracking-normal' : ''
             }`}
           >
@@ -147,7 +198,7 @@ export function HeroSection() {
           </p>
 
           {/* Legacy Pillars Strip */}
-          <div className="mt-4 flex flex-wrap items-center justify-center gap-2.5 text-[11px] font-semibold uppercase tracking-wider text-[#FFF8E7]">
+          <div className="hero-stagger mt-4 flex flex-wrap items-center justify-center gap-2.5 text-[11px] font-semibold uppercase tracking-wider text-[#FFF8E7]">
             <span className="inline-flex items-center gap-1.5 rounded-full border border-[#F5E6C4]/30 bg-white/10 px-3 py-1">
               <Landmark className="h-3.5 w-3.5 text-[#F5E6C4]" aria-hidden="true" />
               <span>{lang === 'bn' ? '১৯৫৭ সাল থেকে ঐতিহ্য' : 'Since 1957 Heritage'}</span>
@@ -169,15 +220,16 @@ export function HeroSection() {
           </p>
 
           {/* Concise Subheadline */}
-          <p className="mt-3.5 max-w-2xl text-sm leading-relaxed text-[#FFF8E7]/90 sm:text-base">
+          <p className="hero-stagger mt-3.5 max-w-2xl text-sm leading-relaxed text-[#FFF8E7]/90 sm:text-base">
             {copy.heroSubheadline}
           </p>
 
           {/* Dual Primary/Secondary CTAs */}
-          <div className="mt-7 flex flex-wrap items-center justify-center gap-4">
+          <div className="hero-stagger mt-6 flex w-full flex-col items-stretch justify-center gap-3 sm:mt-7 sm:w-auto sm:flex-row sm:flex-wrap sm:items-center sm:gap-4">
             <a
               href="#tour"
-              className="inline-flex items-center gap-3 rounded-xl bg-[#FFF8E7] px-7 py-3.5 text-sm font-bold text-[#12284B] shadow-lg transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#8CC1E9]"
+              data-motion="magnetic"
+              className="inline-flex w-full items-center justify-center gap-2.5 rounded-xl bg-[#FFF8E7] px-6 py-3.5 text-sm font-bold text-[#12284B] shadow-lg transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#8CC1E9] active:scale-[0.98] sm:w-auto sm:gap-3 sm:px-7"
             >
               <span>{copy.ctaTour}</span>
               <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
@@ -185,7 +237,8 @@ export function HeroSection() {
 
             <Link
               href="/portal"
-              className="inline-flex items-center gap-3 rounded-xl border border-white/35 bg-[#12284B]/70 px-7 py-3.5 text-sm font-bold text-white backdrop-blur-md transition-all duration-200 hover:-translate-y-0.5 hover:border-[#8CC1E9] hover:bg-[#0055A0]"
+              data-motion="magnetic"
+              className="inline-flex w-full items-center justify-center gap-2.5 rounded-xl border border-white/35 bg-[#12284B]/70 px-6 py-3.5 text-sm font-bold text-white backdrop-blur-md transition-all duration-200 hover:-translate-y-0.5 hover:border-[#8CC1E9] hover:bg-[#0055A0] active:scale-[0.98] sm:w-auto sm:gap-3 sm:px-7"
             >
               <span>{copy.ctaPortal}</span>
               <ArrowUpRight className="h-4 w-4 text-[#8CC1E9]" aria-hidden="true" />
@@ -198,7 +251,7 @@ export function HeroSection() {
       <div
         role="group"
         aria-label="Hero slideshow controls"
-        className="relative z-20 mb-5 flex items-center gap-2 rounded-full border border-white/15 bg-[#12284B]/55 px-3 py-1.5 backdrop-blur-md"
+        className="relative z-20 mb-5 flex items-center gap-1 rounded-full border border-white/15 bg-[#12284B]/55 px-2.5 py-1 backdrop-blur-md"
       >
         {HERO_SLIDESHOW_IMAGES.map((slide, idx) => {
           const isActive = idx === activeSlide;
@@ -209,11 +262,15 @@ export function HeroSection() {
               onClick={() => setActiveSlide(idx)}
               aria-label={`Show hero banner ${idx + 1}: ${slide.altEn}`}
               aria-current={isActive ? 'true' : 'false'}
-              className={cn(
-                'h-2 rounded-full transition-all duration-300 cursor-pointer',
-                isActive ? 'w-7 bg-[#FFF8E7]' : 'w-2 bg-white/45 hover:bg-[#8CC1E9]'
-              )}
-            />
+              className="flex cursor-pointer items-center justify-center p-1.5"
+            >
+              <span
+                className={cn(
+                  'block h-2 rounded-full transition-all duration-300',
+                  isActive ? 'w-7 bg-[#FFF8E7]' : 'w-2 bg-white/45 hover:bg-[#8CC1E9]'
+                )}
+              />
+            </button>
           );
         })}
       </div>

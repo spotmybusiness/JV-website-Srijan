@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import { Noto_Sans_Bengali, Playfair_Display, Plus_Jakarta_Sans } from 'next/font/google';
 import './globals.css';
 import { PreferencesProvider } from '@/components/providers/PreferencesProvider';
+import { MotionProvider } from '@/components/motion/MotionProvider';
 import { UrgentAlertRibbon } from '@/components/layout/UrgentAlertRibbon';
 import { SiteNavbar } from '@/components/layout/SiteNavbar';
 import { SiteFooter } from '@/components/layout/SiteFooter';
@@ -72,12 +73,14 @@ export default async function RootLayout({
           Skip to main content
         </a>
         <PreferencesProvider>
-          <UrgentAlertRibbon alert={urgentAlert} />
-          <SiteNavbar />
-          <main id="main-content" className="flex-1">
-            {children}
-          </main>
-          <SiteFooter usingSeedFallback={usingSeedFallback} />
+          <MotionProvider>
+            <UrgentAlertRibbon alert={urgentAlert} />
+            <SiteNavbar />
+            <main id="main-content" className="flex-1">
+              {children}
+            </main>
+            <SiteFooter usingSeedFallback={usingSeedFallback} />
+          </MotionProvider>
         </PreferencesProvider>
       </body>
     </html>

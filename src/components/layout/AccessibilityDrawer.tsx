@@ -41,7 +41,8 @@ export function AccessibilityDrawer({ open, onClose }: AccessibilityDrawerProps)
       onClick={onClose}
     >
       <div
-        className="flex h-full w-full max-w-sm flex-col justify-between border-l border-[#438BC4]/30 bg-white p-6 text-[#12284B] shadow-2xl"
+        data-lenis-prevent
+        className="flex h-full w-full max-w-sm flex-col justify-between overflow-y-auto border-l border-[#438BC4]/30 bg-white p-6 text-[#12284B] shadow-2xl"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="space-y-6">

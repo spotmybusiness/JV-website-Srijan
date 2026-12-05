@@ -18,6 +18,7 @@ import {
 import { usePreferences } from '@/components/providers/PreferencesProvider';
 import { SchoolImagePlaceholder } from '@/components/shared/SchoolImagePlaceholder';
 import { AlumniSpotlightSlider } from '@/components/home/AlumniSpotlightSlider';
+import { BanglarShikshaOnlineSection } from '@/components/home/BanglarShikshaOnlineSection';
 import { Badge } from '@/components/ui/badge';
 import { SCHOOL_IDENTITY, UI_COPY } from '@/lib/data/school-seed';
 import type { PlaceholderId } from '@/lib/media/placeholders';
@@ -79,6 +80,7 @@ export function HomeTourChapters({
             </div>
             <Link
               href="/infrastructure"
+              data-motion="magnetic"
               className="inline-flex shrink-0 items-center gap-2 rounded-xl border border-[#438BC4]/35 bg-[#FFF8E7] px-5 py-2.5 text-sm font-bold text-[#12284B] transition-colors hover:bg-[#8CC1E9]"
             >
               <Building2 className="h-4 w-4 text-[#0055A0]" aria-hidden="true" />
@@ -88,20 +90,23 @@ export function HomeTourChapters({
           </div>
 
           {/* 5-Slot Infrastructure Bento Grid */}
-          <div className="mt-10 grid gap-4 md:grid-cols-12">
+          <div className="mt-8 grid gap-4 sm:mt-10 sm:grid-cols-2 md:grid-cols-12">
             <Link
               href="/infrastructure#main-building"
-              className="group relative overflow-hidden rounded-2xl border border-[#438BC4]/25 md:col-span-7 md:row-span-2"
+              data-motion="media"
+              className="group relative overflow-hidden rounded-2xl border border-[#438BC4]/25 sm:col-span-2 md:col-span-7 md:row-span-2"
             >
-              <SchoolImagePlaceholder
-                placeholderId="INFRA_MAIN_BUILDING"
-                className="h-72 w-full md:h-full md:min-h-[420px] transition-transform duration-300 group-hover:scale-[1.02]"
-              />
-              <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-[#12284B] via-[#12284B]/80 to-transparent p-6 text-white">
+              <div data-motion="parallax-media" className="h-64 w-full sm:h-72 md:h-full md:min-h-[420px]">
+                <SchoolImagePlaceholder
+                  placeholderId="INFRA_MAIN_BUILDING"
+                  className="h-full w-full transition-transform duration-300 group-hover:scale-[1.02]"
+                />
+              </div>
+              <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-[#12284B] via-[#12284B]/80 to-transparent p-4 text-white sm:p-6">
                 <Badge variant="sky" className="mb-2">
                   Heritage Block
                 </Badge>
-                <h3 className="font-editorial text-2xl font-bold">
+                <h3 className="font-editorial text-xl font-bold sm:text-2xl">
                   Main Academic Building &amp; Assembly Courtyard
                 </h3>
                 <p className="mt-1 text-xs text-white/85">
@@ -112,7 +117,7 @@ export function HomeTourChapters({
 
             <Link
               href="/infrastructure#science-labs"
-              className="group relative overflow-hidden rounded-2xl border border-[#438BC4]/25 md:col-span-5"
+              className="group relative overflow-hidden rounded-2xl border border-[#438BC4]/25 sm:col-span-1 md:col-span-5"
             >
               <SchoolImagePlaceholder
                 placeholderId="INFRA_SCIENCE_LABS"
@@ -130,7 +135,7 @@ export function HomeTourChapters({
 
             <Link
               href="/infrastructure#library"
-              className="group relative overflow-hidden rounded-2xl border border-[#438BC4]/25 md:col-span-5"
+              className="group relative overflow-hidden rounded-2xl border border-[#438BC4]/25 sm:col-span-1 md:col-span-5"
             >
               <SchoolImagePlaceholder
                 placeholderId="INFRA_LIBRARY"
@@ -148,7 +153,7 @@ export function HomeTourChapters({
 
             <Link
               href="/infrastructure#computer-lab"
-              className="group relative overflow-hidden rounded-2xl border border-[#438BC4]/25 md:col-span-6"
+              className="group relative overflow-hidden rounded-2xl border border-[#438BC4]/25 sm:col-span-1 md:col-span-6"
             >
               <SchoolImagePlaceholder
                 placeholderId="INFRA_COMPUTER_LAB"
@@ -166,7 +171,7 @@ export function HomeTourChapters({
 
             <Link
               href="/infrastructure#playground"
-              className="group relative overflow-hidden rounded-2xl border border-[#438BC4]/25 md:col-span-6"
+              className="group relative overflow-hidden rounded-2xl border border-[#438BC4]/25 sm:col-span-1 md:col-span-6"
             >
               <SchoolImagePlaceholder
                 placeholderId="INFRA_PLAYGROUND"
@@ -202,6 +207,7 @@ export function HomeTourChapters({
               </div>
               <Link
                 href="/toppers"
+                data-motion="magnetic"
                 className="inline-flex shrink-0 items-center gap-2 rounded-xl bg-[#0055A0] px-5 py-2.5 text-sm font-bold text-white transition-colors hover:bg-[#12284B]"
               >
                 <Award className="h-4 w-4 text-[#8CC1E9]" aria-hidden="true" />
@@ -210,7 +216,9 @@ export function HomeTourChapters({
               </Link>
             </div>
 
-            <AlumniSpotlightSlider scholars={toppers} />
+            <div data-motion-skip-batch="true">
+              <AlumniSpotlightSlider scholars={toppers} />
+            </div>
           </div>
         </section>
 
@@ -234,6 +242,7 @@ export function HomeTourChapters({
               </Link>
               <Link
                 href="/faculty"
+                data-motion="magnetic"
                 className="inline-flex items-center gap-2 rounded-xl bg-[#12284B] px-5 py-2.5 text-sm font-bold text-white hover:bg-[#0055A0]"
               >
                 <Users className="h-4 w-4 text-[#8CC1E9]" aria-hidden="true" />
@@ -284,6 +293,9 @@ export function HomeTourChapters({
           </div>
         </section>
 
+        {/* Online Classes Section: Banglar Shiksha Official YouTube Channel */}
+        <BanglarShikshaOnlineSection />
+
         {/* Chapter 4: Campus Life, Cultural Mosaic & Media Highlights */}
         <section className="border-t border-[#438BC4]/20 bg-[#12284B]/[0.03] py-16 lg:py-20">
           <div className="mx-auto max-w-7xl px-4 sm:px-6">
@@ -313,6 +325,7 @@ export function HomeTourChapters({
                 </a>
                 <Link
                   href="/gallery"
+                  data-motion="magnetic"
                   className="inline-flex items-center gap-2 rounded-xl bg-[#0055A0] px-5 py-2.5 text-sm font-bold text-white hover:bg-[#12284B]"
                 >
                   <Camera className="h-4 w-4 text-[#8CC1E9]" aria-hidden="true" />
@@ -374,24 +387,25 @@ export function HomeTourChapters({
               {copy.portalCalloutSubtitle}
             </p>
 
-            <div className="flex flex-wrap gap-3 pt-2">
+            <div className="flex flex-col gap-3 pt-2 sm:flex-row sm:flex-wrap">
               <Link
                 href="/portal"
-                className="inline-flex items-center gap-2 rounded-xl bg-[#FFF8E7] px-6 py-3 text-sm font-bold text-[#12284B] transition-colors hover:bg-[#8CC1E9]"
+                data-motion="magnetic"
+                className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-[#FFF8E7] px-6 py-3 text-sm font-bold text-[#12284B] transition-colors hover:bg-[#8CC1E9] sm:w-auto"
               >
                 <span>Enter Official Portal</span>
                 <ArrowRight className="h-4 w-4" aria-hidden="true" />
               </Link>
               <Link
                 href="/notices"
-                className="inline-flex items-center gap-2 rounded-xl border border-white/25 bg-white/10 px-5 py-3 text-sm font-bold text-white transition-colors hover:bg-[#0055A0]"
+                className="inline-flex w-full items-center justify-center gap-2 rounded-xl border border-white/25 bg-white/10 px-5 py-3 text-sm font-bold text-white transition-colors hover:bg-[#0055A0] sm:w-auto"
               >
                 <FileText className="h-4 w-4 text-[#8CC1E9]" aria-hidden="true" />
                 <span>Notice Board</span>
               </Link>
               <Link
                 href="/admissions"
-                className="inline-flex items-center gap-2 rounded-xl border border-white/25 bg-white/10 px-5 py-3 text-sm font-bold text-white transition-colors hover:bg-[#0055A0]"
+                className="inline-flex w-full items-center justify-center gap-2 rounded-xl border border-white/25 bg-white/10 px-5 py-3 text-sm font-bold text-white transition-colors hover:bg-[#0055A0] sm:w-auto"
               >
                 <GraduationCap className="h-4 w-4 text-[#8CC1E9]" aria-hidden="true" />
                 <span>Admissions</span>

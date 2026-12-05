@@ -11,8 +11,8 @@ export function SiteFooter({ usingSeedFallback }: { usingSeedFallback: boolean }
 
   return (
     <footer className="border-t border-[#438BC4]/25 bg-[#12284B] text-white">
-      <div className="mx-auto max-w-7xl px-4 py-14 sm:px-6">
-        <div className="grid gap-10 md:grid-cols-2 lg:grid-cols-4">
+      <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 sm:py-14">
+        <div className="grid gap-8 sm:grid-cols-2 lg:grid-cols-4 lg:gap-10">
           {/* Brand Column */}
           <div className="space-y-4">
             <div className="flex items-center gap-3">
@@ -29,6 +29,16 @@ export function SiteFooter({ usingSeedFallback }: { usingSeedFallback: boolean }
                   Estd. {SCHOOL_IDENTITY.estd} • Kolkata
                 </p>
               </div>
+            </div>
+            <div className="overflow-hidden rounded-xl border border-white/20 bg-[#0d1e3a] shadow-sm">
+              <iframe
+                src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3686.1295178250466!2d88.3673384107868!3d22.499323279458565!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x3a02713c79d78f65%3A0x15027f2261ae38b!2sJadavpur%20Vidyapith!5e0!3m2!1sen!2sin!4v1796482670980!5m2!1sen!2sin"
+                title="Jadavpur Vidyapith Location Map"
+                className="h-40 w-full border-0"
+                allowFullScreen
+                loading="lazy"
+                referrerPolicy="strict-origin-when-cross-origin"
+              />
             </div>
             <p className="text-sm leading-relaxed text-white/80">
               {lang === 'bn' ? SCHOOL_IDENTITY.affiliationBn : SCHOOL_IDENTITY.affiliationEn}

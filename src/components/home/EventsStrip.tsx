@@ -2,6 +2,8 @@
 
 import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
+import gsap from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import {
   ArrowRight,
   CalendarDays,
@@ -30,11 +32,52 @@ export function EventsStrip({ events }: { events: EventItem[] }) {
   const { lang } = usePreferences();
   const copy = UI_COPY[lang];
   const trackRef = useRef<HTMLDivElement>(null);
+  const progressBarRef = useRef<HTMLDivElement>(null);
+  const sectionRef = useRef<HTMLElement>(null);
 
   const [isPlaying, setIsPlaying] = useState(true);
   const [isPausedByInteraction, setIsPausedByInteraction] = useState(false);
 
   const activeAutoScroll = isPlaying && !isPausedByInteraction;
+
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+    gsap.registerPlugin(ScrollTrigger);
+    const root = sectionRef.current;
+    if (!root) return;
+
+    const ctx = gsap.context(() => {
+      const cards = gsap.utils.toArray<HTMLElement>('.events-strip-card');
+      if (cards.length > 0) {
+        gsap.from(cards, {
+          x: 32,
+          opacity: 0,
+          duration: 0.65,
+          stagger: 0.06,
+          ease: 'power3.out',
+          clearProps: 'transform,opacity',
+          scrollTrigger: {
+            trigger: root,
+            start: 'top 90%',
+            once: true,
+          },
+        });
+      }
+    }, root);
+
+    return () => ctx.revert();
+  }, []);
+
+  const updateScrollProgress = () => {
+    const el = trackRef.current;
+    const bar = progressBarRef.current;
+    if (!el || !bar) return;
+    const maxScroll = Math.max(1, el.scrollWidth - el.clientWidth);
+    const ratio = Math.min(1, Math.max(0.08, el.scrollLeft / maxScroll));
+    bar.style.transform = `scaleX(${ratio})`;
+  };
 
   useEffect(() => {
     if (!activeAutoScroll) return;
@@ -70,12 +113,14 @@ export function EventsStrip({ events }: { events: EventItem[] }) {
 
   return (
     <section
+      ref={sectionRef}
+      data-motion-manual="true"
       aria-label="School Events and Highlights"
-      className="border-y border-[#438BC4]/30 bg-[#12284B] text-white"
+      className="relative border-y border-[#438BC4]/30 bg-[#12284B] text-white"
     >
       <div className="mx-auto flex max-w-7xl flex-col lg:flex-row">
         {/* Sticky Left Controls Header */}
-        <div className="flex shrink-0 flex-row items-center justify-between gap-4 border-b border-white/15 bg-[#12284B] px-4 py-4 sm:px-6 lg:w-64 lg:flex-col lg:items-start lg:justify-between lg:border-b-0 lg:border-r lg:py-6">
+        <div className="flex shrink-0 flex-col items-start justify-between gap-3 border-b border-white/15 bg-[#12284B] px-4 py-4 sm:flex-row sm:items-center sm:px-6 lg:w-64 lg:flex-col lg:items-start lg:justify-between lg:border-b-0 lg:border-r lg:py-6">
           <div>
             <div className="flex items-center gap-2">
               <span className="h-2 w-2 rounded-full bg-[#8CC1E9]" />
@@ -125,6 +170,7 @@ export function EventsStrip({ events }: { events: EventItem[] }) {
 
             <Link
               href="/events"
+              data-motion="magnetic"
               className="inline-flex items-center gap-1 rounded-lg bg-[#FFF8E7] px-3 py-1.5 text-xs font-bold text-[#12284B] transition-colors hover:bg-[#8CC1E9]"
             >
               <span>{copy.allEvents}</span>
@@ -134,29 +180,32 @@ export function EventsStrip({ events }: { events: EventItem[] }) {
         </div>
 
         {/* Horizontally Scrolling Event Cards */}
-        <div
-          ref={trackRef}
-          onMouseEnter={() => setIsPausedByInteraction(true)}
-          onMouseLeave={() => setIsPausedByInteraction(false)}
-          onFocusCapture={() => setIsPausedByInteraction(true)}
-          onBlurCapture={() => setIsPausedByInteraction(false)}
-          onTouchStart={() => setIsPausedByInteraction(true)}
-          className="no-scrollbar flex flex-1 snap-x snap-mandatory gap-4 overflow-x-auto px-4 py-5 sm:px-6"
-        >
-          {events.map((event, index) => {
-            const placeholderId =
-              (event.placeholder_id as PlaceholderId | undefined) ??
-              FALLBACK_EVENT_PLACEHOLDERS[index % FALLBACK_EVENT_PLACEHOLDERS.length];
-            const title = lang === 'bn' && event.title_bn ? event.title_bn : event.title_en;
-            const summary =
-              lang === 'bn' && event.summary_bn ? event.summary_bn : event.summary_en;
+        <div className="flex min-w-0 flex-1 flex-col">
+          <div
+            ref={trackRef}
+            data-lenis-prevent
+            onScroll={updateScrollProgress}
+            onMouseEnter={() => setIsPausedByInteraction(true)}
+            onMouseLeave={() => setIsPausedByInteraction(false)}
+            onFocusCapture={() => setIsPausedByInteraction(true)}
+            onBlurCapture={() => setIsPausedByInteraction(false)}
+            onTouchStart={() => setIsPausedByInteraction(true)}
+            className="no-scrollbar flex flex-1 scroll-pl-4 snap-x snap-mandatory gap-3.5 overflow-x-auto px-4 py-5 sm:scroll-pl-6 sm:gap-4 sm:px-6"
+          >
+            {events.map((event, index) => {
+              const placeholderId =
+                (event.placeholder_id as PlaceholderId | undefined) ??
+                FALLBACK_EVENT_PLACEHOLDERS[index % FALLBACK_EVENT_PLACEHOLDERS.length];
+              const title = lang === 'bn' && event.title_bn ? event.title_bn : event.title_en;
+              const summary =
+                lang === 'bn' && event.summary_bn ? event.summary_bn : event.summary_en;
 
-            return (
-              <Link
-                key={event.id}
-                href={`/events/${event.slug}`}
-                className="group flex w-[290px] shrink-0 snap-start flex-col overflow-hidden rounded-xl border border-white/15 bg-[#FFF8E7] text-[#12284B] shadow-md transition-all duration-200 hover:-translate-y-0.5 hover:border-[#8CC1E9] sm:w-[320px]"
-              >
+              return (
+                <Link
+                  key={event.id}
+                  href={`/events/${event.slug}`}
+                  className="events-strip-card group flex w-[min(82vw,310px)] shrink-0 snap-start flex-col overflow-hidden rounded-xl border border-white/15 bg-[#FFF8E7] text-[#12284B] shadow-md transition-all duration-200 hover:-translate-y-0.5 hover:border-[#8CC1E9] sm:w-[320px]"
+                >
                 <div className="relative h-36 w-full overflow-hidden">
                   <SchoolImagePlaceholder
                     placeholderId={placeholderId}
@@ -194,9 +243,16 @@ export function EventsStrip({ events }: { events: EventItem[] }) {
                     />
                   </div>
                 </div>
-              </Link>
-            );
-          })}
+                </Link>
+              );
+            })}
+          </div>
+          <div aria-hidden="true" className="h-0.5 w-full bg-white/10">
+            <div
+              ref={progressBarRef}
+              className="h-full w-full origin-left scale-x-[0.12] bg-[#8CC1E9] transition-transform duration-150 ease-out"
+            />
+          </div>
         </div>
       </div>
     </section>

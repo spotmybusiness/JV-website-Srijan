@@ -21,7 +21,7 @@ export default function HeadmasterDeskPage() {
       <section className="mx-auto max-w-6xl px-4 py-14 sm:px-6">
         <div className="grid gap-10 lg:grid-cols-12">
           <div className="lg:col-span-4">
-            <div className="overflow-hidden rounded-2xl border border-[#438BC4]/25 bg-[#FFF8E7] p-4">
+            <div data-motion="media" className="overflow-hidden rounded-2xl border border-[#438BC4]/25 bg-[#FFF8E7] p-4">
               <SchoolImagePlaceholder
                 placeholderId="FACULTY_HEADMASTER"
                 className="aspect-[4/5] w-full rounded-xl"

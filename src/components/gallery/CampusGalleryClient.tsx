@@ -39,8 +39,8 @@ export function CampusGalleryClient({
   return (
     <div className="space-y-8">
       {/* Category Filter Strip */}
-      <div className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-[#438BC4]/25 bg-[#FFF8E7]/45 p-4">
-        <div className="flex flex-wrap gap-2">
+      <div className="flex flex-col gap-3 rounded-2xl border border-[#438BC4]/25 bg-[#FFF8E7]/45 p-3.5 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between sm:p-4">
+        <div className="no-scrollbar flex flex-nowrap gap-2 overflow-x-auto pb-1 sm:flex-wrap sm:overflow-visible sm:pb-0">
           {CATEGORY_TABS.map((tab) => {
             const active = activeCategory === tab.id;
             const count =
@@ -53,7 +53,7 @@ export function CampusGalleryClient({
                 key={tab.id}
                 type="button"
                 onClick={() => setActiveCategory(tab.id)}
-                className={`cursor-pointer rounded-full px-4 py-1.5 text-xs font-bold transition-colors ${
+                className={`shrink-0 cursor-pointer rounded-full px-4 py-2 text-xs font-bold transition-colors sm:py-1.5 ${
                   active
                     ? 'bg-[#0055A0] text-white shadow-xs'
                     : 'border border-[#438BC4]/30 bg-white text-[#12284B] hover:border-[#0055A0]'
@@ -70,7 +70,7 @@ export function CampusGalleryClient({
       </div>
 
       {/* Photo Grid */}
-      <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+      <div data-motion-skip-batch="true" className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
         {filteredPhotos.map((item, idx) => (
           <button
             key={item.id ?? `${item.src}-${idx}`}
@@ -115,18 +115,20 @@ export function CampusGalleryClient({
           aria-modal="true"
           aria-label={selectedPhoto.title}
           onClick={() => setSelectedPhoto(null)}
-          className="fixed inset-0 z-50 flex items-center justify-center bg-[#12284B]/80 p-4 backdrop-blur-xs"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-[#12284B]/80 p-3 backdrop-blur-xs sm:p-4"
         >
           <div
             onClick={(e) => e.stopPropagation()}
-            className="relative flex w-full max-w-4xl flex-col overflow-hidden rounded-2xl border border-[#8CC1E9]/40 bg-white shadow-2xl"
+            className="relative flex max-h-[92dvh] w-full max-w-4xl flex-col overflow-hidden rounded-2xl border border-[#8CC1E9]/40 bg-white shadow-2xl"
           >
-            <div className="flex items-center justify-between gap-4 border-b border-[#438BC4]/20 bg-[#12284B] px-5 py-3.5 text-white">
-              <div>
+            <div className="flex items-center justify-between gap-3 border-b border-[#438BC4]/20 bg-[#12284B] px-4 py-3 text-white sm:px-5 sm:py-3.5">
+              <div className="min-w-0">
                 <p className="text-[10px] font-bold uppercase tracking-widest text-[#8CC1E9]">
                   {selectedPhoto.categoryLabel}
                 </p>
-                <h2 className="text-sm font-bold text-white sm:text-base">{selectedPhoto.title}</h2>
+                <h2 className="line-clamp-2 text-sm font-bold text-white sm:text-base">
+                  {selectedPhoto.title}
+                </h2>
                 {selectedPhoto.titleBn && (
                   <p className="font-bengali mt-0.5 text-xs text-[#FFF8E7]/85">
                     {selectedPhoto.titleBn}
@@ -137,12 +139,12 @@ export function CampusGalleryClient({
                 type="button"
                 onClick={() => setSelectedPhoto(null)}
                 aria-label="Close photo preview"
-                className="cursor-pointer rounded-lg border border-white/25 p-1.5 text-white hover:bg-white/10"
+                className="inline-flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-lg border border-white/25 text-white hover:bg-white/10"
               >
                 <X className="h-4 w-4" aria-hidden="true" />
               </button>
             </div>
-            <div className="relative aspect-[16/10] w-full bg-[#12284B]">
+            <div className="relative aspect-[4/3] w-full bg-[#12284B] sm:aspect-[16/10]">
               <Image
                 src={selectedPhoto.src}
                 alt={selectedPhoto.title}
@@ -152,7 +154,10 @@ export function CampusGalleryClient({
               />
             </div>
             {selectedPhoto.description && (
-              <div className="border-t border-[#438BC4]/20 bg-[#FFF8E7]/65 px-5 py-3 text-xs leading-relaxed text-[#12284B]/85 sm:text-sm">
+              <div
+                data-lenis-prevent
+                className="max-h-32 overflow-y-auto border-t border-[#438BC4]/20 bg-[#FFF8E7]/65 px-4 py-3 text-xs leading-relaxed text-[#12284B]/85 sm:px-5 sm:text-sm"
+              >
                 {selectedPhoto.description}
               </div>
             )}

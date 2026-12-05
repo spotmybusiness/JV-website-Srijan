@@ -177,7 +177,7 @@ export function AlumniSpotlightSlider({ scholars }: AlumniSpotlightSliderProps) 
               <div key={topper.id} className="w-full shrink-0 px-1 pt-10 pb-14 sm:px-4">
                 <article className="relative mx-auto flex max-w-5xl flex-col pt-3 sm:pt-0">
                   {/* Large Circular Portrait */}
-                  <div className="relative z-20 ml-5 -mb-16 h-32 w-32 shrink-0 overflow-hidden rounded-full border-[3px] border-[#0055A0] bg-[#12284B] shadow-md ring-4 ring-[#FFF8E7] sm:absolute sm:top-0 sm:left-0 sm:mb-0 sm:ml-0 sm:h-48 sm:w-48 lg:h-52 lg:w-52">
+                  <div className="relative z-20 ml-4 -mb-14 h-28 w-28 shrink-0 overflow-hidden rounded-full border-[3px] border-[#0055A0] bg-[#12284B] shadow-md ring-4 ring-[#FFF8E7] sm:absolute sm:top-0 sm:left-0 sm:mb-0 sm:ml-0 sm:h-44 sm:w-44 md:h-48 md:w-48 lg:h-52 lg:w-52">
                     <SchoolImagePlaceholder
                       placeholderId={slot}
                       overrideSrc={topper.photo_path}
@@ -189,17 +189,17 @@ export function AlumniSpotlightSlider({ scholars }: AlumniSpotlightSliderProps) 
                   </div>
 
                   {/* Larger Text Box connected to Circle with Huge Subtle Red Quote Marks */}
-                  <div className="relative flex-1 rounded-2xl border-[1.5px] border-[#438BC4]/45 bg-white px-6 pt-20 pb-8 shadow-sm transition-colors hover:border-[#0055A0] sm:mt-12 sm:ml-[96px] sm:min-h-[240px] sm:pt-9 sm:pr-10 sm:pb-9 sm:pl-32 lg:ml-[104px] lg:min-h-[260px] lg:pl-36">
+                  <div className="relative flex-1 rounded-2xl border-[1.5px] border-[#438BC4]/45 bg-white px-5 pt-18 pb-7 shadow-sm transition-colors hover:border-[#0055A0] sm:mt-10 sm:ml-[88px] sm:min-h-[230px] sm:pt-8 sm:pr-8 sm:pb-8 sm:pl-28 md:mt-12 md:ml-[96px] md:min-h-[240px] md:pt-9 md:pr-10 md:pb-9 md:pl-32 lg:ml-[104px] lg:min-h-[260px] lg:pl-36">
                     {/* Huge Opening Quote Mark */}
                     <span
                       aria-hidden="true"
-                      className="pointer-events-none absolute -top-8 left-40 font-editorial text-7xl leading-none font-bold text-[#B84A4A]/85 select-none sm:-top-11 sm:left-28 sm:text-8xl lg:left-32 lg:text-[7rem]"
+                      className="pointer-events-none absolute -top-7 left-34 font-editorial text-6xl leading-none font-bold text-[#B84A4A]/85 select-none sm:-top-10 sm:left-24 sm:text-8xl md:-top-11 md:left-28 lg:left-32 lg:text-[7rem]"
                     >
                       &ldquo;
                     </span>
 
                     <div className="relative z-10">
-                      <h3 className="font-editorial text-2xl font-bold text-[#12284B] sm:text-3xl">
+                      <h3 className="font-editorial text-xl font-bold text-[#12284B] sm:text-2xl md:text-3xl">
                         {topper.student_name}
                       </h3>
                       <p className="mt-1.5 text-xs font-semibold leading-snug text-[#0055A0] sm:text-sm md:text-base">
@@ -214,7 +214,7 @@ export function AlumniSpotlightSlider({ scholars }: AlumniSpotlightSliderProps) 
                     {/* Huge Closing Quote Mark */}
                     <span
                       aria-hidden="true"
-                      className="pointer-events-none absolute right-6 -bottom-11 font-editorial text-7xl leading-none font-bold text-[#B84A4A]/85 select-none sm:right-8 sm:-bottom-14 sm:text-8xl lg:-bottom-16 lg:text-[7rem]"
+                      className="pointer-events-none absolute right-5 -bottom-9 font-editorial text-6xl leading-none font-bold text-[#B84A4A]/85 select-none sm:right-8 sm:-bottom-14 sm:text-8xl lg:-bottom-16 lg:text-[7rem]"
                     >
                       &rdquo;
                     </span>
@@ -228,9 +228,9 @@ export function AlumniSpotlightSlider({ scholars }: AlumniSpotlightSliderProps) 
 
       {/* Controls: Prev / Dots / Next */}
       {count > 1 && (
-        <div className="mx-auto mt-1 flex max-w-5xl flex-wrap items-center justify-between gap-4 px-2 sm:px-4">
-          <p className="text-xs font-medium text-[#12284B]/65">
-            Drag, swipe on trackpad, or use arrows • {safeIndex + 1} of {count}
+        <div className="mx-auto mt-1 flex max-w-5xl flex-col items-center justify-between gap-3 px-2 sm:flex-row sm:gap-4 sm:px-4">
+          <p className="text-center text-xs font-medium text-[#12284B]/65 sm:text-left">
+            Swipe or use arrows • {safeIndex + 1} of {count}
           </p>
 
           <div className="flex items-center gap-3">
