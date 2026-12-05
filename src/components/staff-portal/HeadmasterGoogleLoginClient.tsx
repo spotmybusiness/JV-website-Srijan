@@ -4,8 +4,9 @@ import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { getRedirectResult, signInWithPopup, signInWithRedirect, signOut } from 'firebase/auth';
-import { AlertCircle, ArrowLeft, CheckCircle2, ShieldCheck, UserCheck } from 'lucide-react';
+import { AlertCircle, ArrowLeft, ArrowRight, CheckCircle2, ShieldCheck } from 'lucide-react';
 import { createGoogleAuthProvider, getFirebaseAuth } from '@/lib/firebase/client';
+import { SchoolImagePlaceholder } from '@/components/shared/SchoolImagePlaceholder';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 
@@ -120,7 +121,10 @@ export function HeadmasterGoogleLoginClient({
         setErrorMsg(
           `Domain "${host}" is not authorized in Firebase Console. Go to Firebase Console → Authentication → Settings → Authorized domains and add "${host}".`
         );
-      } else if (code === 'auth/api-key-not-valid.-please-pass-a-valid-api-key.' || code === 'auth/invalid-api-key') {
+      } else if (
+        code === 'auth/api-key-not-valid.-please-pass-a-valid-api-key.' ||
+        code === 'auth/invalid-api-key'
+      ) {
         setErrorMsg(
           'Firebase API Key is invalid. Check NEXT_PUBLIC_FIREBASE_API_KEY in Vercel Environment Variables (no quotes) and redeploy.'
         );
@@ -133,21 +137,32 @@ export function HeadmasterGoogleLoginClient({
   }
 
   return (
-    <Card className="mx-auto w-full max-w-md border-[#438BC4]/35 shadow-xl">
+    <Card className="mx-auto w-full max-w-md border-white/25 bg-white/95 shadow-2xl backdrop-blur-md">
       <CardHeader className="rounded-t-2xl border-b border-[#438BC4]/15 bg-[#12284B] text-white">
         <div className="flex items-center justify-between">
-          <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#0055A0] text-[#FFF8E7]">
-            <UserCheck className="h-5 w-5" aria-hidden="true" />
+          <div className="flex items-center gap-3">
+            <SchoolImagePlaceholder
+              placeholderId="SCHOOL_CREST_EMBLEM"
+              variant="crest"
+              className="h-10 w-10 shrink-0"
+            />
+            <div>
+              <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#8CC1E9]">
+                Jadavpur Vidyapith
+              </p>
+              <p className="font-bengali text-xs text-[#FFF8E7]/85">প্রধান শিক্ষকের পোর্টাল</p>
+            </div>
           </div>
           <span className="rounded-full border border-[#8CC1E9]/40 bg-white/10 px-3 py-1 text-[10px] font-bold uppercase tracking-widest text-[#8CC1E9]">
-            Google Auth Only
+            Google Auth
           </span>
         </div>
         <CardTitle className="mt-4 font-editorial text-2xl text-white">
-          Headmaster Sign-In
+          Headmaster Login
         </CardTitle>
         <CardDescription className="text-[#8CC1E9]/95">
-          Restricted to the designated Headmaster Google account only.
+          Sign in with the designated Headmaster Google account to publish circulars &amp; PDF
+          notices.
         </CardDescription>
       </CardHeader>
 
@@ -171,12 +186,12 @@ export function HeadmasterGoogleLoginClient({
         )}
 
         {allowedEmailHint && (
-          <div className="flex items-start gap-2.5 rounded-xl border border-[#438BC4]/25 bg-[#FFF8E7]/65 p-3 text-xs text-[#12284B]">
+          <div className="flex items-start gap-2.5 rounded-xl border border-[#438BC4]/25 bg-[#FFF8E7]/75 p-3 text-xs text-[#12284B]">
             <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-[#0055A0]" aria-hidden="true" />
             <div>
-              <p className="font-bold">Authorized Email Policy Active</p>
+              <p className="font-bold">Authorized Email Policy</p>
               <p className="mt-0.5 text-[#12284B]/75">
-                Designated Headmaster account:{' '}
+                Designated account:{' '}
                 <span className="font-mono font-semibold text-[#0055A0]">
                   {allowedEmailHint}
                 </span>
@@ -206,7 +221,7 @@ export function HeadmasterGoogleLoginClient({
           type="button"
           onClick={handleGoogleSignIn}
           disabled={loading || !firebaseConfigured || !adminConfigured}
-          className="h-11 w-full gap-2.5 bg-[#0055A0] text-sm font-bold text-white hover:bg-[#12284B]"
+          className="h-11 w-full gap-2.5 bg-[#0055A0] text-sm font-bold text-white shadow-md hover:bg-[#12284B]"
         >
           <svg className="h-4 w-4 shrink-0" viewBox="0 0 24 24" aria-hidden="true">
             <path
@@ -214,29 +229,30 @@ export function HeadmasterGoogleLoginClient({
               d="M21.35 11.1h-9.17v2.73h6.51c-.33 3.81-3.5 5.44-6.5 5.44C8.36 19.27 5 16.25 5 12c0-4.1 3.2-7.27 7.2-7.27 3.09 0 4.9 1.97 4.9 1.97L19 4.72S16.56 2 12.1 2C6.42 2 2.03 6.8 2.03 12c0 5.05 4.13 10 10.22 10 5.35 0 9.25-3.67 9.25-9.09 0-1.15-.15-1.81-.15-1.81Z"
             />
           </svg>
-          <span>{loading ? 'Verifying Google Account...' : 'Continue with Google (Headmaster)'}</span>
+          <span>{loading ? 'Verifying Google Account...' : 'Sign In with Google'}</span>
         </Button>
 
-        <div className="space-y-2 border-t border-[#438BC4]/15 pt-4 text-xs text-[#12284B]/70">
-          <p>
-            Only Google OAuth sign-in matching the whitelisted Headmaster email ID is accepted.
-            Password login is disabled for the Headmaster role.
-          </p>
-          <div className="flex items-center justify-between pt-1">
-            <Link
-              href="/staff-portal/admin"
-              className="font-bold text-[#0055A0] hover:underline"
-            >
-              Switch to Admin Login
-            </Link>
-            <Link
-              href="/staff-portal"
-              className="inline-flex items-center gap-1 font-semibold text-[#12284B] hover:underline"
-            >
-              <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
-              Staff Hub
-            </Link>
-          </div>
+        {/* Admin Redirect Prompt */}
+        <div className="rounded-xl border border-[#438BC4]/25 bg-slate-50 p-3.5 text-center text-xs text-[#12284B]/80">
+          <span>Not the Headmaster? </span>
+          <Link
+            href="/staff-portal/admin"
+            className="inline-flex items-center gap-1 font-bold text-[#0055A0] hover:underline"
+          >
+            <span>Click here for Admin Login</span>
+            <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+          </Link>
+        </div>
+
+        <div className="flex items-center justify-between border-t border-[#438BC4]/15 pt-3 text-[11px] text-[#12284B]/65">
+          <span>Google OAuth restricted access</span>
+          <Link
+            href="/portal"
+            className="inline-flex items-center gap-1 font-semibold text-[#12284B] hover:underline"
+          >
+            <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
+            Official Portal
+          </Link>
         </div>
       </CardContent>
     </Card>

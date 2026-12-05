@@ -22,6 +22,9 @@ const contentSecurityPolicy = [
 ].join('; ');
 
 const nextConfig: NextConfig = {
+  experimental: {
+    turbopackFileSystemCacheForDev: false,
+  },
   serverExternalPackages: [
     'firebase-admin',
     '@google-cloud/firestore',

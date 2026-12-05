@@ -1,20 +1,16 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import {
   BookOpen,
-  Building2,
-  ChevronDown,
+  CalendarDays,
   Compass,
   GraduationCap,
   LayoutGrid,
-  LogIn,
   Menu,
   ShieldCheck,
-  Sparkles,
-  UserCheck,
   Users,
   X,
 } from 'lucide-react';
@@ -24,23 +20,6 @@ import { AccessibilityDrawer } from '@/components/layout/AccessibilityDrawer';
 import { UI_COPY } from '@/lib/data/school-seed';
 import { cn } from '@/lib/utils';
 
-const LOGIN_ROLES = [
-  {
-    label: 'Admin Login',
-    labelBn: 'অ্যাডমিন লগইন',
-    sub: 'Office & Notice CMS (Firebase)',
-    href: '/staff-portal/admin',
-    icon: ShieldCheck,
-  },
-  {
-    label: 'Headmaster Login',
-    labelBn: 'প্রধান শিক্ষক লগইন',
-    sub: 'Google Auth Only • Desk & Notices',
-    href: '/staff-portal/headmaster',
-    icon: UserCheck,
-  },
-] as const;
-
 export function SiteNavbar() {
   const pathname = usePathname();
   const isHome = pathname === '/';
@@ -48,10 +27,8 @@ export function SiteNavbar() {
   const copy = UI_COPY[lang];
 
   const [scrolled, setScrolled] = useState(false);
-  const [loginOpen, setLoginOpen] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
   const [a11yOpen, setA11yOpen] = useState(false);
-  const dropdownRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     const onScroll = () => {
@@ -63,21 +40,13 @@ export function SiteNavbar() {
   }, []);
 
   useEffect(() => {
-    const onClickOutside = (event: MouseEvent) => {
-      if (dropdownRef.current && !dropdownRef.current.contains(event.target as Node)) {
-        setLoginOpen(false);
-      }
-    };
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key === 'Escape') {
-        setLoginOpen(false);
         setMobileOpen(false);
       }
     };
-    document.addEventListener('mousedown', onClickOutside);
     document.addEventListener('keydown', onKeyDown);
     return () => {
-      document.removeEventListener('mousedown', onClickOutside);
       document.removeEventListener('keydown', onKeyDown);
     };
   }, []);
@@ -86,11 +55,12 @@ export function SiteNavbar() {
     { label: copy.navTour, href: isHome ? '#tour' : '/#tour', icon: Compass },
     { label: copy.navAcademics, href: '/academics/calendar', icon: BookOpen },
     { label: copy.navAdmissions, href: '/admissions', icon: GraduationCap },
-    { label: copy.navCampusLife, href: '/activities', icon: Sparkles },
+    { label: copy.navEvents, href: '/events', icon: CalendarDays },
     { label: copy.navPortal, href: '/portal', icon: LayoutGrid },
   ];
 
   const floatingOverHero = isHome && !scrolled;
+  const showAdminLogin = pathname.startsWith('/portal') || pathname.startsWith('/notices');
 
   return (
     <>
@@ -150,7 +120,7 @@ export function SiteNavbar() {
             })}
           </nav>
 
-          {/* Right: Language Toggle, Accessibility, Login Dropdown */}
+          {/* Right: Language Toggle & Accessibility */}
           <div className="flex items-center gap-2">
             <button
               type="button"
@@ -174,70 +144,15 @@ export function SiteNavbar() {
               A+
             </button>
 
-            {/* Login Dropdown */}
-            <div ref={dropdownRef} className="relative">
-              <button
-                type="button"
-                onClick={() => setLoginOpen((prev) => !prev)}
-                aria-expanded={loginOpen}
-                aria-haspopup="menu"
-                className="inline-flex items-center gap-1.5 rounded-full border border-[#8CC1E9]/50 bg-[#0055A0] px-3.5 py-1.5 text-xs font-bold uppercase tracking-wider text-white shadow-sm transition-colors hover:bg-[#438BC4] cursor-pointer"
+            {showAdminLogin && (
+              <Link
+                href="/staff-portal"
+                className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border border-[#8CC1E9]/50 bg-[#0055A0] px-3.5 py-1.5 text-xs font-bold uppercase tracking-wider text-white shadow-sm transition-colors hover:bg-[#438BC4]"
               >
-                <LogIn className="h-3.5 w-3.5" aria-hidden="true" />
-                <span>{copy.loginBtn}</span>
-                <ChevronDown
-                  className={cn('h-3.5 w-3.5 transition-transform', loginOpen && 'rotate-180')}
-                  aria-hidden="true"
-                />
-              </button>
-
-              {loginOpen && (
-                <div
-                  role="menu"
-                  aria-label="Portal Role Login Options"
-                  className="absolute right-0 mt-2 w-72 overflow-hidden rounded-2xl border border-[#438BC4]/30 bg-white p-2 text-[#12284B] shadow-2xl"
-                >
-                  <div className="px-3 py-2 text-[10px] font-bold uppercase tracking-widest text-[#0055A0]">
-                    {lang === 'bn' ? 'রোল অনুযায়ী লগইন' : 'Select Institutional Role'}
-                  </div>
-                  <div className="space-y-1">
-                    {LOGIN_ROLES.map((role) => {
-                      const Icon = role.icon;
-                      return (
-                        <Link
-                          key={role.href}
-                          href={role.href}
-                          role="menuitem"
-                          onClick={() => setLoginOpen(false)}
-                          className="flex items-start gap-3 rounded-xl px-3 py-2.5 transition-colors hover:bg-[#FFF8E7]"
-                        >
-                          <div className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#0055A0]/10 text-[#0055A0]">
-                            <Icon className="h-4 w-4" aria-hidden="true" />
-                          </div>
-                          <div>
-                            <div className="text-sm font-bold text-[#12284B]">
-                              {lang === 'bn' ? role.labelBn : role.label}
-                            </div>
-                            <div className="text-xs text-[#12284B]/65">{role.sub}</div>
-                          </div>
-                        </Link>
-                      );
-                    })}
-                  </div>
-                  <div className="mt-1 border-t border-[#438BC4]/20 pt-1">
-                    <Link
-                      href="/portal"
-                      role="menuitem"
-                      onClick={() => setLoginOpen(false)}
-                      className="flex items-center justify-between rounded-xl px-3 py-2 text-xs font-semibold text-[#0055A0] hover:bg-[#8CC1E9]/20"
-                    >
-                      <span>Open Full Official Portal Hub</span>
-                      <Building2 className="h-3.5 w-3.5" aria-hidden="true" />
-                    </Link>
-                  </div>
-                </div>
-              )}
-            </div>
+                <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" />
+                <span>{copy.adminLoginBtn}</span>
+              </Link>
+            )}
 
             {/* Mobile menu button */}
             <button
@@ -282,6 +197,16 @@ export function SiteNavbar() {
                 <Users className="h-4 w-4 text-[#8CC1E9]" aria-hidden="true" />
                 <span>{lang === 'bn' ? 'বিজ্ঞপ্তি বোর্ড' : 'Notice Board'}</span>
               </Link>
+              {showAdminLogin && (
+                <Link
+                  href="/staff-portal"
+                  onClick={() => setMobileOpen(false)}
+                  className="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-semibold text-[#FFF8E7] hover:bg-white/10"
+                >
+                  <ShieldCheck className="h-4 w-4 text-[#8CC1E9]" aria-hidden="true" />
+                  <span>{copy.adminLoginBtn}</span>
+                </Link>
+              )}
             </div>
             <div className="mt-3 flex items-center gap-2 border-t border-white/15 pt-3">
               <button

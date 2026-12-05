@@ -6,8 +6,6 @@ import {
   FileText,
   Gavel,
   Lock,
-  ShieldCheck,
-  UserCheck,
 } from 'lucide-react';
 import { getPublicNotices, getPublicTenders } from '@/lib/data/queries';
 import { Badge } from '@/components/ui/badge';
@@ -20,29 +18,6 @@ export const metadata = {
   description:
     'Official Portal of Jadavpur Vidyapith — Role logins for Admin and Headmaster, plus bilingual notices, government tenders, academic calendar, and school rules.',
 };
-
-const ROLE_CARDS = [
-  {
-    title: 'Admin Login',
-    titleBn: 'অ্যাডমিন পোর্টাল',
-    badge: 'Firebase Auth',
-    description:
-      'Publish bilingual notices, upload official PDFs across Class V–XII, General, Public & Tender sections.',
-    href: '/staff-portal/admin',
-    icon: ShieldCheck,
-    accent: 'bg-[#0055A0] text-white',
-  },
-  {
-    title: 'Headmaster Login',
-    titleBn: 'প্রধান শিক্ষকের ডেস্ক',
-    badge: 'Google Auth Only',
-    description:
-      'Sign in with the designated Headmaster Google account to publish PDF notices & institutional circulars.',
-    href: '/staff-portal/headmaster',
-    icon: UserCheck,
-    accent: 'bg-[#12284B] text-[#FFF8E7]',
-  },
-] as const;
 
 const UTILITY_LINKS = [
   {
@@ -113,70 +88,6 @@ export default async function OfficialPortalPage() {
       </section>
 
       <div className="mx-auto max-w-7xl space-y-12 px-4 py-12 sm:px-6">
-        {/* 4 Role Login Cards */}
-        <section aria-labelledby="role-logins-heading">
-          <div className="flex items-center justify-between gap-4">
-            <div>
-              <h2
-                id="role-logins-heading"
-                className="text-xs font-bold uppercase tracking-[0.2em] text-[#0055A0]"
-              >
-                Role-Based Access
-              </h2>
-              <p className="mt-1 font-editorial text-2xl font-bold text-[#12284B]">
-                Institutional Sign-In Portals
-              </p>
-            </div>
-            <span className="hidden text-xs font-medium text-[#12284B]/65 sm:inline">
-              No public self-registration • Accounts provisioned by School Office
-            </span>
-          </div>
-
-          <div className="mt-6 grid gap-5 sm:grid-cols-2">
-            {ROLE_CARDS.map((card) => {
-              const Icon = card.icon;
-              return (
-                <Link
-                  key={card.title}
-                  href={card.href}
-                  className="group flex flex-col justify-between rounded-2xl border border-[#438BC4]/30 bg-white p-6 shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:border-[#0055A0] hover:shadow-md"
-                >
-                  <div>
-                    <div className="flex items-center justify-between gap-2">
-                      <div
-                        className={`flex h-11 w-11 items-center justify-center rounded-xl ${card.accent}`}
-                      >
-                        <Icon className="h-5 w-5" aria-hidden="true" />
-                      </div>
-                      <Badge variant="clouds" className="text-[10px]">
-                        {card.badge}
-                      </Badge>
-                    </div>
-
-                    <h3 className="mt-4 text-lg font-bold text-[#12284B] group-hover:text-[#0055A0]">
-                      {card.title}
-                    </h3>
-                    <p className="font-bengali text-xs font-semibold text-[#438BC4]">
-                      {card.titleBn}
-                    </p>
-                    <p className="mt-2.5 text-sm leading-relaxed text-[#12284B]/75">
-                      {card.description}
-                    </p>
-                  </div>
-
-                  <div className="mt-5 flex items-center justify-between border-t border-[#438BC4]/15 pt-3 text-xs font-bold text-[#0055A0]">
-                    <span>Proceed to Sign In</span>
-                    <ArrowRight
-                      className="h-4 w-4 transition-transform group-hover:translate-x-1"
-                      aria-hidden="true"
-                    />
-                  </div>
-                </Link>
-              );
-            })}
-          </div>
-        </section>
-
         {/* Utilities + Latest Bilingual Notices */}
         <section className="grid gap-8 lg:grid-cols-12">
           {/* Left: Public Utilities */}

@@ -166,16 +166,13 @@ export function SiteFooter({ usingSeedFallback }: { usingSeedFallback: boolean }
             © {new Date().getFullYear()} Jadavpur Vidyapith ({SCHOOL_IDENTITY.udiseNote}). Official
             domain: <span className="text-[#8CC1E9]">jadavpurvidyapith.ac.in</span>
           </p>
-          <div className="flex flex-wrap items-center gap-3">
-            {usingSeedFallback && (
+          {usingSeedFallback && (
+            <div className="flex flex-wrap items-center gap-3">
               <span className="rounded-full border border-[#8CC1E9]/40 bg-[#0055A0]/40 px-2.5 py-0.5 text-[11px] text-[#FFF8E7]">
                 Preview Mode: Starter Institutional Seed Data
               </span>
-            )}
-            <Link href="/staff-portal" className="hover:text-white">
-              Staff &amp; Admin Access
-            </Link>
-          </div>
+            </div>
+          )}
         </div>
 
         <div className="mt-4 flex flex-col items-start justify-between gap-2.5 border-t border-white/10 pt-4 text-xs text-white/65 sm:flex-row sm:items-center">

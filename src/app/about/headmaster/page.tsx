@@ -60,10 +60,10 @@ export default function HeadmasterDeskPage() {
                 View Official Circulars
               </Link>
               <Link
-                href="/staff-portal/headmaster"
+                href="/portal"
                 className="rounded-xl border border-[#438BC4]/35 bg-white px-5 py-2.5 text-sm font-bold text-[#12284B] hover:bg-[#FFF8E7]"
               >
-                Headmaster Portal Sign-In
+                Official Portal
               </Link>
             </div>
           </div>

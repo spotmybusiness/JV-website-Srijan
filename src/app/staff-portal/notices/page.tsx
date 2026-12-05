@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { ArrowLeft, ShieldCheck } from 'lucide-react';
+import { ArrowLeft, LayoutGrid } from 'lucide-react';
 import { listFirebaseNotices } from '@/lib/firebase/notices';
 import { SectionNoticesDirectoryClient } from '@/components/staff-portal/SectionNoticesDirectoryClient';
 
@@ -32,11 +32,11 @@ export default async function StaffPortalPublicNoticesPage({
               <span>Main Notice Board</span>
             </Link>
             <Link
-              href="/staff-portal"
+              href="/portal"
               className="inline-flex items-center gap-1.5 rounded-lg border border-white/25 bg-white/10 px-3 py-1.5 text-xs font-bold text-[#FFF8E7] hover:bg-[#0055A0]"
             >
-              <ShieldCheck className="h-3.5 w-3.5 text-[#8CC1E9]" aria-hidden="true" />
-              <span>HM / Admin Upload Login</span>
+              <LayoutGrid className="h-3.5 w-3.5 text-[#8CC1E9]" aria-hidden="true" />
+              <span>Official Portal</span>
             </Link>
           </div>
           <h1 className="mt-3 font-editorial text-3xl font-bold sm:text-4xl">

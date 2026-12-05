@@ -4,8 +4,9 @@ import { useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { signInWithEmailAndPassword, signInWithPopup, signOut } from 'firebase/auth';
-import { AlertCircle, ArrowLeft, Lock, ShieldCheck } from 'lucide-react';
+import { AlertCircle, ArrowLeft, ArrowRight, Lock, ShieldCheck } from 'lucide-react';
 import { createGoogleAuthProvider, getFirebaseAuth } from '@/lib/firebase/client';
+import { SchoolImagePlaceholder } from '@/components/shared/SchoolImagePlaceholder';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input, Label } from '@/components/ui/input';
@@ -107,18 +108,29 @@ export function AdminFirebaseLoginClient({
   }
 
   return (
-    <Card className="mx-auto w-full max-w-md border-[#438BC4]/35 shadow-xl">
+    <Card className="mx-auto w-full max-w-md border-white/25 bg-white/95 shadow-2xl backdrop-blur-md">
       <CardHeader className="rounded-t-2xl border-b border-[#438BC4]/15 bg-[#12284B] text-white">
         <div className="flex items-center justify-between">
-          <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#0055A0] text-[#FFF8E7]">
-            <ShieldCheck className="h-5 w-5" aria-hidden="true" />
+          <div className="flex items-center gap-3">
+            <SchoolImagePlaceholder
+              placeholderId="SCHOOL_CREST_EMBLEM"
+              variant="crest"
+              className="h-10 w-10 shrink-0"
+            />
+            <div>
+              <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#8CC1E9]">
+                Jadavpur Vidyapith
+              </p>
+              <p className="font-bengali text-xs text-[#FFF8E7]/85">অ্যাডমিন পোর্টাল</p>
+            </div>
           </div>
-          <span className="rounded-full border border-[#8CC1E9]/40 bg-white/10 px-3 py-1 text-[10px] font-bold uppercase tracking-widest text-[#8CC1E9]">
-            Firebase Admin Auth
+          <span className="inline-flex items-center gap-1 rounded-full border border-[#8CC1E9]/40 bg-white/10 px-3 py-1 text-[10px] font-bold uppercase tracking-widest text-[#8CC1E9]">
+            <ShieldCheck className="h-3 w-3" aria-hidden="true" />
+            Admin Auth
           </span>
         </div>
         <CardTitle className="mt-4 font-editorial text-2xl text-white">
-          School Admin Sign-In
+          School Admin Login
         </CardTitle>
         <CardDescription className="text-[#8CC1E9]/95">
           Publish notices, upload PDFs &amp; manage Class V–XII, General, Public &amp; Tender
@@ -216,26 +228,26 @@ export function AdminFirebaseLoginClient({
           <span>Sign In with Authorized Admin Google</span>
         </Button>
 
-        <div className="space-y-2 border-t border-[#438BC4]/15 pt-4 text-xs text-[#12284B]/70">
-          <p>
-            Admin accounts are provisioned directly in Firebase Console Authentication and
-            authorized via <code className="font-mono">ADMIN_ALLOWED_EMAILS</code>.
-          </p>
-          <div className="flex items-center justify-between pt-1">
-            <Link
-              href="/staff-portal/headmaster"
-              className="font-bold text-[#0055A0] hover:underline"
-            >
-              Switch to Headmaster Login
-            </Link>
-            <Link
-              href="/staff-portal"
-              className="inline-flex items-center gap-1 font-semibold text-[#12284B] hover:underline"
-            >
-              <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
-              Staff Hub
-            </Link>
-          </div>
+        <div className="rounded-xl border border-[#438BC4]/25 bg-slate-50 p-3.5 text-center text-xs text-[#12284B]/80">
+          <span>Signing in as Headmaster? </span>
+          <Link
+            href="/staff-portal"
+            className="inline-flex items-center gap-1 font-bold text-[#0055A0] hover:underline"
+          >
+            <span>Click here for Headmaster Login</span>
+            <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+          </Link>
+        </div>
+
+        <div className="flex items-center justify-between border-t border-[#438BC4]/15 pt-3 text-[11px] text-[#12284B]/65">
+          <span>Authorized office credentials only</span>
+          <Link
+            href="/portal"
+            className="inline-flex items-center gap-1 font-semibold text-[#12284B] hover:underline"
+          >
+            <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
+            Official Portal
+          </Link>
         </div>
       </CardContent>
     </Card>

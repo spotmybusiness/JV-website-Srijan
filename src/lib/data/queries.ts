@@ -1,4 +1,6 @@
 import { isFirebaseAdminConfigured } from '@/lib/firebase/config';
+import { CAMPUS_GALLERY_PHOTOS } from '@/lib/gallery/seed';
+import type { GalleryPhotoItem } from '@/lib/gallery/types';
 import {
   SEED_CLASSES,
   SEED_EVENTS,
@@ -43,16 +45,81 @@ export async function getPublicNotices(): Promise<{
 
 export async function getPublicEvents(): Promise<{
   events: EventItem[];
-  source: 'seed';
+  source: 'firebase' | 'seed';
 }> {
-  return { events: SEED_EVENTS, source: 'seed' };
+  if (!isFirebaseAdminConfigured()) {
+    return { events: SEED_EVENTS, source: 'seed' };
+  }
+
+  try {
+    const { listFirebaseEvents, mapFirebaseEventsToPublicEvents } = await import(
+      '@/lib/firebase/media-content'
+    );
+    const records = await listFirebaseEvents();
+    const firebaseEvents = mapFirebaseEventsToPublicEvents(records);
+
+    if (firebaseEvents.length === 0) {
+      return { events: SEED_EVENTS, source: 'seed' };
+    }
+
+    const firebaseSlugs = new Set(firebaseEvents.map((e) => e.slug));
+    const merged = [
+      ...firebaseEvents,
+      ...SEED_EVENTS.filter((e) => !firebaseSlugs.has(e.slug)),
+    ].sort(
+      (a, b) => new Date(b.starts_at).getTime() - new Date(a.starts_at).getTime()
+    );
+
+    return { events: merged, source: 'firebase' };
+  } catch {
+    return { events: SEED_EVENTS, source: 'seed' };
+  }
 }
 
 export async function getEventBySlug(slug: string): Promise<EventItem | null> {
-  const { events } = await getPublicEvents();
-  const matched = events.find((event) => event.slug === slug);
-  if (matched) return matched;
+  if (isFirebaseAdminConfigured()) {
+    try {
+      const { getFirebaseEventBySlug, mapFirebaseEventsToPublicEvents } = await import(
+        '@/lib/firebase/media-content'
+      );
+      const record = await getFirebaseEventBySlug(slug);
+      if (record) {
+        return mapFirebaseEventsToPublicEvents([record])[0] ?? null;
+      }
+    } catch {
+      // Fall back to seed lookup
+    }
+  }
+
   return SEED_EVENTS.find((event) => event.slug === slug) ?? null;
+}
+
+export async function getPublicGalleryPhotos(): Promise<{
+  photos: GalleryPhotoItem[];
+  source: 'firebase' | 'seed';
+}> {
+  if (!isFirebaseAdminConfigured()) {
+    return { photos: CAMPUS_GALLERY_PHOTOS, source: 'seed' };
+  }
+
+  try {
+    const { listFirebaseGalleryPhotos, mapFirebaseGalleryToPublicPhotos } = await import(
+      '@/lib/firebase/media-content'
+    );
+    const records = await listFirebaseGalleryPhotos();
+    const firebasePhotos = mapFirebaseGalleryToPublicPhotos(records);
+
+    if (firebasePhotos.length === 0) {
+      return { photos: CAMPUS_GALLERY_PHOTOS, source: 'seed' };
+    }
+
+    return {
+      photos: [...firebasePhotos, ...CAMPUS_GALLERY_PHOTOS],
+      source: 'firebase',
+    };
+  } catch {
+    return { photos: CAMPUS_GALLERY_PHOTOS, source: 'seed' };
+  }
 }
 
 export async function getPublicClasses(): Promise<SchoolClass[]> {

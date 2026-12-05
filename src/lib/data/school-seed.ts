@@ -1358,9 +1358,9 @@ export const UI_COPY = {
     navTour: 'TOUR',
     navAcademics: 'ACADEMICS',
     navAdmissions: 'ADMISSIONS',
-    navCampusLife: 'CAMPUS LIFE',
+    navEvents: 'EVENTS',
     navPortal: 'PORTAL',
-    loginBtn: 'LOGIN',
+    adminLoginBtn: 'ADMINISTRATION LOGIN',
     heroEyebrowTop: 'ESTD. 1957 • JADAVPUR, KOLKATA',
     heroEyebrowSub:
       'GOVT.-SPONSORED CO-ED HIGHER SECONDARY • BENGALI & ENGLISH MEDIUM',
@@ -1392,9 +1392,9 @@ export const UI_COPY = {
     navTour: 'ভ্রমণ',
     navAcademics: 'শিক্ষা',
     navAdmissions: 'ভর্তি',
-    navCampusLife: 'প্রাঙ্গণ',
+    navEvents: 'অনুষ্ঠান',
     navPortal: 'পোর্টাল',
-    loginBtn: 'লগইন',
+    adminLoginBtn: 'প্রশাসনিক লগইন',
     heroEyebrowTop: 'স্থাপিত ১৯৫৭ • যাদবপুর, কলকাতা',
     heroEyebrowSub:
       'সরকারি পোষিত সহ-শিক্ষা উচ্চমাধ্যমিক বিদ্যালয় • বাংলা ও ইংরেজি মাধ্যম',

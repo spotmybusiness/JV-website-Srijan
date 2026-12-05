@@ -8,6 +8,23 @@ import { cleanEnvValue } from '@/lib/firebase/config';
 
 let cachedAdminApp: App | null = null;
 
+function normalizePrivateKey(raw: string | undefined): string {
+  const unquoted = cleanEnvValue(raw).replace(/\\n/g, '\n');
+  if (!unquoted) return '';
+
+  const beginMarker = '-----BEGIN PRIVATE KEY-----';
+  const endMarker = '-----END PRIVATE KEY-----';
+  if (unquoted.includes(beginMarker) && unquoted.includes(endMarker)) {
+    const startIdx = unquoted.indexOf(beginMarker) + beginMarker.length;
+    const endIdx = unquoted.indexOf(endMarker);
+    const body = unquoted.slice(startIdx, endIdx).replace(/\s+/g, '');
+    const wrapped = body.match(/.{1,64}/g)?.join('\n') ?? body;
+    return `${beginMarker}\n${wrapped}\n${endMarker}\n`;
+  }
+
+  return unquoted;
+}
+
 function resolveServiceAccount(): ServiceAccount {
   const rawJson = cleanEnvValue(process.env.FIREBASE_SERVICE_ACCOUNT_JSON);
   if (rawJson) {
@@ -22,7 +39,7 @@ function resolveServiceAccount(): ServiceAccount {
     return {
       projectId: cleanEnvValue(parsed.projectId ?? parsed.project_id),
       clientEmail: cleanEnvValue(parsed.clientEmail ?? parsed.client_email),
-      privateKey: cleanEnvValue(parsed.privateKey ?? parsed.private_key).replace(/\\n/g, '\n'),
+      privateKey: normalizePrivateKey(parsed.privateKey ?? parsed.private_key),
     };
   }
 
@@ -30,7 +47,7 @@ function resolveServiceAccount(): ServiceAccount {
     process.env.FIREBASE_PROJECT_ID ?? process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID
   );
   const clientEmail = cleanEnvValue(process.env.FIREBASE_CLIENT_EMAIL);
-  const privateKey = cleanEnvValue(process.env.FIREBASE_PRIVATE_KEY).replace(/\\n/g, '\n');
+  const privateKey = normalizePrivateKey(process.env.FIREBASE_PRIVATE_KEY);
 
   if (!projectId || !clientEmail || !privateKey) {
     throw new Error(

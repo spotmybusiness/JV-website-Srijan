@@ -6,11 +6,14 @@ import { useRouter } from 'next/navigation';
 import { signOut } from 'firebase/auth';
 import {
   AlertCircle,
+  CalendarDays,
   CheckCircle2,
+  Database,
   Download,
   ExternalLink,
   FileText,
   FileUp,
+  Images,
   LogOut,
   Pin,
   PinOff,
@@ -23,6 +26,13 @@ import {
 import { getFirebaseAuth } from '@/lib/firebase/client';
 import type { FirebaseVerifiedUser } from '@/lib/firebase/auth-server';
 import type { FirebaseNoticeRecord } from '@/lib/firebase/notices';
+import type {
+  FirebaseEventRecord,
+  FirebaseGalleryRecord,
+  SparkMediaStats,
+} from '@/lib/firebase/media-content';
+import { StaffEventsStudio } from '@/components/staff-portal/StaffEventsStudio';
+import { StaffGalleryStudio } from '@/components/staff-portal/StaffGalleryStudio';
 import {
   FIREBASE_NOTICE_SECTIONS,
   getFirebaseSectionMeta,
@@ -34,19 +44,33 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input, Label, Textarea } from '@/components/ui/input';
 import { formatDateIST, formatDateTimeIST, formatFileSize } from '@/lib/utils';
 
+type DashboardStudioTab = 'notices' | 'events' | 'gallery';
+
 interface StaffDashboardClientProps {
   user: FirebaseVerifiedUser;
   initialNotices: FirebaseNoticeRecord[];
+  initialEvents?: FirebaseEventRecord[];
+  initialGalleryPhotos?: FirebaseGalleryRecord[];
+  sparkStats?: SparkMediaStats;
 }
 
 const MAX_PDF_BYTES = 10 * 1024 * 1024; // 10 MB (Free Spark-plan Firestore chunked upload)
 const CHUNK_SIZE_BYTES = 500 * 1024; // 500 KB per chunk
 
-export function StaffDashboardClient({ user, initialNotices }: StaffDashboardClientProps) {
+export function StaffDashboardClient({
+  user,
+  initialNotices,
+  initialEvents = [],
+  initialGalleryPhotos = [],
+  sparkStats,
+}: StaffDashboardClientProps) {
   const router = useRouter();
   const fileInputRef = useRef<HTMLInputElement>(null);
 
+  const [studioTab, setStudioTab] = useState<DashboardStudioTab>('notices');
   const [notices, setNotices] = useState<FirebaseNoticeRecord[]>(initialNotices);
+  const [events, setEvents] = useState<FirebaseEventRecord[]>(initialEvents);
+  const [galleryPhotos, setGalleryPhotos] = useState<FirebaseGalleryRecord[]>(initialGalleryPhotos);
   const [activeSectionTab, setActiveSectionTab] = useState<'all' | FirebaseNoticeSectionId>('all');
   const [formSection, setFormSection] = useState<FirebaseNoticeSectionId>('general-notice');
   const [title, setTitle] = useState('');
@@ -364,7 +388,81 @@ export function StaffDashboardClient({ user, initialNotices }: StaffDashboardCli
         </div>
       </div>
 
-      {/* 11-Section Navigation Strip */}
+      {/* Studio Switcher + Spark Free Plan Storage Status */}
+      <div className="flex flex-col justify-between gap-4 rounded-2xl border border-[#438BC4]/25 bg-white p-4 shadow-xs lg:flex-row lg:items-center">
+        <div role="tablist" aria-label="Dashboard Publishing Studios" className="flex flex-wrap gap-2">
+          <button
+            type="button"
+            role="tab"
+            aria-selected={studioTab === 'notices'}
+            onClick={() => setStudioTab('notices')}
+            className={`inline-flex cursor-pointer items-center gap-2 rounded-xl px-4 py-2 text-xs font-bold transition-colors ${
+              studioTab === 'notices'
+                ? 'bg-[#12284B] text-white shadow-xs'
+                : 'border border-[#438BC4]/30 bg-slate-50 text-[#12284B] hover:border-[#0055A0]'
+            }`}
+          >
+            <FileText className="h-4 w-4 text-[#8CC1E9]" aria-hidden="true" />
+            <span>Notices &amp; PDFs ({notices.length})</span>
+          </button>
+
+          <button
+            type="button"
+            role="tab"
+            aria-selected={studioTab === 'events'}
+            onClick={() => setStudioTab('events')}
+            className={`inline-flex cursor-pointer items-center gap-2 rounded-xl px-4 py-2 text-xs font-bold transition-colors ${
+              studioTab === 'events'
+                ? 'bg-[#12284B] text-white shadow-xs'
+                : 'border border-[#438BC4]/30 bg-slate-50 text-[#12284B] hover:border-[#0055A0]'
+            }`}
+          >
+            <CalendarDays className="h-4 w-4 text-[#8CC1E9]" aria-hidden="true" />
+            <span>Events &amp; Stories ({events.length})</span>
+          </button>
+
+          <button
+            type="button"
+            role="tab"
+            aria-selected={studioTab === 'gallery'}
+            onClick={() => setStudioTab('gallery')}
+            className={`inline-flex cursor-pointer items-center gap-2 rounded-xl px-4 py-2 text-xs font-bold transition-colors ${
+              studioTab === 'gallery'
+                ? 'bg-[#12284B] text-white shadow-xs'
+                : 'border border-[#438BC4]/30 bg-slate-50 text-[#12284B] hover:border-[#0055A0]'
+            }`}
+          >
+            <Images className="h-4 w-4 text-[#8CC1E9]" aria-hidden="true" />
+            <span>Website Gallery ({galleryPhotos.length})</span>
+          </button>
+        </div>
+
+        <div className="flex flex-wrap items-center gap-2 rounded-xl border border-[#438BC4]/25 bg-[#FFF8E7]/65 px-3.5 py-2 text-[11px] font-semibold text-[#12284B]">
+          <Database className="h-3.5 w-3.5 text-[#0055A0]" aria-hidden="true" />
+          <span>
+            Spark Free Plan (Cloud Firestore Media)
+            {sparkStats
+              ? ` • ${formatFileSize(sparkStats.totalBytes)} / 1 GB used`
+              : ' • Auto WebP Compression Active'}
+          </span>
+        </div>
+      </div>
+
+      {studioTab === 'events' && (
+        <StaffEventsStudio
+          events={events}
+          onEventsChange={setEvents}
+          onSyncedGalleryPhotos={(added) => setGalleryPhotos((prev) => [...added, ...prev])}
+        />
+      )}
+
+      {studioTab === 'gallery' && (
+        <StaffGalleryStudio photos={galleryPhotos} onPhotosChange={setGalleryPhotos} />
+      )}
+
+      {studioTab === 'notices' && (
+        <>
+          {/* 11-Section Navigation Strip */}
       <div className="space-y-3 rounded-2xl border border-[#438BC4]/25 bg-white p-5 shadow-xs">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
@@ -831,6 +929,8 @@ export function StaffDashboardClient({ user, initialNotices }: StaffDashboardCli
             </div>
           </div>
         </div>
+      )}
+        </>
       )}
     </div>
   );

@@ -1,11 +1,14 @@
 import { CampusGalleryClient } from '@/components/gallery/CampusGalleryClient';
+import { getPublicGalleryPhotos } from '@/lib/data/queries';
 import { SCHOOL_IDENTITY } from '@/lib/data/school-seed';
 import { ExternalLink, PlaySquare } from 'lucide-react';
 
 export const revalidate = 300;
 export const metadata = { title: 'Campus Photo Gallery' };
 
-export default function GalleryPage() {
+export default async function GalleryPage() {
+  const { photos } = await getPublicGalleryPhotos();
+
   return (
     <div className="bg-white">
       <section className="border-b border-[#438BC4]/25 bg-[#12284B] py-14 text-white">
@@ -32,7 +35,7 @@ export default function GalleryPage() {
       </section>
 
       <section className="mx-auto max-w-7xl px-4 py-14 sm:px-6">
-        <CampusGalleryClient />
+        <CampusGalleryClient initialPhotos={photos} />
       </section>
     </div>
   );

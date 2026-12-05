@@ -8,8 +8,29 @@ service cloud.firestore {
       allow write: if false;
     }
 
+    // Public read for published school events; writes go through verified Next.js Admin SDK APIs
+    match /firebase_events/{eventId} {
+      allow read: if true;
+      allow write: if false;
+    }
+
+    // Public read for published campus gallery photos; writes go through verified Next.js Admin SDK APIs
+    match /firebase_gallery/{photoId} {
+      allow read: if true;
+      allow write: if false;
+    }
+
     // Chunked PDF files stored in Firestore (free Spark plan — served via /api/firebase/pdf/[fileId])
     match /firebase_pdf_files/{fileId} {
+      allow read, write: if false;
+
+      match /chunks/{chunkId} {
+        allow read, write: if false;
+      }
+    }
+
+    // Chunked image media files stored in Firestore (free Spark plan — served via /api/firebase/media/[mediaId])
+    match /firebase_media_files/{mediaId} {
       allow read, write: if false;
 
       match /chunks/{chunkId} {
