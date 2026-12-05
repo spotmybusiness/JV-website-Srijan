@@ -71,7 +71,8 @@ export async function GET(
       headers: {
         'Content-Type': 'application/pdf',
         'Content-Disposition': `${forceDownload ? 'attachment' : 'inline'}; filename="${safeName}"`,
-        'Cache-Control': 'public, max-age=31536000, immutable',
+        'Cache-Control': 'public, max-age=3600, s-maxage=86400, stale-while-revalidate=604800',
+        'X-Frame-Options': 'SAMEORIGIN',
         'X-Content-Type-Options': 'nosniff',
         ...(typeof meta.fileSizeBytes === 'number'
           ? { 'Content-Length': String(meta.fileSizeBytes) }

@@ -1,6 +1,7 @@
 'use client';
 
-import { Download, ExternalLink, FileText } from 'lucide-react';
+import { useEffect, useState } from 'react';
+import { AlertCircle, Download, ExternalLink, FileText, Loader2 } from 'lucide-react';
 import { formatFileSize } from '@/lib/utils';
 
 interface NoticePdfPreviewFrameProps {
@@ -28,14 +29,81 @@ export function toDownloadPdfUrl(rawUrl: string): string {
   return rawUrl;
 }
 
+function toInlineFetchUrl(rawUrl: string): string {
+  if (rawUrl.startsWith('/api/firebase/pdf/') && !rawUrl.includes('inline=')) {
+    const separator = rawUrl.includes('?') ? '&' : '?';
+    return `${rawUrl}${separator}inline=2`;
+  }
+  return rawUrl;
+}
+
 export function NoticePdfPreviewFrame({
   pdfUrl,
   title,
   fileName,
   fileSizeBytes,
 }: NoticePdfPreviewFrameProps) {
-  const embedUrl = toEmbeddablePdfUrl(pdfUrl);
+  const isSameOriginPdf = pdfUrl.startsWith('/api/firebase/pdf/');
+  const externalEmbedUrl = toEmbeddablePdfUrl(pdfUrl);
   const downloadUrl = toDownloadPdfUrl(pdfUrl);
+
+  const [blobUrl, setBlobUrl] = useState<string | null>(null);
+  const [loadingBlob, setLoadingBlob] = useState<boolean>(isSameOriginPdf);
+  const [blobError, setBlobError] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!isSameOriginPdf) {
+      return;
+    }
+
+    let revokedUrl: string | null = null;
+    const controller = new AbortController();
+
+    async function loadSameOriginPdfAsBlob() {
+      setLoadingBlob(true);
+      setBlobError(null);
+      setBlobUrl(null);
+
+      try {
+        const res = await fetch(toInlineFetchUrl(pdfUrl), {
+          signal: controller.signal,
+          cache: 'no-store',
+        });
+
+        if (!res.ok) {
+          throw new Error(`Unable to load PDF preview (${res.status}).`);
+        }
+
+        const buf = await res.arrayBuffer();
+        if (controller.signal.aborted) return;
+
+        const pdfBlob = new Blob([buf], { type: 'application/pdf' });
+        const objectUrl = URL.createObjectURL(pdfBlob);
+        revokedUrl = objectUrl;
+        setBlobUrl(objectUrl);
+      } catch (err) {
+        if (controller.signal.aborted) return;
+        setBlobError(
+          err instanceof Error ? err.message : 'Unable to render inline PDF preview.'
+        );
+      } finally {
+        if (!controller.signal.aborted) {
+          setLoadingBlob(false);
+        }
+      }
+    }
+
+    void loadSameOriginPdfAsBlob();
+
+    return () => {
+      controller.abort();
+      if (revokedUrl) {
+        URL.revokeObjectURL(revokedUrl);
+      }
+    };
+  }, [isSameOriginPdf, pdfUrl]);
+
+  const activeFrameSrc = isSameOriginPdf ? blobUrl : externalEmbedUrl;
 
   return (
     <div className="flex h-full flex-col gap-3">
@@ -58,7 +126,7 @@ export function NoticePdfPreviewFrame({
             <span>Download</span>
           </a>
           <a
-            href={pdfUrl}
+            href={activeFrameSrc || pdfUrl}
             target="_blank"
             rel="noopener noreferrer"
             className="inline-flex items-center gap-1 rounded-lg bg-[#0055A0] px-2.5 py-1 font-bold text-white hover:bg-[#12284B]"
@@ -69,11 +137,28 @@ export function NoticePdfPreviewFrame({
         </div>
       </div>
 
-      <iframe
-        src={embedUrl}
-        title={title}
-        className="min-h-[340px] w-full flex-1 rounded-xl border border-[#438BC4]/30 bg-slate-50 sm:min-h-[480px]"
-      />
+      {isSameOriginPdf && loadingBlob ? (
+        <div className="flex min-h-[340px] flex-1 flex-col items-center justify-center gap-3 rounded-xl border border-[#438BC4]/30 bg-slate-50 p-6 text-center sm:min-h-[480px]">
+          <Loader2 className="h-6 w-6 animate-spin text-[#0055A0]" aria-hidden="true" />
+          <p className="text-xs font-semibold text-[#12284B]/80">
+            Loading official PDF document...
+          </p>
+        </div>
+      ) : isSameOriginPdf && blobError ? (
+        <div className="flex min-h-[300px] flex-1 flex-col items-center justify-center gap-3 rounded-xl border border-[#438BC4]/30 bg-[#FFF8E7]/60 p-6 text-center sm:min-h-[420px]">
+          <AlertCircle className="h-7 w-7 text-[#0055A0]" aria-hidden="true" />
+          <p className="text-sm font-bold text-[#12284B]">{blobError}</p>
+          <p className="max-w-sm text-xs text-[#12284B]/75">
+            Use the buttons above to open or download the circular PDF directly.
+          </p>
+        </div>
+      ) : activeFrameSrc ? (
+        <iframe
+          src={activeFrameSrc}
+          title={title}
+          className="min-h-[340px] w-full flex-1 rounded-xl border border-[#438BC4]/30 bg-slate-50 sm:min-h-[480px]"
+        />
+      ) : null}
 
       <p className="text-center text-[11px] text-[#12284B]/65 md:hidden">
         If your mobile browser does not display inline PDFs above, tap{' '}
