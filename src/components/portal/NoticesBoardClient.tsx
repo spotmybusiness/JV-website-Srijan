@@ -3,7 +3,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import {
   Download,
-  ExternalLink,
   FileText,
   Pin,
   Search,
@@ -15,6 +14,10 @@ import {
   NoticesPwaManager,
   OPEN_NOTICES_INSTALL_POPUP_EVENT,
 } from '@/components/notices/NoticesPwaManager';
+import {
+  NoticePdfPreviewFrame,
+  toDownloadPdfUrl,
+} from '@/components/shared/NoticePdfPreviewFrame';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -46,6 +49,17 @@ export function NoticesBoardClient({
   const [classFilter, setClassFilter] = useState<string>('all');
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedNotice, setSelectedNotice] = useState<Notice | null>(null);
+
+  useEffect(() => {
+    if (!selectedNotice) return;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        setSelectedNotice(null);
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [selectedNotice]);
 
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
@@ -290,7 +304,7 @@ export function NoticesBoardClient({
 
                     {pdfUrl && (
                       <a
-                        href={pdfUrl}
+                        href={toDownloadPdfUrl(pdfUrl)}
                         target="_blank"
                         rel="noopener noreferrer"
                         download
@@ -343,24 +357,17 @@ export function NoticesBoardClient({
             <div data-lenis-prevent className="flex-1 overflow-y-auto p-4 sm:p-5">
               {selectedPdfUrl ? (
                 <div className="flex h-full flex-col gap-3">
-                  <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-[#FFF8E7] px-3.5 py-2.5 text-xs sm:px-4">
-                    <span className="font-semibold text-[#12284B]">
-                      Official PDF ({formatFileSize(selectedNotice.attachment_size_bytes)})
-                    </span>
-                    <a
-                      href={selectedPdfUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1 font-bold text-[#0055A0] hover:underline"
-                    >
-                      <span>Open in New Tab</span>
-                      <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
-                    </a>
-                  </div>
-                  <iframe
-                    src={selectedPdfUrl}
+                  {(selectedNotice.body_en || selectedNotice.body_bn) && (
+                    <div className="rounded-xl border border-[#438BC4]/25 bg-[#FFF8E7]/60 p-3.5 text-xs leading-relaxed text-[#12284B]">
+                      {lang === 'bn' && selectedNotice.body_bn
+                        ? selectedNotice.body_bn
+                        : selectedNotice.body_en}
+                    </div>
+                  )}
+                  <NoticePdfPreviewFrame
+                    pdfUrl={selectedPdfUrl}
                     title={selectedNotice.title_en}
-                    className="min-h-[300px] w-full flex-1 rounded-xl border border-[#438BC4]/30 sm:min-h-[460px]"
+                    fileSizeBytes={selectedNotice.attachment_size_bytes}
                   />
                 </div>
               ) : (

@@ -1,7 +1,11 @@
 'use client';
 
 import { useMemo, useState } from 'react';
-import { Download, ExternalLink, FileText, Pin, Search, X } from 'lucide-react';
+import { Download, FileText, Pin, Search, X } from 'lucide-react';
+import {
+  NoticePdfPreviewFrame,
+  toDownloadPdfUrl,
+} from '@/components/shared/NoticePdfPreviewFrame';
 import type { FirebaseNoticeRecord } from '@/lib/firebase/notices';
 import {
   FIREBASE_NOTICE_SECTIONS,
@@ -206,7 +210,7 @@ export function SectionNoticesDirectoryClient({
                     </Button>
                     {item.pdfUrl && (
                       <a
-                        href={item.pdfUrl}
+                        href={toDownloadPdfUrl(item.pdfUrl)}
                         target="_blank"
                         rel="noopener noreferrer"
                         download
@@ -263,25 +267,11 @@ export function SectionNoticesDirectoryClient({
                       {previewNotice.description}
                     </div>
                   )}
-                  <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-[#FFF8E7] px-3.5 py-2.5 text-xs sm:px-4">
-                    <span className="font-semibold text-[#12284B]">
-                      {previewNotice.fileName || 'Official PDF'} (
-                      {formatFileSize(previewNotice.fileSizeBytes)})
-                    </span>
-                    <a
-                      href={previewNotice.pdfUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1 font-bold text-[#0055A0] hover:underline"
-                    >
-                      <span>Open in New Tab</span>
-                      <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
-                    </a>
-                  </div>
-                  <iframe
-                    src={previewNotice.pdfUrl}
+                  <NoticePdfPreviewFrame
+                    pdfUrl={previewNotice.pdfUrl}
                     title={previewNotice.title}
-                    className="min-h-[300px] w-full flex-1 rounded-xl border border-[#438BC4]/30 sm:min-h-[460px]"
+                    fileName={previewNotice.fileName}
+                    fileSizeBytes={previewNotice.fileSizeBytes}
                   />
                 </div>
               ) : (
