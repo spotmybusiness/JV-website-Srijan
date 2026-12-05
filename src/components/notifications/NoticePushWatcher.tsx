@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
-import { BellRing, ExternalLink, X } from 'lucide-react';
+import { ExternalLink, X } from 'lucide-react';
 import {
   getAlertsEnabledPref,
   getBaselineNoticeTimestamp,
@@ -142,8 +142,13 @@ export function NoticePushWatcher() {
       className="fixed bottom-4 right-4 z-50 w-[calc(100vw-2rem)] max-w-sm rounded-2xl border border-[#8CC1E9]/45 bg-[#12284B] p-4 text-white shadow-2xl"
     >
       <div className="flex items-start gap-3">
-        <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#0055A0] text-[#FFF8E7]">
-          <BellRing className="h-4 w-4" aria-hidden="true" />
+        <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-white/25 bg-white p-1">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src="/pwa/notices-icon-192.png?v=2"
+            alt="Jadavpur Vidyapith Crest"
+            className="h-full w-full object-contain"
+          />
         </div>
         <div className="min-w-0 flex-1">
           <div className="flex items-center justify-between gap-2">

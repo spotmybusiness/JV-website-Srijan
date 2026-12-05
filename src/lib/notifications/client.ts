@@ -423,7 +423,7 @@ export async function showBrowserNotificationForNotice(notice: LatestNoticeItem)
   try {
     const notif = new Notification(notice.title, {
       body: notice.body || 'New notice published on Jadavpur Vidyapith Notice Board.',
-      icon: '/pwa/notices-icon-192.png',
+      icon: '/pwa/notices-icon-192.png?v=2',
       tag: `jv-notice-${notice.id}`,
     });
     notif.onclick = () => {

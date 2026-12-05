@@ -103,14 +103,6 @@ export function NoticesBoardClient({
       {/* Notices-Only Install Prompt (auto-blocked when already installed) */}
       <NoticesPwaManager />
 
-      {/* Browser Push & Live Notice Alerts Control */}
-      <NoticeAlertsToggle
-        variant="banner"
-        onRequestInstallHelp={() =>
-          window.dispatchEvent(new CustomEvent(OPEN_NOTICES_INSTALL_POPUP_EVENT))
-        }
-      />
-
       {/* Controls Bar */}
       <div className="rounded-2xl border border-[#438BC4]/25 bg-white p-4 shadow-xs sm:p-5">
         <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
@@ -176,11 +168,19 @@ export function NoticesBoardClient({
             Showing <strong>{filteredNotices.length}</strong> notice
             {filteredNotices.length === 1 ? '' : 's'}
           </span>
-          <span className="font-medium">
-            {dataSource === 'firebase'
-              ? 'Live Database Feed (Firebase)'
-              : 'Starter Institutional Seed Data (Connect Firebase for Live CMS)'}
-          </span>
+          <div className="flex flex-wrap items-center gap-3">
+            <span className="font-medium">
+              {dataSource === 'firebase'
+                ? 'Live Database Feed (Firebase)'
+                : 'Starter Institutional Seed Data (Connect Firebase for Live CMS)'}
+            </span>
+            <NoticeAlertsToggle
+              variant="popup"
+              onRequestInstallHelp={() =>
+                window.dispatchEvent(new CustomEvent(OPEN_NOTICES_INSTALL_POPUP_EVENT))
+              }
+            />
+          </div>
         </div>
       </div>
 

@@ -1,4 +1,4 @@
-const CACHE_NAME = 'jv-notices-pwa-v1';
+const CACHE_NAME = 'jv-notices-pwa-v2';
 
 self.addEventListener('install', (event) => {
   event.waitUntil(self.skipWaiting());
@@ -77,8 +77,8 @@ function buildNotificationOptions(data) {
 
   return {
     body: bodyText,
-    icon: (data && data.icon) || '/pwa/notices-icon-192.png',
-    badge: (data && data.badge) || '/pwa/notices-badge-96.png',
+    icon: (data && data.icon) || '/pwa/notices-icon-192.png?v=2',
+    badge: (data && data.badge) || '/pwa/notices-badge-96.png?v=2',
     tag: `jv-notice-${noticeId}`,
     renotify: true,
     requireInteraction: data && data.category === 'urgent',

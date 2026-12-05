@@ -101,3 +101,10 @@ body {
   outline: 2px solid var(--jv-blueberry);
   outline-offset: 2px;
 }
+
+/* Remove website footer cleanly inside the installed standalone Notices Web App */
+@media (display-mode: standalone), (display-mode: minimal-ui), (display-mode: window-controls-overlay) {
+  .jv-hide-in-pwa {
+    display: none !important;
+  }
+}

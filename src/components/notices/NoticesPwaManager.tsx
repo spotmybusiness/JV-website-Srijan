@@ -292,7 +292,7 @@ export function NoticesPwaManager() {
               <div className="flex items-center gap-3">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
-                  src="/pwa/notices-icon-192.png"
+                  src="/pwa/notices-icon-192.png?v=2"
                   alt="Jadavpur Vidyapith Notices App Icon"
                   className="h-12 w-12 shrink-0 rounded-xl border border-white/20 bg-white object-contain p-1"
                 />

@@ -236,8 +236,8 @@ export async function sendNoticePushBroadcast(
     referenceNo: notice.referenceNo ?? null,
     url: notice.url || `/notices?notice=${encodeURIComponent(notice.id)}`,
     publishedAt: notice.publishedAt || new Date().toISOString(),
-    icon: '/pwa/notices-icon-192.png',
-    badge: '/pwa/notices-badge-96.png',
+    icon: '/pwa/notices-icon-192.png?v=2',
+    badge: '/pwa/notices-badge-96.png?v=2',
   });
 
   const staleDocIds: string[] = [];

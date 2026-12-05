@@ -1,16 +1,46 @@
 'use client';
 
+import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { ExternalLink, Mail, MapPin, Phone, PlaySquare } from 'lucide-react';
 import { usePreferences } from '@/components/providers/PreferencesProvider';
+import { isRunningStandalone } from '@/lib/notifications/client';
 import { SCHOOL_IDENTITY } from '@/lib/data/school-seed';
 import { SchoolImagePlaceholder } from '@/components/shared/SchoolImagePlaceholder';
 
 export function SiteFooter({ usingSeedFallback }: { usingSeedFallback: boolean }) {
   const { lang } = usePreferences();
+  const [hiddenInPwa, setHiddenInPwa] = useState(false);
+
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const launchedAsPwa = params.get('source') === 'pwa';
+    if (launchedAsPwa) {
+      try {
+        window.sessionStorage.setItem('jv_pwa_session', '1');
+      } catch {
+        // Ignore sessionStorage errors
+      }
+    }
+
+    let inPwaSession = false;
+    try {
+      inPwaSession = window.sessionStorage.getItem('jv_pwa_session') === '1';
+    } catch {
+      inPwaSession = false;
+    }
+
+    if (isRunningStandalone() || launchedAsPwa || inPwaSession) {
+      queueMicrotask(() => setHiddenInPwa(true));
+    }
+  }, []);
+
+  if (hiddenInPwa) {
+    return null;
+  }
 
   return (
-    <footer className="border-t border-[#438BC4]/25 bg-[#12284B] text-white">
+    <footer className="jv-hide-in-pwa border-t border-[#438BC4]/25 bg-[#12284B] text-white">
       <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 sm:py-14">
         <div className="grid gap-8 sm:grid-cols-2 lg:grid-cols-4 lg:gap-10">
           {/* Brand Column */}
