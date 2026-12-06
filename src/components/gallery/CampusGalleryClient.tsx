@@ -83,7 +83,7 @@ export function CampusGalleryClient({
                 src={item.src}
                 alt={item.title}
                 fill
-                unoptimized
+                sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 400px"
                 style={{ objectPosition: item.objectPosition ?? 'center center' }}
                 className="object-cover transition-transform duration-300 group-hover:scale-[1.03]"
               />
@@ -149,7 +149,7 @@ export function CampusGalleryClient({
                 src={selectedPhoto.src}
                 alt={selectedPhoto.title}
                 fill
-                unoptimized
+                sizes="(max-width: 768px) 100vw, 900px"
                 className="object-contain"
               />
             </div>

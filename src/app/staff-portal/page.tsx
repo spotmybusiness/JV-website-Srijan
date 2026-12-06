@@ -29,7 +29,7 @@ export default async function StaffPortalLoginPage() {
         src="/images/INFRA_MAIN_BUILDING.jpg"
         alt="Jadavpur Vidyapith heritage campus building"
         fill
-        unoptimized
+        sizes="100vw"
         priority
         className="object-cover object-center"
       />

@@ -1,14 +1,18 @@
 import type { Metadata } from 'next';
+import dynamic from 'next/dynamic';
 import { Noto_Sans_Bengali, Playfair_Display, Plus_Jakarta_Sans } from 'next/font/google';
 import './globals.css';
 import { PreferencesProvider } from '@/components/providers/PreferencesProvider';
 import { MotionProvider } from '@/components/motion/MotionProvider';
-import { NoticePushWatcher } from '@/components/notifications/NoticePushWatcher';
 import { UrgentAlertRibbon } from '@/components/layout/UrgentAlertRibbon';
 import { SiteNavbar } from '@/components/layout/SiteNavbar';
 import { SiteFooter } from '@/components/layout/SiteFooter';
 import { getUrgentAlertConfig } from '@/lib/data/queries';
 import { isFirebaseAdminConfigured } from '@/lib/firebase/config';
+
+const NoticePushWatcher = dynamic(() =>
+  import('@/components/notifications/NoticePushWatcher').then((m) => m.NoticePushWatcher)
+);
 
 const playfair = Playfair_Display({
   subsets: ['latin'],

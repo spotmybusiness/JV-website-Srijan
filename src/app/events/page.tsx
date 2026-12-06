@@ -105,7 +105,7 @@ export default async function EventsDirectoryPage({
                       {event.title_en}
                     </h2>
                     {event.title_bn && (
-                      <p className="font-bengali mt-1 text-sm font-medium text-[#438BC4]">
+                      <p className="font-bengali mt-1 text-sm font-medium text-[#0055A0]">
                         {event.title_bn}
                       </p>
                     )}

@@ -204,7 +204,7 @@ export function AdminFirebaseLoginClient({
 
         <div className="relative flex items-center py-1">
           <div className="flex-grow border-t border-[#438BC4]/20" />
-          <span className="mx-3 shrink-0 text-[10px] font-bold uppercase tracking-widest text-[#12284B]/50">
+          <span className="mx-3 shrink-0 text-[10px] font-bold uppercase tracking-widest text-[#12284B]/75">
             Or Authorized Google Admin
           </span>
           <div className="flex-grow border-t border-[#438BC4]/20" />
@@ -248,7 +248,7 @@ export function AdminFirebaseLoginClient({
           )}
         </div>
 
-        <div className="flex items-center justify-between border-t border-[#438BC4]/15 pt-3 text-[11px] text-[#12284B]/65">
+        <div className="flex items-center justify-between border-t border-[#438BC4]/15 pt-3 text-[11px] text-[#12284B]/80">
           <span>Authorized office credentials only</span>
           <Link
             href="/portal"

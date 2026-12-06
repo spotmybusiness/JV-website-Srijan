@@ -60,9 +60,14 @@ export function MotionProvider({ children }: { children: React.ReactNode }) {
   const prevPathnameRef = useRef<string | null>(null);
   const getLenis = useCallback(() => lenisRef.current, []);
 
-  // 1. Initialize global Lenis + GSAP ticker sync + anchor links + dialog scroll lock
+  // 1. Initialize global Lenis on desktop fine-pointer devices + GSAP ticker sync + anchor links + dialog scroll lock
   useEffect(() => {
     if (typeof window === 'undefined' || reducedMotion) return;
+
+    const isMobileOrCoarse = window.matchMedia('(max-width: 767px), (pointer: coarse)').matches;
+    if (isMobileOrCoarse) {
+      return;
+    }
 
     const lenis = new Lenis({
       lerp: 0.08,
@@ -314,9 +319,14 @@ export function MotionProvider({ children }: { children: React.ReactNode }) {
         magneticNodes.forEach((node) => {
           const xTo = gsap.quickTo(node, 'x', { duration: 0.3, ease: 'power3.out' });
           const yTo = gsap.quickTo(node, 'y', { duration: 0.3, ease: 'power3.out' });
+          let cachedRect: DOMRect | null = null;
+
+          const onEnter = () => {
+            cachedRect = node.getBoundingClientRect();
+          };
 
           const onMove = (e: MouseEvent) => {
-            const rect = node.getBoundingClientRect();
+            const rect = cachedRect ?? (cachedRect = node.getBoundingClientRect());
             const relX = (e.clientX - rect.left - rect.width / 2) / Math.max(rect.width, 1);
             const relY = (e.clientY - rect.top - rect.height / 2) / Math.max(rect.height, 1);
             xTo(relX * 8);
@@ -324,6 +334,7 @@ export function MotionProvider({ children }: { children: React.ReactNode }) {
           };
 
           const onLeave = () => {
+            cachedRect = null;
             gsap.to(node, {
               x: 0,
               y: 0,
@@ -333,9 +344,11 @@ export function MotionProvider({ children }: { children: React.ReactNode }) {
             });
           };
 
+          node.addEventListener('mouseenter', onEnter);
           node.addEventListener('mousemove', onMove);
           node.addEventListener('mouseleave', onLeave);
           cleanups.push(() => {
+            node.removeEventListener('mouseenter', onEnter);
             node.removeEventListener('mousemove', onMove);
             node.removeEventListener('mouseleave', onLeave);
           });

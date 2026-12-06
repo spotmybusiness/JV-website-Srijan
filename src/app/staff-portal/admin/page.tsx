@@ -27,7 +27,7 @@ export default async function AdminFirebaseLoginPage() {
         src="/images/home-hero-banner-3.jpg"
         alt="Jadavpur Vidyapith main campus gate"
         fill
-        unoptimized
+        sizes="100vw"
         priority
         className="object-cover object-center"
       />

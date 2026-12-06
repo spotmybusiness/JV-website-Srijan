@@ -229,7 +229,7 @@ export function AlumniSpotlightSlider({ scholars }: AlumniSpotlightSliderProps) 
       {/* Controls: Prev / Dots / Next */}
       {count > 1 && (
         <div className="mx-auto mt-1 flex max-w-5xl flex-col items-center justify-between gap-3 px-2 sm:flex-row sm:gap-4 sm:px-4">
-          <p className="text-center text-xs font-medium text-[#12284B]/65 sm:text-left">
+          <p className="text-center text-xs font-medium text-[#12284B]/80 sm:text-left">
             Swipe or use arrows • {safeIndex + 1} of {count}
           </p>
 
@@ -243,7 +243,7 @@ export function AlumniSpotlightSlider({ scholars }: AlumniSpotlightSliderProps) 
               <ChevronLeft className="h-4 w-4" aria-hidden="true" />
             </button>
 
-            <div className="flex items-center gap-1.5" role="tablist" aria-label="Choose scholar">
+            <div className="flex flex-wrap items-center justify-center gap-1" role="tablist" aria-label="Choose scholar">
               {scholars.map((item, idx) => {
                 const isActive = idx === safeIndex;
                 return (
@@ -254,12 +254,16 @@ export function AlumniSpotlightSlider({ scholars }: AlumniSpotlightSliderProps) 
                     aria-selected={isActive}
                     aria-label={`Show ${item.student_name}`}
                     onClick={() => setActiveIndex(idx)}
-                    className={`h-2.5 cursor-pointer rounded-full transition-all duration-300 ${
-                      isActive
-                        ? 'w-7 bg-[#0055A0]'
-                        : 'w-2.5 bg-[#438BC4]/35 hover:bg-[#438BC4]/70'
-                    }`}
-                  />
+                    className="inline-flex min-h-[28px] min-w-[28px] cursor-pointer items-center justify-center rounded-full p-1.5"
+                  >
+                    <span
+                      className={`block h-2.5 rounded-full transition-all duration-300 ${
+                        isActive
+                          ? 'w-7 bg-[#0055A0]'
+                          : 'w-2.5 bg-[#438BC4]/55 hover:bg-[#0055A0]/80'
+                      }`}
+                    />
+                  </button>
                 );
               })}
             </div>

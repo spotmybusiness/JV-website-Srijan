@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
+import dynamic from 'next/dynamic';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import {
@@ -16,9 +17,16 @@ import {
 } from 'lucide-react';
 import { usePreferences } from '@/components/providers/PreferencesProvider';
 import { SchoolImagePlaceholder } from '@/components/shared/SchoolImagePlaceholder';
-import { AccessibilityDrawer } from '@/components/layout/AccessibilityDrawer';
 import { UI_COPY } from '@/lib/data/school-seed';
 import { cn } from '@/lib/utils';
+
+const AccessibilityDrawer = dynamic(
+  () =>
+    import('@/components/layout/AccessibilityDrawer').then(
+      (mod) => mod.AccessibilityDrawer
+    ),
+  { ssr: false }
+);
 
 export function SiteNavbar() {
   const pathname = usePathname();
@@ -244,7 +252,7 @@ export function SiteNavbar() {
         )}
       </header>
 
-      <AccessibilityDrawer open={a11yOpen} onClose={() => setA11yOpen(false)} />
+      {a11yOpen && <AccessibilityDrawer open={a11yOpen} onClose={() => setA11yOpen(false)} />}
     </>
   );
 }

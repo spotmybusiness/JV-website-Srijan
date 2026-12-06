@@ -174,7 +174,7 @@ export function MobileCardCarousel({
               <ChevronLeft className="h-4 w-4" aria-hidden="true" />
             </button>
 
-            <div className="flex flex-wrap items-center justify-center gap-1.5" role="tablist" aria-label={label}>
+            <div className="flex flex-wrap items-center justify-center gap-1" role="tablist" aria-label={label}>
               {children.map((_, idx) => {
                 const isActive = idx === safeIndex;
                 return (
@@ -185,17 +185,21 @@ export function MobileCardCarousel({
                     aria-selected={isActive}
                     aria-label={`Slide ${idx + 1} of ${count}`}
                     onClick={() => goToIndex(idx)}
-                    className={cn(
-                      'h-2.5 cursor-pointer rounded-full transition-all duration-300',
-                      isActive
-                        ? isDark
-                          ? 'w-7 bg-[#FFF8E7]'
-                          : 'w-7 bg-[#0055A0]'
-                        : isDark
-                          ? 'w-2.5 bg-white/35 hover:bg-[#8CC1E9]'
-                          : 'w-2.5 bg-[#438BC4]/35 hover:bg-[#0055A0]/60'
-                    )}
-                  />
+                    className="inline-flex min-h-[28px] min-w-[28px] cursor-pointer items-center justify-center rounded-full p-1.5"
+                  >
+                    <span
+                      className={cn(
+                        'block h-2.5 rounded-full transition-all duration-300',
+                        isActive
+                          ? isDark
+                            ? 'w-7 bg-[#FFF8E7]'
+                            : 'w-7 bg-[#0055A0]'
+                          : isDark
+                            ? 'w-2.5 bg-white/45 hover:bg-[#8CC1E9]'
+                            : 'w-2.5 bg-[#438BC4]/55 hover:bg-[#0055A0]/80'
+                      )}
+                    />
+                  </button>
                 );
               })}
             </div>
@@ -218,7 +222,7 @@ export function MobileCardCarousel({
           <p
             className={cn(
               'text-center text-xs font-medium',
-              isDark ? 'text-[#FFF8E7]/75' : 'text-[#12284B]/65'
+              isDark ? 'text-[#FFF8E7]/85' : 'text-[#12284B]/80'
             )}
           >
             {lang === 'bn'

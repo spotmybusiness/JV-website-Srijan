@@ -19,6 +19,23 @@ interface SchoolImagePlaceholderProps {
   priority?: boolean;
   hideMetaBadge?: boolean;
   objectPosition?: string;
+  sizes?: string;
+}
+
+function resolveDefaultImageSizes(placeholderId: PlaceholderId): string {
+  if (placeholderId.startsWith('HERO_')) {
+    return '100vw';
+  }
+  if (placeholderId.startsWith('INFRA_')) {
+    return '(max-width: 768px) 100vw, 800px';
+  }
+  if (placeholderId.startsWith('TOPPER_') || placeholderId.startsWith('FACULTY_')) {
+    return '(max-width: 768px) 50vw, 360px';
+  }
+  if (placeholderId.startsWith('EVENT_') || placeholderId.startsWith('GALLERY_')) {
+    return '(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 400px';
+  }
+  return '(max-width: 768px) 100vw, 600px';
 }
 
 export function SchoolImagePlaceholder({
@@ -30,11 +47,13 @@ export function SchoolImagePlaceholder({
   priority = false,
   hideMetaBadge = false,
   objectPosition,
+  sizes,
 }: SchoolImagePlaceholderProps) {
   const { lang } = usePreferences();
   const entry: PhotoPlaceholderEntry = PHOTO_PLACEHOLDERS[placeholderId];
   const resolvedSrc = overrideSrc || entry.src;
   const captionText = lang === 'bn' ? entry.captionBn : entry.caption;
+  const resolvedSizes = sizes ?? resolveDefaultImageSizes(placeholderId);
 
   if (resolvedSrc && variant === 'crest') {
     return (
@@ -47,10 +66,10 @@ export function SchoolImagePlaceholder({
         <Image
           src={resolvedSrc}
           alt={alt ?? captionText}
-          fill
-          unoptimized
+          width={53}
+          height={53}
           priority={priority}
-          className="object-contain p-0.5"
+          className="h-full w-full object-contain p-0.5"
         />
       </div>
     );
@@ -63,7 +82,7 @@ export function SchoolImagePlaceholder({
           src={resolvedSrc}
           alt={alt ?? captionText}
           fill
-          unoptimized
+          sizes={resolvedSizes}
           priority={priority}
           style={{ objectPosition: objectPosition ?? entry.objectPosition ?? 'center center' }}
           className="object-cover"

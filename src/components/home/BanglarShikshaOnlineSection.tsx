@@ -308,7 +308,7 @@ export function BanglarShikshaOnlineSection() {
                       ? 'শ্রেণি বা বিষয় লিখুন (যেমন: Class X Maths, Physics, History)...'
                       : 'Search classes or subjects (e.g., Class X Maths, Physics, History, English)...'
                   }
-                  className="h-11 w-full rounded-xl border border-[#8CC1E9]/40 bg-[#12284B]/80 pr-4 pl-10 text-sm text-white placeholder:text-[#FFF8E7]/55 focus:border-[#FFF8E7] focus:outline-none"
+                  className="h-11 w-full rounded-xl border border-[#8CC1E9]/40 bg-[#12284B]/80 pr-4 pl-10 text-sm text-white placeholder:text-[#FFF8E7]/80 focus:border-[#FFF8E7] focus:outline-none"
                 />
               </div>
 
@@ -415,7 +415,7 @@ export function BanglarShikshaOnlineSection() {
                   src={`https://img.youtube.com/vi/${video.youtubeId}/hqdefault.jpg`}
                   alt={video.title}
                   fill
-                  unoptimized
+                  sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 400px"
                   className="object-cover transition-transform duration-500 group-hover:scale-105"
                 />
                 <div className="absolute inset-0 bg-gradient-to-t from-[#12284B]/80 via-transparent to-transparent" />
@@ -452,7 +452,7 @@ export function BanglarShikshaOnlineSection() {
                     {video.classLabel}
                     {video.views ? ` • ${video.views} views` : ''}
                   </p>
-                  <p className="mb-3 truncate text-[11px] text-[#12284B]/65">
+                  <p className="mb-3 truncate text-[11px] text-[#12284B]/80">
                     {video.channelName}
                   </p>
                 </div>

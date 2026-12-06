@@ -250,11 +250,11 @@ export function NoticesBoardClient({
                         </Badge>
                       )}
                       {notice.reference_no && (
-                        <span className="font-mono text-[11px] font-semibold text-[#12284B]/60">
+                        <span className="font-mono text-[11px] font-semibold text-[#12284B]/80">
                           Ref: {notice.reference_no}
                         </span>
                       )}
-                      <span className="text-xs font-medium text-[#12284B]/60">
+                      <span className="text-xs font-medium text-[#12284B]/80">
                         • Published {formatDateIST(notice.published_at)}
                       </span>
                     </div>
@@ -407,7 +407,7 @@ export function NoticesBoardClient({
                     </div>
                   )}
 
-                  <div className="border-t border-[#438BC4]/20 pt-4 text-xs text-[#12284B]/65">
+                  <div className="border-t border-[#438BC4]/20 pt-4 text-xs text-[#12284B]/80">
                     No scanned PDF attached to this starter circular yet. Once signed PDFs are
                     uploaded via Admin CMS, this drawer renders them inline.
                   </div>

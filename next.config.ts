@@ -47,7 +47,10 @@ const nextConfig: NextConfig = {
     '@grpc/grpc-js',
   ],
   images: {
-    unoptimized: true,
+    formats: ['image/avif', 'image/webp'],
+    deviceSizes: [640, 750, 828, 1080, 1200, 1920],
+    imageSizes: [53, 96, 128, 256, 360, 400],
+    minimumCacheTTL: 2678400,
     remotePatterns: [
       {
         protocol: 'https',

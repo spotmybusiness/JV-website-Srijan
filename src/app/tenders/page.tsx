@@ -50,7 +50,7 @@ export default async function TendersPage() {
                 </div>
                 <h2 className="text-base font-bold text-[#12284B]">{tender.title_en}</h2>
                 {tender.title_bn && (
-                  <p className="font-bengali text-xs text-[#438BC4]">{tender.title_bn}</p>
+                  <p className="font-bengali text-xs text-[#0055A0]">{tender.title_bn}</p>
                 )}
               </div>
               <div className="shrink-0 rounded-xl bg-[#FFF8E7] px-4 py-2.5 text-xs text-[#12284B]">

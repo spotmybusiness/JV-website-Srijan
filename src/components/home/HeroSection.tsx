@@ -16,6 +16,7 @@ export function HeroSection() {
   const { lang } = usePreferences();
   const copy = UI_COPY[lang];
   const [activeSlide, setActiveSlide] = useState(0);
+  const [unlockedSlides, setUnlockedSlides] = useState(false);
   const sectionRef = useRef<HTMLElement>(null);
   const bgLayerRef = useRef<HTMLDivElement>(null);
 
@@ -29,6 +30,7 @@ export function HeroSection() {
     }
 
     const timerId = window.setInterval(() => {
+      setUnlockedSlides(true);
       setActiveSlide((prev) => (prev + 1) % HERO_SLIDESHOW_IMAGES.length);
     }, 4800);
 
@@ -39,41 +41,25 @@ export function HeroSection() {
     if (typeof window === 'undefined') return;
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
 
-    gsap.registerPlugin(ScrollTrigger);
     const root = sectionRef.current;
-    if (!root) return;
+    if (!root || !bgLayerRef.current) return;
 
+    gsap.registerPlugin(ScrollTrigger);
     const ctx = gsap.context(() => {
       const mm = gsap.matchMedia();
 
-      if (bgLayerRef.current) {
-        gsap.fromTo(
-          bgLayerRef.current,
-          { scale: 1.07, opacity: 0.78 },
-          { scale: 1, opacity: 1, duration: 1.35, ease: 'power3.out', clearProps: 'transform,opacity' }
-        );
-
-        mm.add('(min-width: 768px)', () => {
-          gsap.to(bgLayerRef.current, {
-            yPercent: 10,
-            ease: 'none',
-            scrollTrigger: {
-              trigger: root,
-              start: 'top top',
-              end: 'bottom top',
-              scrub: true,
-            },
-          });
+      mm.add('(min-width: 768px)', () => {
+        if (!bgLayerRef.current) return;
+        gsap.to(bgLayerRef.current, {
+          yPercent: 10,
+          ease: 'none',
+          scrollTrigger: {
+            trigger: root,
+            start: 'top top',
+            end: 'bottom top',
+            scrub: true,
+          },
         });
-      }
-
-      gsap.from('.hero-stagger', {
-        y: 26,
-        opacity: 0,
-        duration: 0.8,
-        stagger: 0.08,
-        ease: 'power3.out',
-        clearProps: 'transform,opacity',
       });
     }, root);
 
@@ -90,7 +76,11 @@ export function HeroSection() {
       {/* Full-bleed 7-Banner Slideshow Background with Deep Ocean Editorial Overlay */}
       <div ref={bgLayerRef} className="absolute inset-0 will-change-transform">
         {HERO_SLIDESHOW_IMAGES.map((slide, idx) => {
+          if (idx > 0 && !unlockedSlides) {
+            return null;
+          }
           const isActive = idx === activeSlide;
+          const isPrimaryHero = idx === 0;
           return (
             <div
               key={slide.src}
@@ -104,8 +94,10 @@ export function HeroSection() {
                 src={slide.src}
                 alt={lang === 'bn' ? slide.altBn : slide.altEn}
                 fill
-                unoptimized
-                priority={idx === 0}
+                sizes="100vw"
+                priority={isPrimaryHero}
+                fetchPriority={isPrimaryHero ? 'high' : 'auto'}
+                loading={isPrimaryHero ? 'eager' : 'lazy'}
                 className={cn(
                   'object-cover object-center transition-transform duration-[5000ms] ease-out',
                   isActive ? 'scale-105' : 'scale-100'
@@ -259,10 +251,13 @@ export function HeroSection() {
             <button
               key={slide.src}
               type="button"
-              onClick={() => setActiveSlide(idx)}
+              onClick={() => {
+                setUnlockedSlides(true);
+                setActiveSlide(idx);
+              }}
               aria-label={`Show hero banner ${idx + 1}: ${slide.altEn}`}
               aria-current={isActive ? 'true' : 'false'}
-              className="flex cursor-pointer items-center justify-center p-1.5"
+              className="inline-flex min-h-[28px] min-w-[28px] cursor-pointer items-center justify-center rounded-full p-1.5"
             >
               <span
                 className={cn(

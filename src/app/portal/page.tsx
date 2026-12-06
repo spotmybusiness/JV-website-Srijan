@@ -170,7 +170,7 @@ export default async function OfficialPortalPage() {
                         </Badge>
                       )}
                     </div>
-                    <span className="text-xs font-medium text-[#12284B]/60">
+                    <span className="text-xs font-medium text-[#12284B]/80">
                       {formatDateIST(notice.published_at)}
                     </span>
                   </div>

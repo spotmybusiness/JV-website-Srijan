@@ -71,7 +71,7 @@ export default function AcademicCalendarPage() {
               <div>
                 <div className="text-xs font-bold text-[#0055A0]">{formatDateIST(item.date)}</div>
                 <h2 className="text-base font-bold text-[#12284B]">{item.titleEn}</h2>
-                <p className="font-bengali text-xs text-[#438BC4]">{item.titleBn}</p>
+                <p className="font-bengali text-xs text-[#0055A0]">{item.titleBn}</p>
               </div>
             </div>
             <Badge variant="sky" className="self-start uppercase sm:self-center">

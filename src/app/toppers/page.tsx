@@ -87,7 +87,7 @@ export default async function ToppersPage() {
                     {topper.student_name}
                   </h2>
                   {topper.secondary_achievement && (
-                    <p className="mt-1 text-xs font-semibold leading-relaxed text-[#438BC4]">
+                    <p className="mt-1 text-xs font-semibold leading-relaxed text-[#0055A0]">
                       {topper.secondary_achievement}
                     </p>
                   )}

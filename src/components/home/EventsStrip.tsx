@@ -34,11 +34,34 @@ export function EventsStrip({ events }: { events: EventItem[] }) {
   const trackRef = useRef<HTMLDivElement>(null);
   const progressBarRef = useRef<HTMLDivElement>(null);
   const sectionRef = useRef<HTMLElement>(null);
+  const maxScrollRef = useRef<number>(0);
+  const rafIdRef = useRef<number>(0);
 
   const [isPlaying, setIsPlaying] = useState(true);
   const [isPausedByInteraction, setIsPausedByInteraction] = useState(false);
 
   const activeAutoScroll = isPlaying && !isPausedByInteraction;
+
+  // Measure horizontal scroll bounds only via ResizeObserver to prevent forced reflows during scroll
+  useEffect(() => {
+    const el = trackRef.current;
+    if (!el || typeof ResizeObserver === 'undefined') return;
+
+    const measure = () => {
+      maxScrollRef.current = Math.max(0, el.scrollWidth - el.clientWidth);
+    };
+
+    measure();
+    const ro = new ResizeObserver(measure);
+    ro.observe(el);
+
+    return () => {
+      ro.disconnect();
+      if (rafIdRef.current) {
+        window.cancelAnimationFrame(rafIdRef.current);
+      }
+    };
+  }, [events.length]);
 
   useEffect(() => {
     if (typeof window === 'undefined') return;
@@ -71,12 +94,16 @@ export function EventsStrip({ events }: { events: EventItem[] }) {
   }, []);
 
   const updateScrollProgress = () => {
-    const el = trackRef.current;
-    const bar = progressBarRef.current;
-    if (!el || !bar) return;
-    const maxScroll = Math.max(1, el.scrollWidth - el.clientWidth);
-    const ratio = Math.min(1, Math.max(0.08, el.scrollLeft / maxScroll));
-    bar.style.transform = `scaleX(${ratio})`;
+    if (rafIdRef.current) return;
+    rafIdRef.current = window.requestAnimationFrame(() => {
+      rafIdRef.current = 0;
+      const el = trackRef.current;
+      const bar = progressBarRef.current;
+      if (!el || !bar) return;
+      const maxScroll = Math.max(1, maxScrollRef.current);
+      const ratio = Math.min(1, Math.max(0.08, el.scrollLeft / maxScroll));
+      bar.style.transform = `scaleX(${ratio})`;
+    });
   };
 
   useEffect(() => {
@@ -91,7 +118,7 @@ export function EventsStrip({ events }: { events: EventItem[] }) {
     const intervalId = window.setInterval(() => {
       const el = trackRef.current;
       if (!el) return;
-      const maxScroll = el.scrollWidth - el.clientWidth;
+      const maxScroll = maxScrollRef.current;
       if (maxScroll <= 0) return;
 
       if (el.scrollLeft + 2 >= maxScroll) {
@@ -211,6 +238,7 @@ export function EventsStrip({ events }: { events: EventItem[] }) {
                     placeholderId={placeholderId}
                     overrideSrc={event.cover_image_path}
                     variant="compact"
+                    sizes="(max-width: 640px) 82vw, 320px"
                     className="h-full w-full transition-transform duration-300 group-hover:scale-[1.03]"
                   />
                 </div>

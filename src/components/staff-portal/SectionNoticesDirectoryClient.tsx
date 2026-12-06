@@ -170,7 +170,7 @@ export function SectionNoticesDirectoryClient({
                           Ref: {item.referenceNo}
                         </span>
                       )}
-                      <span className="text-xs font-medium text-[#12284B]/60">
+                      <span className="text-xs font-medium text-[#12284B]/80">
                         • {formatDateIST(item.publishedAt)}
                       </span>
                     </div>

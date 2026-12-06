@@ -1,5 +1,6 @@
 'use client';
 
+import dynamic from 'next/dynamic';
 import Link from 'next/link';
 import {
   ArrowRight,
@@ -18,13 +19,33 @@ import {
 import { usePreferences } from '@/components/providers/PreferencesProvider';
 import { SchoolImagePlaceholder } from '@/components/shared/SchoolImagePlaceholder';
 import { MobileCardCarousel } from '@/components/shared/MobileCardCarousel';
-import { AlumniSpotlightSlider } from '@/components/home/AlumniSpotlightSlider';
-import { BanglarShikshaOnlineSection } from '@/components/home/BanglarShikshaOnlineSection';
 import { Badge } from '@/components/ui/badge';
 import { SCHOOL_IDENTITY, UI_COPY } from '@/lib/data/school-seed';
 import type { PlaceholderId } from '@/lib/media/placeholders';
 import { formatDateIST } from '@/lib/utils';
 import type { FacultyMember, Notice, Topper } from '@/types/database';
+
+const AlumniSpotlightSlider = dynamic(
+  () =>
+    import('@/components/home/AlumniSpotlightSlider').then(
+      (mod) => mod.AlumniSpotlightSlider
+    ),
+  {
+    loading: () => (
+      <div className="mt-8 h-72 animate-pulse rounded-2xl border border-[#438BC4]/25 bg-white" />
+    ),
+  }
+);
+
+const BanglarShikshaOnlineSection = dynamic(
+  () =>
+    import('@/components/home/BanglarShikshaOnlineSection').then(
+      (mod) => mod.BanglarShikshaOnlineSection
+    ),
+  {
+    loading: () => <div className="h-[520px] bg-[#12284B]" />,
+  }
+);
 
 interface HomeTourChaptersProps {
   toppers: Topper[];
@@ -69,7 +90,7 @@ export function HomeTourChapters({
           <h3 className="text-sm font-bold text-[#12284B]">{member.full_name}</h3>
           <p className="mt-1 text-xs text-[#0055A0]">{member.department}</p>
           {member.qualification && (
-            <p className="mt-1.5 text-[11px] text-[#12284B]/65">{member.qualification}</p>
+            <p className="mt-1.5 text-[11px] text-[#12284B]/80">{member.qualification}</p>
           )}
         </div>
       </div>
@@ -462,7 +483,7 @@ export function HomeTourChapters({
                     >
                       {notice.category}
                     </Badge>
-                    <span className="text-[11px] font-medium text-[#12284B]/60">
+                    <span className="text-[11px] font-medium text-[#12284B]/80">
                       {formatDateIST(notice.published_at)}
                     </span>
                   </div>

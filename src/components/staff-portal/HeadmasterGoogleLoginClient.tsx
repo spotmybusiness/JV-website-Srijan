@@ -253,7 +253,7 @@ export function HeadmasterGoogleLoginClient({
           )}
         </div>
 
-        <div className="flex items-center justify-between border-t border-[#438BC4]/15 pt-3 text-[11px] text-[#12284B]/65">
+        <div className="flex items-center justify-between border-t border-[#438BC4]/15 pt-3 text-[11px] text-[#12284B]/80">
           <span>Google OAuth restricted access</span>
           <Link
             href="/portal"

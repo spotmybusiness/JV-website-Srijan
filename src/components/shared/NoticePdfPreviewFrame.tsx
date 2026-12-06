@@ -166,7 +166,7 @@ export function NoticePdfPreviewFrame({
         />
       ) : null}
 
-      <p className="text-center text-[11px] text-[#12284B]/65 md:hidden">
+      <p className="text-center text-[11px] text-[#12284B]/80 md:hidden">
         If your mobile browser does not display inline PDFs above, tap{' '}
         <strong>Open Fullscreen</strong> or <strong>Download</strong>.
       </p>

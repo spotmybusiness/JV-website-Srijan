@@ -172,7 +172,7 @@ export default function InfrastructurePage() {
                           src={photo.src}
                           alt={photo.label}
                           fill
-                          unoptimized
+                          sizes="(max-width: 768px) 50vw, 200px"
                           className="object-cover"
                         />
                       </div>
