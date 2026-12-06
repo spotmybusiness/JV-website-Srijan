@@ -10,9 +10,9 @@ const contentSecurityPolicy = [
   "default-src 'self'",
   "script-src 'self' 'unsafe-inline' 'unsafe-eval' https://apis.google.com https://www.gstatic.com",
   "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
-  "img-src 'self' data: blob: https://*.supabase.co https://*.googleapis.com https://*.googleusercontent.com https://firebasestorage.googleapis.com https://img.youtube.com https://i.ytimg.com",
+  "img-src 'self' data: blob: https://*.supabase.co https://*.googleapis.com https://*.googleusercontent.com https://drive.google.com https://firebasestorage.googleapis.com https://img.youtube.com https://i.ytimg.com",
   "font-src 'self' data: https://fonts.gstatic.com",
-  "connect-src 'self' https://*.supabase.co wss://*.supabase.co https://*.googleapis.com https://apis.google.com https://accounts.google.com https://*.firebaseio.com wss://*.firebaseio.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://firestore.googleapis.com https://firebasestorage.googleapis.com",
+  "connect-src 'self' https://*.supabase.co wss://*.supabase.co https://*.googleapis.com https://apis.google.com https://accounts.google.com https://drive.google.com https://*.googleusercontent.com https://*.firebaseio.com wss://*.firebaseio.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://firestore.googleapis.com https://firebasestorage.googleapis.com",
   "frame-src 'self' https://*.supabase.co https://*.firebaseapp.com https://accounts.google.com https://www.google.com https://maps.google.com https://drive.google.com https://docs.google.com https://firebasestorage.googleapis.com https://*.googleapis.com https://www.youtube.com https://www.youtube-nocookie.com blob:",
   "object-src 'self' https://*.supabase.co https://drive.google.com https://docs.google.com https://firebasestorage.googleapis.com https://*.googleapis.com blob:",
   "worker-src 'self'",
@@ -60,6 +60,10 @@ const nextConfig: NextConfig = {
       {
         protocol: 'https',
         hostname: '*.googleusercontent.com',
+      },
+      {
+        protocol: 'https',
+        hostname: 'drive.google.com',
       },
       {
         protocol: 'https',

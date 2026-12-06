@@ -20,6 +20,14 @@ import {
   uploadImageToFirestoreChunks,
 } from '@/lib/firebase/media-utils';
 import {
+  deleteClientGoogleDriveFile,
+  uploadFileToGoogleDrive,
+} from '@/lib/drive/client';
+import {
+  UploadDestinationControl,
+  type UploadDestinationMode,
+} from '@/components/staff-portal/GoogleDriveStorageBar';
+import {
   GALLERY_CATEGORY_OPTIONS,
   getGalleryCategoryLabel,
   type GallerySectionId,
@@ -51,6 +59,7 @@ export function StaffGalleryStudio({ photos, onPhotosChange }: StaffGalleryStudi
   const [titleBn, setTitleBn] = useState('');
   const [description, setDescription] = useState('');
   const [stagedFiles, setStagedFiles] = useState<StagedGalleryFile[]>([]);
+  const [uploadMode, setUploadMode] = useState<UploadDestinationMode>('drive');
 
   const [submitting, setSubmitting] = useState(false);
   const [uploadStatusText, setUploadStatusText] = useState<string | null>(null);
@@ -103,10 +112,11 @@ export function StaffGalleryStudio({ photos, onPhotosChange }: StaffGalleryStudi
         });
         continue;
       }
-      if (file.size > MAX_RAW_IMAGE_BYTES) {
+      const maxSize = uploadMode === 'drive' ? 25 * 1024 * 1024 : MAX_RAW_IMAGE_BYTES;
+      if (file.size > maxSize) {
         setStatusMessage({
           type: 'error',
-          text: `"${file.name}" exceeds the 15 MB raw file size limit.`,
+          text: `"${file.name}" exceeds the ${uploadMode === 'drive' ? '25 MB Drive' : '15 MB raw'} file size limit.`,
         });
         continue;
       }
@@ -154,24 +164,45 @@ export function StaffGalleryStudio({ photos, onPhotosChange }: StaffGalleryStudi
 
       for (let i = 0; i < stagedFiles.length; i += 1) {
         const staged = stagedFiles[i];
-        setUploadStatusText(
-          `Compressing & uploading image ${i + 1} of ${stagedFiles.length} for Spark free plan...`
-        );
-        const asset = await uploadImageToFirestoreChunks(staged.file, (pct) => {
-          const overall = Math.round(((i + pct / 100) / stagedFiles.length) * 100);
-          setUploadProgress(overall);
-        });
+        if (uploadMode === 'drive') {
+          setUploadStatusText(
+            `Uploading image ${i + 1} of ${stagedFiles.length} to 5 TB Google Drive...`
+          );
+          const driveAsset = await uploadFileToGoogleDrive(staged.file, 'gallery', (pct) => {
+            const overall = Math.round(((i + pct / 100) / stagedFiles.length) * 100);
+            setUploadProgress(overall);
+          });
 
-        uploadedPayloads.push({
-          title: title.trim(),
-          titleBn: titleBn.trim() || null,
-          description: description.trim() || null,
-          category,
-          imageUrl: asset.imageUrl,
-          storagePath: asset.storagePath,
-          fileName: asset.fileName,
-          fileSizeBytes: asset.fileSizeBytes,
-        });
+          uploadedPayloads.push({
+            title: title.trim(),
+            titleBn: titleBn.trim() || null,
+            description: description.trim() || null,
+            category,
+            imageUrl: driveAsset.imageUrl,
+            storagePath: driveAsset.storagePath,
+            fileName: driveAsset.fileName,
+            fileSizeBytes: driveAsset.fileSizeBytes,
+          });
+        } else {
+          setUploadStatusText(
+            `Compressing & uploading image ${i + 1} of ${stagedFiles.length} for Spark free plan...`
+          );
+          const asset = await uploadImageToFirestoreChunks(staged.file, (pct) => {
+            const overall = Math.round(((i + pct / 100) / stagedFiles.length) * 100);
+            setUploadProgress(overall);
+          });
+
+          uploadedPayloads.push({
+            title: title.trim(),
+            titleBn: titleBn.trim() || null,
+            description: description.trim() || null,
+            category,
+            imageUrl: asset.imageUrl,
+            storagePath: asset.storagePath,
+            fileName: asset.fileName,
+            fileSizeBytes: asset.fileSizeBytes,
+          });
+        }
       }
 
       setUploadStatusText('Adding photo(s) to Campus Gallery...');
@@ -227,6 +258,7 @@ export function StaffGalleryStudio({ photos, onPhotosChange }: StaffGalleryStudi
     const res = await fetch(`/api/firebase/gallery/${item.id}`, { method: 'DELETE' });
     const data = (await res.json()) as { ok: boolean; error?: string };
     if (res.ok && data.ok) {
+      void deleteClientGoogleDriveFile(item.storagePath);
       onPhotosChange((prev) => prev.filter((p) => p.id !== item.id));
       router.refresh();
     } else {
@@ -312,10 +344,17 @@ export function StaffGalleryStudio({ photos, onPhotosChange }: StaffGalleryStudi
               />
             </div>
 
-            <div className="space-y-1.5">
+            <div className="space-y-2">
               <Label htmlFor="gal-files">
-                Select Photo(s) * (Auto-compressed WebP for Spark Free Plan)
+                Select Photo(s) * (
+                {uploadMode === 'drive'
+                  ? '5 TB Google Drive — Shared Link on Website'
+                  : 'Auto-compressed WebP for Spark Free Plan'}
+                )
               </Label>
+
+              <UploadDestinationControl mode={uploadMode} onModeChange={setUploadMode} />
+
               <div className="rounded-xl border border-dashed border-[#438BC4]/50 bg-[#FFF8E7]/45 p-3.5">
                 <div className="flex items-center gap-3">
                   <ImagePlus className="h-5 w-5 shrink-0 text-[#0055A0]" aria-hidden="true" />
@@ -330,8 +369,9 @@ export function StaffGalleryStudio({ photos, onPhotosChange }: StaffGalleryStudi
                   />
                 </div>
                 <p className="mt-1.5 text-[11px] text-[#12284B]/65">
-                  Upload 1 or up to 15 photos at once. Automatically resized &amp; stored on
-                  Cloud Firestore (zero paid Storage required).
+                  {uploadMode === 'drive'
+                    ? 'Upload up to 15 photos (up to 25 MB each) directly to your 5 TB Google Drive and publish automatically to /gallery.'
+                    : 'Upload 1 or up to 15 photos at once. Automatically resized & stored on Cloud Firestore (zero paid Storage required).'}
                 </p>
 
                 {stagedFiles.length > 0 && (

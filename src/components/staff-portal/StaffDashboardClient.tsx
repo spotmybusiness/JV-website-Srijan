@@ -8,7 +8,6 @@ import {
   AlertCircle,
   CalendarDays,
   CheckCircle2,
-  Database,
   Download,
   ExternalLink,
   FileText,
@@ -24,6 +23,10 @@ import {
   X,
 } from 'lucide-react';
 import { getFirebaseAuth } from '@/lib/firebase/client';
+import {
+  deleteClientGoogleDriveFile,
+  uploadFileToGoogleDrive,
+} from '@/lib/drive/client';
 import type { FirebaseVerifiedUser } from '@/lib/firebase/auth-server';
 import type { FirebaseNoticeRecord } from '@/lib/firebase/notices';
 import type {
@@ -31,6 +34,11 @@ import type {
   FirebaseGalleryRecord,
   SparkMediaStats,
 } from '@/lib/firebase/media-content';
+import {
+  GoogleDriveStorageSection,
+  UploadDestinationControl,
+  type UploadDestinationMode,
+} from '@/components/staff-portal/GoogleDriveStorageBar';
 import { StaffEventsStudio } from '@/components/staff-portal/StaffEventsStudio';
 import { StaffGalleryStudio } from '@/components/staff-portal/StaffGalleryStudio';
 import {
@@ -59,6 +67,7 @@ interface StaffDashboardClientProps {
 }
 
 const MAX_PDF_BYTES = 10 * 1024 * 1024; // 10 MB (Free Spark-plan Firestore chunked upload)
+const MAX_DRIVE_PDF_BYTES = 150 * 1024 * 1024; // 150 MB (5 TB Google Drive upload)
 const CHUNK_SIZE_BYTES = 500 * 1024; // 500 KB per chunk
 
 export function StaffDashboardClient({
@@ -85,7 +94,9 @@ export function StaffDashboardClient({
   const [tenderDeadline, setTenderDeadline] = useState('');
   const [isPinned, setIsPinned] = useState(false);
   const [pdfFile, setPdfFile] = useState<File | null>(null);
+  const [pdfUploadMode, setPdfUploadMode] = useState<UploadDestinationMode>('drive');
   const [externalPdfUrl, setExternalPdfUrl] = useState('');
+  const [uploadStatusText, setUploadStatusText] = useState<string | null>(null);
   const [uploadProgress, setUploadProgress] = useState<number | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
@@ -207,14 +218,28 @@ export function StaffDashboardClient({
         setStatusMessage({ type: 'error', text: 'Only PDF files (.pdf) are allowed.' });
         return;
       }
-      if (pdfFile.size > MAX_PDF_BYTES) {
-        setStatusMessage({ type: 'error', text: 'PDF file exceeds the 10 MB size limit.' });
+      const maxAllowed = pdfUploadMode === 'drive' ? MAX_DRIVE_PDF_BYTES : MAX_PDF_BYTES;
+      if (pdfFile.size > maxAllowed) {
+        setStatusMessage({
+          type: 'error',
+          text:
+            pdfUploadMode === 'drive'
+              ? 'PDF file exceeds the 150 MB Google Drive upload limit.'
+              : 'PDF file exceeds the 10 MB Spark Firestore size limit. Switch to Google Drive (5 TB) above for larger files.',
+        });
         return;
       }
     }
 
     setSubmitting(true);
     setUploadProgress(pdfFile ? 0 : null);
+    setUploadStatusText(
+      pdfFile
+        ? pdfUploadMode === 'drive'
+          ? 'Uploading PDF to 5 TB Google Drive...'
+          : 'Uploading PDF to Spark Firestore...'
+        : null
+    );
 
     try {
       let uploaded: {
@@ -225,7 +250,19 @@ export function StaffDashboardClient({
       } | null = null;
 
       if (pdfFile) {
-        uploaded = await uploadPdfToFirestoreChunks(pdfFile);
+        if (pdfUploadMode === 'drive') {
+          const driveAsset = await uploadFileToGoogleDrive(pdfFile, 'notices', (pct) => {
+            setUploadProgress(pct);
+          });
+          uploaded = {
+            pdfUrl: driveAsset.viewUrl,
+            storagePath: driveAsset.storagePath,
+            fileName: driveAsset.fileName,
+            fileSizeBytes: driveAsset.fileSizeBytes,
+          };
+        } else {
+          uploaded = await uploadPdfToFirestoreChunks(pdfFile);
+        }
       } else if (trimmedExternalUrl) {
         uploaded = {
           pdfUrl: trimmedExternalUrl,
@@ -305,6 +342,7 @@ export function StaffDashboardClient({
     } finally {
       setSubmitting(false);
       setUploadProgress(null);
+      setUploadStatusText(null);
     }
   }
 
@@ -332,6 +370,7 @@ export function StaffDashboardClient({
     });
     const data = (await res.json()) as { ok: boolean; error?: string };
     if (res.ok && data.ok) {
+      void deleteClientGoogleDriveFile(item.storagePath);
       setNotices((prev) => prev.filter((n) => n.id !== item.id));
       if (previewNotice?.id === item.id) {
         setPreviewNotice(null);
@@ -452,17 +491,10 @@ export function StaffDashboardClient({
             <span>Website Gallery ({galleryPhotos.length})</span>
           </button>
         </div>
-
-        <div className="flex flex-wrap items-center gap-2 rounded-xl border border-[#438BC4]/25 bg-[#FFF8E7]/65 px-3.5 py-2 text-[11px] font-semibold text-[#12284B]">
-          <Database className="h-3.5 w-3.5 text-[#0055A0]" aria-hidden="true" />
-          <span>
-            Spark Free Plan (Cloud Firestore Media)
-            {sparkStats
-              ? ` • ${formatFileSize(sparkStats.totalBytes)} / 1 GB used`
-              : ' • Auto WebP Compression Active'}
-          </span>
-        </div>
       </div>
+
+      {/* Unified 5 TB Google Drive Storage Connection & Fallback Quota Bar */}
+      <GoogleDriveStorageSection sparkStats={sparkStats} />
 
       {studioTab === 'events' && (
         <div data-motion-skip-batch="true">
@@ -682,8 +714,20 @@ export function StaffDashboardClient({
                 />
               </div>
 
-              <div className="space-y-1.5">
-                <Label htmlFor="fb-pdf">Upload PDF Document (Max 10 MB — Free Firebase Spark Plan)</Label>
+              <div className="space-y-2">
+                <Label htmlFor="fb-pdf">
+                  Upload PDF Document (
+                  {pdfUploadMode === 'drive'
+                    ? '5 TB Google Drive — Shared Link on Website'
+                    : 'Max 10 MB — Spark Firestore'}
+                  )
+                </Label>
+
+                <UploadDestinationControl
+                  mode={pdfUploadMode}
+                  onModeChange={setPdfUploadMode}
+                />
+
                 <div className="rounded-xl border border-dashed border-[#438BC4]/50 bg-[#FFF8E7]/45 p-3.5">
                   <div className="flex items-center gap-3">
                     <FileUp className="h-5 w-5 shrink-0 text-[#0055A0]" aria-hidden="true" />
@@ -704,7 +748,7 @@ export function StaffDashboardClient({
                   {uploadProgress !== null && (
                     <div className="mt-2.5 space-y-1">
                       <div className="flex justify-between text-[11px] font-bold text-[#12284B]">
-                        <span>Uploading PDF to Firestore...</span>
+                        <span>{uploadStatusText || 'Uploading PDF...'}</span>
                         <span>{uploadProgress}%</span>
                       </div>
                       <div className="h-2 w-full overflow-hidden rounded-full bg-[#438BC4]/20">

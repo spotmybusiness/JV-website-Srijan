@@ -1,5 +1,6 @@
 import 'server-only';
 
+import { deleteServerGoogleDriveFile } from '@/lib/drive/server';
 import { isFirebaseAdminConfigured } from '@/lib/firebase/config';
 import {
   getFirebaseSectionMeta,
@@ -199,7 +200,12 @@ export async function deleteFirebaseNotice(id: string): Promise<boolean> {
 
   await ref.delete();
 
-  if (storagePath?.startsWith('firestore-pdf:')) {
+  if (storagePath?.startsWith('google-drive:')) {
+    const fileId = storagePath.slice('google-drive:'.length);
+    if (fileId) {
+      await deleteServerGoogleDriveFile(fileId);
+    }
+  } else if (storagePath?.startsWith('firestore-pdf:')) {
     const fileId = storagePath.slice('firestore-pdf:'.length);
     if (fileId) {
       try {

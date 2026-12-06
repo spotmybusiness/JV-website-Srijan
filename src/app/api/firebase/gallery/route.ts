@@ -24,11 +24,11 @@ const photoAssetSchema = z.object({
   imageUrl: imageUrlSchema,
   storagePath: z
     .string()
-    .regex(/^firestore-media:[0-9a-f-]{16,64}$/i)
+    .regex(/^(google-drive:[a-zA-Z0-9_-]{8,120}|firestore-media:[0-9a-f-]{16,64})$/i)
     .optional()
     .nullable(),
   fileName: z.string().trim().max(200).optional().nullable(),
-  fileSizeBytes: z.number().int().positive().max(5 * 1024 * 1024).optional().nullable(),
+  fileSizeBytes: z.number().int().positive().max(50 * 1024 * 1024).optional().nullable(),
 });
 
 const createGallerySchema = z.object({

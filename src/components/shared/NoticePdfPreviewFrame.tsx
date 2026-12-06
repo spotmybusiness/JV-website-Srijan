@@ -22,6 +22,12 @@ export function toEmbeddablePdfUrl(rawUrl: string): string {
 }
 
 export function toDownloadPdfUrl(rawUrl: string): string {
+  const driveMatch = rawUrl.match(
+    /^https?:\/\/drive\.google\.com\/file\/d\/([a-zA-Z0-9_-]+)/i
+  );
+  if (driveMatch?.[1]) {
+    return `https://drive.google.com/uc?export=download&id=${driveMatch[1]}`;
+  }
   if (rawUrl.startsWith('/api/firebase/pdf/') && !rawUrl.includes('download=')) {
     const separator = rawUrl.includes('?') ? '&' : '?';
     return `${rawUrl}${separator}download=1`;

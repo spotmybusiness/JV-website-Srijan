@@ -1,5 +1,6 @@
 import 'server-only';
 
+import { deleteServerGoogleDriveFile } from '@/lib/drive/server';
 import { isFirebaseAdminConfigured } from '@/lib/firebase/config';
 import {
   getGalleryCategoryLabel,
@@ -348,7 +349,23 @@ async function deleteUnusedFirestoreMedia(
   db: FirebaseFirestore.Firestore,
   storagePath: string | null | undefined
 ): Promise<void> {
-  if (!storagePath || !storagePath.startsWith('firestore-media:')) return;
+  if (!storagePath) return;
+
+  if (storagePath.startsWith('google-drive:')) {
+    try {
+      const stillUsed = await isMediaStoragePathStillReferenced(db, storagePath);
+      if (stillUsed) return;
+      const fileId = storagePath.slice('google-drive:'.length);
+      if (fileId) {
+        await deleteServerGoogleDriveFile(fileId);
+      }
+    } catch {
+      // Non-fatal Drive cleanup
+    }
+    return;
+  }
+
+  if (!storagePath.startsWith('firestore-media:')) return;
   const mediaId = storagePath.slice('firestore-media:'.length);
   if (!mediaId) return;
 

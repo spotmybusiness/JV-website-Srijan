@@ -11,7 +11,7 @@ import {
 } from '@/lib/firebase/sections';
 import { sendNoticePushBroadcast } from '@/lib/notifications/push-server';
 
-const MAX_PDF_BYTES = 10 * 1024 * 1024; // 10 MB
+const MAX_EXTERNAL_OR_DRIVE_PDF_BYTES = 150 * 1024 * 1024; // 150 MB (Google Drive / external)
 
 const createNoticeSchema = z
   .object({
@@ -36,12 +36,18 @@ const createNoticeSchema = z
     storagePath: z
       .string()
       .regex(
-        /^(firestore-pdf:[0-9a-f-]{16,64}|firebase-notices\/[a-z0-9-]+\/\d{4}\/\d{2}\/[a-zA-Z0-9._-]+\.pdf)$/i
+        /^(google-drive:[a-zA-Z0-9_-]{8,120}|firestore-pdf:[0-9a-f-]{16,64}|firebase-notices\/[a-z0-9-]+\/\d{4}\/\d{2}\/[a-zA-Z0-9._-]+\.pdf)$/i
       )
       .optional()
       .nullable(),
     fileName: z.string().trim().max(200).optional().nullable(),
-    fileSizeBytes: z.number().int().positive().max(MAX_PDF_BYTES).optional().nullable(),
+    fileSizeBytes: z
+      .number()
+      .int()
+      .positive()
+      .max(MAX_EXTERNAL_OR_DRIVE_PDF_BYTES)
+      .optional()
+      .nullable(),
     isPinned: z.boolean().optional().default(false),
     referenceNo: z.string().trim().max(100).optional().nullable(),
     tenderDeadline: z.string().trim().max(64).optional().nullable(),

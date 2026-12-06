@@ -25,6 +25,14 @@ import {
   MAX_RAW_IMAGE_BYTES,
   uploadImageToFirestoreChunks,
 } from '@/lib/firebase/media-utils';
+import {
+  deleteClientGoogleDriveFile,
+  uploadFileToGoogleDrive,
+} from '@/lib/drive/client';
+import {
+  UploadDestinationControl,
+  type UploadDestinationMode,
+} from '@/components/staff-portal/GoogleDriveStorageBar';
 import { GALLERY_CATEGORY_OPTIONS, type GallerySectionId } from '@/lib/gallery/types';
 import type { EventAudience, EventCategory } from '@/types/database';
 import { Badge } from '@/components/ui/badge';
@@ -88,6 +96,7 @@ export function StaffEventsStudio({
   const [descriptionEn, setDescriptionEn] = useState('');
   const [descriptionBn, setDescriptionBn] = useState('');
   const [stagedPhotos, setStagedPhotos] = useState<StagedPhoto[]>([]);
+  const [uploadMode, setUploadMode] = useState<UploadDestinationMode>('drive');
   const [coverIndex, setCoverIndex] = useState(0);
   const [alsoAddToGallery, setAlsoAddToGallery] = useState(true);
   const [galleryCategory, setGalleryCategory] = useState<GallerySectionId>('campus_events');
@@ -148,10 +157,11 @@ export function StaffEventsStudio({
         });
         continue;
       }
-      if (file.size > MAX_RAW_IMAGE_BYTES) {
+      const maxSize = uploadMode === 'drive' ? 25 * 1024 * 1024 : MAX_RAW_IMAGE_BYTES;
+      if (file.size > maxSize) {
         setStatusMessage({
           type: 'error',
-          text: `"${file.name}" exceeds the 15 MB raw input limit.`,
+          text: `"${file.name}" exceeds the ${uploadMode === 'drive' ? '25 MB Drive' : '15 MB raw'} input limit.`,
         });
         continue;
       }
@@ -205,19 +215,35 @@ export function StaffEventsStudio({
 
       for (let i = 0; i < stagedPhotos.length; i += 1) {
         const staged = stagedPhotos[i];
-        setUploadStatusText(
-          `Optimizing & uploading photo ${i + 1} of ${stagedPhotos.length} for Spark free plan...`
-        );
-        const asset = await uploadImageToFirestoreChunks(staged.file, (pct) => {
-          const overall = Math.round(((i + pct / 100) / stagedPhotos.length) * 100);
-          setUploadProgress(overall);
-        });
-        uploadedAssets.push({
-          imageUrl: asset.imageUrl,
-          storagePath: asset.storagePath,
-          fileName: asset.fileName,
-          fileSizeBytes: asset.fileSizeBytes,
-        });
+        if (uploadMode === 'drive') {
+          setUploadStatusText(
+            `Uploading photo ${i + 1} of ${stagedPhotos.length} to 5 TB Google Drive...`
+          );
+          const driveAsset = await uploadFileToGoogleDrive(staged.file, 'events', (pct) => {
+            const overall = Math.round(((i + pct / 100) / stagedPhotos.length) * 100);
+            setUploadProgress(overall);
+          });
+          uploadedAssets.push({
+            imageUrl: driveAsset.imageUrl,
+            storagePath: driveAsset.storagePath,
+            fileName: driveAsset.fileName,
+            fileSizeBytes: driveAsset.fileSizeBytes,
+          });
+        } else {
+          setUploadStatusText(
+            `Optimizing & uploading photo ${i + 1} of ${stagedPhotos.length} for Spark free plan...`
+          );
+          const asset = await uploadImageToFirestoreChunks(staged.file, (pct) => {
+            const overall = Math.round(((i + pct / 100) / stagedPhotos.length) * 100);
+            setUploadProgress(overall);
+          });
+          uploadedAssets.push({
+            imageUrl: asset.imageUrl,
+            storagePath: asset.storagePath,
+            fileName: asset.fileName,
+            fileSizeBytes: asset.fileSizeBytes,
+          });
+        }
       }
 
       setUploadStatusText('Publishing event to website...');
@@ -300,6 +326,9 @@ export function StaffEventsStudio({
     const res = await fetch(`/api/firebase/events/${item.id}`, { method: 'DELETE' });
     const data = (await res.json()) as { ok: boolean; error?: string };
     if (res.ok && data.ok) {
+      for (const img of item.galleryImages) {
+        void deleteClientGoogleDriveFile(img.storagePath);
+      }
       onEventsChange((prev) => prev.filter((ev) => ev.id !== item.id));
       router.refresh();
     } else {
@@ -438,10 +467,17 @@ export function StaffEventsStudio({
             </div>
 
             {/* Multiple Photo Picker */}
-            <div className="space-y-1.5">
+            <div className="space-y-2">
               <Label htmlFor="ev-photos">
-                Event Photos * (Auto-compressed WebP for Spark Free Plan)
+                Event Photos * (
+                {uploadMode === 'drive'
+                  ? '5 TB Google Drive — Shared Link on Website'
+                  : 'Auto-compressed WebP for Spark Free Plan'}
+                )
               </Label>
+
+              <UploadDestinationControl mode={uploadMode} onModeChange={setUploadMode} />
+
               <div className="rounded-xl border border-dashed border-[#438BC4]/50 bg-[#FFF8E7]/45 p-3.5">
                 <div className="flex items-center gap-3">
                   <ImagePlus className="h-5 w-5 shrink-0 text-[#0055A0]" aria-hidden="true" />
@@ -456,8 +492,9 @@ export function StaffEventsStudio({
                   />
                 </div>
                 <p className="mt-1.5 text-[11px] text-[#12284B]/65">
-                  Select 1 to 12 photos. Large camera photos are resized cleanly before saving to
-                  Firestore.
+                  {uploadMode === 'drive'
+                    ? 'Select 1 to 12 photos (up to 25 MB each). Uploads straight into Google Drive and links automatically on the website.'
+                    : 'Select 1 to 12 photos. Large camera photos are resized cleanly before saving to Firestore.'}
                 </p>
 
                 {stagedPhotos.length > 0 && (
