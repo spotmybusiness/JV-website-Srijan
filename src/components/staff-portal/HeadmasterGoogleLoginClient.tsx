@@ -15,6 +15,7 @@ interface HeadmasterGoogleLoginClientProps {
   adminConfigured: boolean;
   missingEnvVars?: string[];
   allowedEmailHint?: string;
+  onSwitchToAdmin?: () => void;
 }
 
 export function HeadmasterGoogleLoginClient({
@@ -22,6 +23,7 @@ export function HeadmasterGoogleLoginClient({
   adminConfigured,
   missingEnvVars = [],
   allowedEmailHint,
+  onSwitchToAdmin,
 }: HeadmasterGoogleLoginClientProps) {
   const router = useRouter();
   const [loading, setLoading] = useState(false);
@@ -57,12 +59,10 @@ export function HeadmasterGoogleLoginClient({
 
         setLoading(true);
         setStatusMsg('Verifying Headmaster Google account...');
-        const idToken = await redirectResult.user.getIdToken(true);
+        const idToken = await redirectResult.user.getIdToken();
         await establishServerSession(idToken);
-        await redirectResult.user.getIdToken(true);
         if (!cancelled) {
-          router.push('/staff-portal/dashboard');
-          router.refresh();
+          router.replace('/staff-portal/dashboard');
         }
       } catch (err) {
         if (!cancelled) {
@@ -94,12 +94,10 @@ export function HeadmasterGoogleLoginClient({
       const result = await signInWithPopup(auth, provider);
 
       setStatusMsg('Verifying authorized Headmaster email...');
-      const idToken = await result.user.getIdToken(true);
+      const idToken = await result.user.getIdToken();
       await establishServerSession(idToken);
-      await result.user.getIdToken(true);
 
-      router.push('/staff-portal/dashboard');
-      router.refresh();
+      router.replace('/staff-portal/dashboard');
     } catch (err) {
       const code = (err as { code?: string })?.code ?? '';
       if (code === 'auth/popup-blocked') {
@@ -137,7 +135,7 @@ export function HeadmasterGoogleLoginClient({
   }
 
   return (
-    <Card className="mx-auto w-full max-w-md border-white/25 bg-white/95 shadow-2xl backdrop-blur-md">
+    <Card className="mx-auto w-full max-w-md border-white/25 bg-white shadow-2xl">
       <CardHeader className="rounded-t-2xl border-b border-[#438BC4]/15 bg-[#12284B] text-white">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-3">
@@ -235,13 +233,24 @@ export function HeadmasterGoogleLoginClient({
         {/* Admin Redirect Prompt */}
         <div className="rounded-xl border border-[#438BC4]/25 bg-slate-50 p-3.5 text-center text-xs text-[#12284B]/80">
           <span>Not the Headmaster? </span>
-          <Link
-            href="/staff-portal/admin"
-            className="inline-flex items-center gap-1 font-bold text-[#0055A0] hover:underline"
-          >
-            <span>Click here for Admin Login</span>
-            <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
-          </Link>
+          {onSwitchToAdmin ? (
+            <button
+              type="button"
+              onClick={onSwitchToAdmin}
+              className="inline-flex cursor-pointer items-center gap-1 font-bold text-[#0055A0] hover:underline"
+            >
+              <span>Click here for Admin Login</span>
+              <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+            </button>
+          ) : (
+            <Link
+              href="/staff-portal/admin"
+              className="inline-flex items-center gap-1 font-bold text-[#0055A0] hover:underline"
+            >
+              <span>Click here for Admin Login</span>
+              <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+            </Link>
+          )}
         </div>
 
         <div className="flex items-center justify-between border-t border-[#438BC4]/15 pt-3 text-[11px] text-[#12284B]/65">

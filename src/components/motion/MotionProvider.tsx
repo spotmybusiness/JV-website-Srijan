@@ -143,6 +143,10 @@ export function MotionProvider({ children }: { children: React.ReactNode }) {
       }
     }
 
+    if (pathname.startsWith('/staff-portal')) {
+      return;
+    }
+
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
       return;
     }

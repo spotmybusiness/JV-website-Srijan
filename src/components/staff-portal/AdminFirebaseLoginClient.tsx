@@ -15,12 +15,14 @@ interface AdminFirebaseLoginClientProps {
   firebaseConfigured: boolean;
   adminConfigured: boolean;
   missingEnvVars?: string[];
+  onSwitchToHeadmaster?: () => void;
 }
 
 export function AdminFirebaseLoginClient({
   firebaseConfigured,
   adminConfigured,
   missingEnvVars = [],
+  onSwitchToHeadmaster,
 }: AdminFirebaseLoginClientProps) {
   const router = useRouter();
   const [email, setEmail] = useState('');
@@ -55,12 +57,10 @@ export function AdminFirebaseLoginClient({
     try {
       const auth = getFirebaseAuth();
       const cred = await signInWithEmailAndPassword(auth, email.trim(), password);
-      const idToken = await cred.user.getIdToken(true);
+      const idToken = await cred.user.getIdToken();
       await verifyAndCreateSession(idToken);
-      await cred.user.getIdToken(true);
 
-      router.push('/staff-portal/dashboard');
-      router.refresh();
+      router.replace('/staff-portal/dashboard');
     } catch (err) {
       const code = (err as { code?: string })?.code ?? '';
       if (code === 'auth/invalid-credential' || code === 'auth/user-not-found' || code === 'auth/wrong-password') {
@@ -95,12 +95,10 @@ export function AdminFirebaseLoginClient({
     try {
       const auth = getFirebaseAuth();
       const cred = await signInWithPopup(auth, createGoogleAuthProvider());
-      const idToken = await cred.user.getIdToken(true);
+      const idToken = await cred.user.getIdToken();
       await verifyAndCreateSession(idToken);
-      await cred.user.getIdToken(true);
 
-      router.push('/staff-portal/dashboard');
-      router.refresh();
+      router.replace('/staff-portal/dashboard');
     } catch (err) {
       setErrorMsg(err instanceof Error ? err.message : 'Google Admin sign-in failed.');
       setLoading(false);
@@ -108,7 +106,7 @@ export function AdminFirebaseLoginClient({
   }
 
   return (
-    <Card className="mx-auto w-full max-w-md border-white/25 bg-white/95 shadow-2xl backdrop-blur-md">
+    <Card className="mx-auto w-full max-w-md border-white/25 bg-white shadow-2xl">
       <CardHeader className="rounded-t-2xl border-b border-[#438BC4]/15 bg-[#12284B] text-white">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-3">
@@ -230,13 +228,24 @@ export function AdminFirebaseLoginClient({
 
         <div className="rounded-xl border border-[#438BC4]/25 bg-slate-50 p-3.5 text-center text-xs text-[#12284B]/80">
           <span>Signing in as Headmaster? </span>
-          <Link
-            href="/staff-portal"
-            className="inline-flex items-center gap-1 font-bold text-[#0055A0] hover:underline"
-          >
-            <span>Click here for Headmaster Login</span>
-            <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
-          </Link>
+          {onSwitchToHeadmaster ? (
+            <button
+              type="button"
+              onClick={onSwitchToHeadmaster}
+              className="inline-flex cursor-pointer items-center gap-1 font-bold text-[#0055A0] hover:underline"
+            >
+              <span>Click here for Headmaster Login</span>
+              <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+            </button>
+          ) : (
+            <Link
+              href="/staff-portal"
+              className="inline-flex items-center gap-1 font-bold text-[#0055A0] hover:underline"
+            >
+              <span>Click here for Headmaster Login</span>
+              <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+            </Link>
+          )}
         </div>
 
         <div className="flex items-center justify-between border-t border-[#438BC4]/15 pt-3 text-[11px] text-[#12284B]/65">

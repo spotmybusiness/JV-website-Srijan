@@ -7,7 +7,7 @@ import {
   isFirebaseAdminConfigured,
   isFirebaseConfigured,
 } from '@/lib/firebase/config';
-import { HeadmasterGoogleLoginClient } from '@/components/staff-portal/HeadmasterGoogleLoginClient';
+import { StaffUnifiedLoginClient } from '@/components/staff-portal/StaffUnifiedLoginClient';
 
 export const dynamic = 'force-dynamic';
 
@@ -35,11 +35,12 @@ export default async function StaffPortalLoginPage() {
       />
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 bg-gradient-to-br from-[#12284B]/82 via-[#12284B]/72 to-[#0055A0]/65 backdrop-blur-[2px]"
+        className="pointer-events-none absolute inset-0 bg-gradient-to-br from-[#12284B]/86 via-[#12284B]/78 to-[#0055A0]/70"
       />
 
       <div className="relative z-10 w-full max-w-md">
-        <HeadmasterGoogleLoginClient
+        <StaffUnifiedLoginClient
+          initialMode="headmaster"
           firebaseConfigured={isFirebaseConfigured()}
           adminConfigured={isFirebaseAdminConfigured()}
           missingEnvVars={getMissingFirebaseEnvVars()}

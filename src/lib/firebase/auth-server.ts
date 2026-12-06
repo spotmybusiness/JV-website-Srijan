@@ -27,14 +27,33 @@ interface StaffAccessDoc {
   adminEmails?: string[];
 }
 
+const ACCESS_LIST_CACHE_TTL_MS = 60_000;
+let cachedDbAccess: {
+  headmasterEmails: string[];
+  adminEmails: string[];
+  expiresAtMs: number;
+} | null = null;
+
 async function getFirestoreAccessLists(): Promise<{
   headmasterEmails: string[];
   adminEmails: string[];
 }> {
+  if (cachedDbAccess && cachedDbAccess.expiresAtMs > Date.now()) {
+    return {
+      headmasterEmails: cachedDbAccess.headmasterEmails,
+      adminEmails: cachedDbAccess.adminEmails,
+    };
+  }
+
   try {
     const { getAdminDb } = await import('@/lib/firebase/admin');
     const snap = await getAdminDb().collection('staff_access').doc('config').get();
     if (!snap.exists) {
+      cachedDbAccess = {
+        headmasterEmails: [],
+        adminEmails: [],
+        expiresAtMs: Date.now() + ACCESS_LIST_CACHE_TTL_MS,
+      };
       return { headmasterEmails: [], adminEmails: [] };
     }
     const data = snap.data() as StaffAccessDoc | undefined;
@@ -44,6 +63,11 @@ async function getFirestoreAccessLists(): Promise<{
     const adm = Array.isArray(data?.adminEmails)
       ? data.adminEmails.map((e) => String(e).trim().toLowerCase()).filter(Boolean)
       : [];
+    cachedDbAccess = {
+      headmasterEmails: hm,
+      adminEmails: adm,
+      expiresAtMs: Date.now() + ACCESS_LIST_CACHE_TTL_MS,
+    };
     return { headmasterEmails: hm, adminEmails: adm };
   } catch {
     return { headmasterEmails: [], adminEmails: [] };
@@ -69,14 +93,28 @@ export async function authorizeDecodedFirebaseUser(
   const signInProvider = decoded.firebase?.sign_in_provider ?? null;
   const envHeadmaster = getAllowedHeadmasterEmails();
   const envAdmin = getAllowedAdminEmails();
-  const dbAccess = await getFirestoreAccessLists();
-
-  const allowedHeadmasters = Array.from(new Set([...envHeadmaster, ...dbAccess.headmasterEmails]));
-  const allowedAdmins = Array.from(new Set([...envAdmin, ...dbAccess.adminEmails]));
-
   const claimRole = typeof decoded.role === 'string' ? decoded.role : null;
 
   const isGoogleVerified = signInProvider === 'google.com' && decoded.email_verified === true;
+  const matchedEnvHeadmaster = envHeadmaster.includes(email);
+  const matchedEnvAdmin = envAdmin.includes(email) || claimRole === 'admin';
+
+  // Fast path: skip Firestore round-trip whenever env allowlist already resolves authorization
+  let dbHeadmasters: string[] = [];
+  let dbAdmins: string[] = [];
+  if (
+    (requestedRole === 'headmaster' && !matchedEnvHeadmaster) ||
+    (requestedRole === 'admin' && !matchedEnvAdmin) ||
+    (!requestedRole && !matchedEnvHeadmaster && !matchedEnvAdmin)
+  ) {
+    const dbAccess = await getFirestoreAccessLists();
+    dbHeadmasters = dbAccess.headmasterEmails;
+    dbAdmins = dbAccess.adminEmails;
+  }
+
+  const allowedHeadmasters = Array.from(new Set([...envHeadmaster, ...dbHeadmasters]));
+  const allowedAdmins = Array.from(new Set([...envAdmin, ...dbAdmins]));
+
   const isAllowedHeadmaster = allowedHeadmasters.includes(email);
   const isAllowedAdmin = allowedAdmins.includes(email) || claimRole === 'admin';
 
@@ -196,7 +234,8 @@ export async function getVerifiedFirebaseSession(): Promise<FirebaseVerifiedUser
     }
 
     const { getAdminAuth } = await import('@/lib/firebase/admin');
-    const decoded = await getAdminAuth().verifySessionCookie(sessionCookie, true);
+    // Verify signature & expiration locally without an extra network round-trip on every render
+    const decoded = await getAdminAuth().verifySessionCookie(sessionCookie, false);
     const authResult = await authorizeDecodedFirebaseUser(decoded);
     if (!authResult.ok) {
       return null;

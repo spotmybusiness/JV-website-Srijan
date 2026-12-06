@@ -2,11 +2,12 @@ import Image from 'next/image';
 import { redirect } from 'next/navigation';
 import { getVerifiedFirebaseSession } from '@/lib/firebase/auth-server';
 import {
+  cleanEnvValue,
   getMissingFirebaseEnvVars,
   isFirebaseAdminConfigured,
   isFirebaseConfigured,
 } from '@/lib/firebase/config';
-import { AdminFirebaseLoginClient } from '@/components/staff-portal/AdminFirebaseLoginClient';
+import { StaffUnifiedLoginClient } from '@/components/staff-portal/StaffUnifiedLoginClient';
 
 export const dynamic = 'force-dynamic';
 
@@ -32,14 +33,16 @@ export default async function AdminFirebaseLoginPage() {
       />
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 bg-gradient-to-br from-[#12284B]/84 via-[#12284B]/74 to-[#0055A0]/65 backdrop-blur-[2px]"
+        className="pointer-events-none absolute inset-0 bg-gradient-to-br from-[#12284B]/86 via-[#12284B]/78 to-[#0055A0]/70"
       />
 
       <div className="relative z-10 w-full max-w-md">
-        <AdminFirebaseLoginClient
+        <StaffUnifiedLoginClient
+          initialMode="admin"
           firebaseConfigured={isFirebaseConfigured()}
           adminConfigured={isFirebaseAdminConfigured()}
           missingEnvVars={getMissingFirebaseEnvVars()}
+          allowedEmailHint={cleanEnvValue(process.env.NEXT_PUBLIC_HEADMASTER_ALLOWED_EMAIL) || undefined}
         />
       </div>
     </div>
