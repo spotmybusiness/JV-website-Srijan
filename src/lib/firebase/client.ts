@@ -1,6 +1,6 @@
 'use client';
 
-import { getApp, getApps, initializeApp, type FirebaseApp } from 'firebase/app';
+import { getApps, initializeApp, type FirebaseApp } from 'firebase/app';
 import { getAuth, GoogleAuthProvider, type Auth } from 'firebase/auth';
 import { getFirestore, type Firestore } from 'firebase/firestore';
 import { getStorage, type FirebaseStorage } from 'firebase/storage';
@@ -10,8 +10,9 @@ let cachedApp: FirebaseApp | null = null;
 
 export function getFirebaseClientApp(): FirebaseApp {
   if (cachedApp) return cachedApp;
-  if (getApps().length > 0) {
-    cachedApp = getApp();
+  const existingDefault = getApps().find((app) => app.name === '[DEFAULT]');
+  if (existingDefault) {
+    cachedApp = existingDefault;
     return cachedApp;
   }
 

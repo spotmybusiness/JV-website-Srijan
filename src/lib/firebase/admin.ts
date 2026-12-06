@@ -1,6 +1,6 @@
 import 'server-only';
 
-import { cert, getApp, getApps, initializeApp, type App, type ServiceAccount } from 'firebase-admin/app';
+import { cert, getApps, initializeApp, type App, type ServiceAccount } from 'firebase-admin/app';
 import { getAuth, type Auth } from 'firebase-admin/auth';
 import { getFirestore, type Firestore } from 'firebase-admin/firestore';
 import { getStorage, type Storage } from 'firebase-admin/storage';
@@ -64,8 +64,9 @@ function resolveServiceAccount(): ServiceAccount {
 
 export function getFirebaseAdminApp(): App {
   if (cachedAdminApp) return cachedAdminApp;
-  if (getApps().length > 0) {
-    cachedAdminApp = getApp();
+  const existingDefault = getApps().find((app) => app.name === '[DEFAULT]');
+  if (existingDefault) {
+    cachedAdminApp = existingDefault;
     return cachedAdminApp;
   }
 
