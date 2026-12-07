@@ -1,6 +1,7 @@
 'use client';
 
-import { useEffect, useMemo, useState } from 'react';
+import { Suspense, useEffect, useMemo, useState } from 'react';
+import { useSearchParams } from 'next/navigation';
 import {
   Download,
   FileText,
@@ -39,6 +40,29 @@ const CATEGORY_OPTIONS: { id: 'all' | NoticeCategory; labelEn: string; labelBn: 
   { id: 'holiday', labelEn: 'Holiday', labelBn: 'ছুটি' },
 ];
 
+function NoticeQuerySync({
+  notices,
+  onMatch,
+}: {
+  notices: Notice[];
+  onMatch: (notice: Notice) => void;
+}) {
+  const searchParams = useSearchParams();
+  const noticeId = searchParams.get('notice');
+
+  useEffect(() => {
+    if (!noticeId) return;
+    const match = notices.find((item) => item.id === noticeId);
+    if (!match) return;
+    const timer = window.setTimeout(() => {
+      onMatch(match);
+    }, 0);
+    return () => window.clearTimeout(timer);
+  }, [noticeId, notices, onMatch]);
+
+  return null;
+}
+
 export function NoticesBoardClient({
   notices,
   classes,
@@ -60,18 +84,6 @@ export function NoticesBoardClient({
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [selectedNotice]);
-
-  useEffect(() => {
-    const params = new URLSearchParams(window.location.search);
-    const noticeId = params.get('notice');
-    if (!noticeId) return;
-    const match = notices.find((item) => item.id === noticeId);
-    if (!match) return;
-    const timer = window.setTimeout(() => {
-      setSelectedNotice(match);
-    }, 0);
-    return () => window.clearTimeout(timer);
-  }, [notices]);
 
   const classMap = useMemo(() => {
     const map = new Map<string, SchoolClass>();
@@ -114,6 +126,10 @@ export function NoticesBoardClient({
 
   return (
     <div className="space-y-6">
+      <Suspense fallback={null}>
+        <NoticeQuerySync notices={notices} onMatch={setSelectedNotice} />
+      </Suspense>
+
       {/* Notices-Only Install Prompt (auto-blocked when already installed) */}
       <NoticesPwaManager />
 

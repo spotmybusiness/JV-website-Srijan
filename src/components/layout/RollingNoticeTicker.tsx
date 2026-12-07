@@ -2,7 +2,7 @@
 
 import { useState, type CSSProperties } from 'react';
 import Link from 'next/link';
-import { Megaphone, Pause, Play } from 'lucide-react';
+import { ArrowRight, Megaphone, Pause, Play, X } from 'lucide-react';
 import { usePreferences } from '@/components/providers/PreferencesProvider';
 import type { TickerNoticeItem } from '@/types/database';
 
@@ -14,12 +14,24 @@ function formatTickerBody(raw: string | null | undefined, maxLen = 420): string 
   return `${collapsed.slice(0, maxLen).trimEnd()}…`;
 }
 
-export function RollingNoticeTicker({ notices }: { notices: TickerNoticeItem[] }) {
+export function RollingNoticeTicker({
+  notices,
+  onDismiss,
+}: {
+  notices: TickerNoticeItem[];
+  onDismiss?: () => void;
+}) {
   const { lang } = usePreferences();
   const [paused, setPaused] = useState(false);
+  const [dismissed, setDismissed] = useState(false);
 
-  if (!notices || notices.length === 0) {
+  if (!notices || notices.length === 0 || dismissed) {
     return null;
+  }
+
+  function handleDismiss() {
+    setDismissed(true);
+    onDismiss?.();
   }
 
   const formattedItems = notices.map((item) => {
@@ -46,7 +58,7 @@ export function RollingNoticeTicker({ notices }: { notices: TickerNoticeItem[] }
   ).flat();
 
   const totalChars = halfTrackItems.reduce(
-    (sum, item) => sum + item.title.length + item.body.length + (item.label?.length ?? 0) + 12,
+    (sum, item) => sum + item.title.length + item.body.length + (item.label?.length ?? 0) + 18,
     0
   );
   const durationSec = Math.max(20, Math.min(95, Math.round(totalChars / 7)));
@@ -54,15 +66,17 @@ export function RollingNoticeTicker({ notices }: { notices: TickerNoticeItem[] }
     '--jv-ticker-duration': `${durationSec}s`,
   } as CSSProperties;
 
+  const primaryQuickHref = formattedItems[0]?.href || '/notices';
+
   return (
     <div
       role="region"
       aria-label={lang === 'bn' ? 'সর্বশেষ নোটিশ স্ক্রলিং বার' : 'Rolling Notice Announcements'}
-      className="jv-ticker-region relative z-50 border-b border-[#8CC1E9]/35 bg-[#0055A0] text-white"
+      className="jv-ticker-region relative z-50 border-b border-[#8CC1E9]/35 bg-[#12284B] text-[#FFF8E7]"
     >
       <div className="mx-auto flex h-9 max-w-7xl items-center gap-2 px-3 sm:gap-3 sm:px-6">
         <Link
-          href="/notices"
+          href={primaryQuickHref}
           className="inline-flex min-h-[24px] shrink-0 items-center gap-1.5 rounded-full bg-[#FFF8E7] px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-[#12284B] transition-colors hover:bg-[#8CC1E9]"
         >
           <Megaphone className="h-3 w-3 text-[#0055A0]" aria-hidden="true" />
@@ -83,23 +97,29 @@ export function RollingNoticeTicker({ notices }: { notices: TickerNoticeItem[] }
                   href={item.href}
                   aria-hidden={item.isDuplicateInHalf ? true : undefined}
                   tabIndex={item.isDuplicateInHalf ? -1 : undefined}
-                  className="inline-flex shrink-0 items-center gap-2 whitespace-nowrap text-white/95 transition-colors hover:text-[#FFF8E7] hover:underline"
+                  className="group/item inline-flex shrink-0 items-center gap-2 whitespace-nowrap text-[#FFF8E7] transition-colors hover:text-[#8CC1E9]"
                 >
                   {item.label && (
                     <span className="rounded bg-white/15 px-1.5 py-0.5 text-[10px] font-bold tracking-wide text-[#FFF8E7]">
                       {item.label}
                     </span>
                   )}
-                  <span className="font-bold text-white">{item.title}</span>
+                  <span className="font-bold text-white group-hover/item:underline">
+                    {item.title}
+                  </span>
                   {item.body && (
-                    <span className="text-white/90">
+                    <span className="text-[#FFF8E7]/90">
                       <span className="mx-1.5 text-[#8CC1E9]" aria-hidden="true">
                         &mdash;
                       </span>
                       {item.body}
                     </span>
                   )}
-                  <span className="ml-4 text-[#8CC1E9]/70" aria-hidden="true">
+                  <span className="ml-1 inline-flex items-center gap-0.5 font-bold text-[#8CC1E9] underline underline-offset-2 group-hover/item:text-white">
+                    <span>{lang === 'bn' ? 'বিজ্ঞপ্তি দেখুন' : 'Open Notice'}</span>
+                    <ArrowRight className="h-3 w-3" aria-hidden="true" />
+                  </span>
+                  <span className="ml-3 text-[#8CC1E9]/60" aria-hidden="true">
                     &bull;
                   </span>
                 </Link>
@@ -113,23 +133,29 @@ export function RollingNoticeTicker({ notices }: { notices: TickerNoticeItem[] }
                   key={`b-${item.renderKey}`}
                   href={item.href}
                   tabIndex={-1}
-                  className="inline-flex shrink-0 items-center gap-2 whitespace-nowrap text-white/95 transition-colors hover:text-[#FFF8E7] hover:underline"
+                  className="group/item inline-flex shrink-0 items-center gap-2 whitespace-nowrap text-[#FFF8E7] transition-colors hover:text-[#8CC1E9]"
                 >
                   {item.label && (
                     <span className="rounded bg-white/15 px-1.5 py-0.5 text-[10px] font-bold tracking-wide text-[#FFF8E7]">
                       {item.label}
                     </span>
                   )}
-                  <span className="font-bold text-white">{item.title}</span>
+                  <span className="font-bold text-white group-hover/item:underline">
+                    {item.title}
+                  </span>
                   {item.body && (
-                    <span className="text-white/90">
+                    <span className="text-[#FFF8E7]/90">
                       <span className="mx-1.5 text-[#8CC1E9]" aria-hidden="true">
                         &mdash;
                       </span>
                       {item.body}
                     </span>
                   )}
-                  <span className="ml-4 text-[#8CC1E9]/70" aria-hidden="true">
+                  <span className="ml-1 inline-flex items-center gap-0.5 font-bold text-[#8CC1E9] underline underline-offset-2 group-hover/item:text-white">
+                    <span>{lang === 'bn' ? 'বিজ্ঞপ্তি দেখুন' : 'Open Notice'}</span>
+                    <ArrowRight className="h-3 w-3" aria-hidden="true" />
+                  </span>
+                  <span className="ml-3 text-[#8CC1E9]/60" aria-hidden="true">
                     &bull;
                   </span>
                 </Link>
@@ -138,19 +164,38 @@ export function RollingNoticeTicker({ notices }: { notices: TickerNoticeItem[] }
           </div>
         </div>
 
-        <button
-          type="button"
-          onClick={() => setPaused((prev) => !prev)}
-          aria-pressed={paused}
-          aria-label={paused ? 'Resume rolling notice ticker' : 'Pause rolling notice ticker'}
-          className="inline-flex h-6 w-6 shrink-0 cursor-pointer items-center justify-center rounded-md text-[#FFF8E7] transition-colors hover:bg-white/15"
-        >
-          {paused ? (
-            <Play className="h-3 w-3" aria-hidden="true" />
-          ) : (
-            <Pause className="h-3 w-3" aria-hidden="true" />
-          )}
-        </button>
+        <div className="flex shrink-0 items-center gap-1">
+          <Link
+            href={primaryQuickHref}
+            className="hidden min-h-[24px] items-center gap-1 rounded-md border border-[#8CC1E9]/35 bg-white/10 px-2 py-0.5 text-[11px] font-bold text-[#FFF8E7] transition-colors hover:bg-[#0055A0] sm:inline-flex"
+          >
+            <span>{lang === 'bn' ? 'নোটিশে যান' : 'View Notice'}</span>
+            <ArrowRight className="h-3 w-3 text-[#8CC1E9]" aria-hidden="true" />
+          </Link>
+
+          <button
+            type="button"
+            onClick={() => setPaused((prev) => !prev)}
+            aria-pressed={paused}
+            aria-label={paused ? 'Resume rolling notice ticker' : 'Pause rolling notice ticker'}
+            className="inline-flex h-6 w-6 cursor-pointer items-center justify-center rounded-md text-[#8CC1E9] transition-colors hover:bg-white/15 hover:text-white"
+          >
+            {paused ? (
+              <Play className="h-3 w-3" aria-hidden="true" />
+            ) : (
+              <Pause className="h-3 w-3" aria-hidden="true" />
+            )}
+          </button>
+
+          <button
+            type="button"
+            onClick={handleDismiss}
+            aria-label="Close notice banner"
+            className="inline-flex h-6 w-6 cursor-pointer items-center justify-center rounded-md text-[#8CC1E9] transition-colors hover:bg-white/15 hover:text-white"
+          >
+            <X className="h-3.5 w-3.5" aria-hidden="true" />
+          </button>
+        </div>
       </div>
     </div>
   );

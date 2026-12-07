@@ -27,7 +27,7 @@ export const SCHOOL_IDENTITY = {
 } as const;
 
 export const SEED_URGENT_ALERT: UrgentAlertConfig = {
-  enabled: true,
+  enabled: false,
   message_en:
     'Urgent Notice: Submission of BSP Portal-Generated Transfer Certificate (TC) mandatory for Class XI Registration.',
   message_bn:
