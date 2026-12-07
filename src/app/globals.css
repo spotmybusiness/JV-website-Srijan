@@ -108,3 +108,32 @@ body {
     display: none !important;
   }
 }
+
+/* Smooth GPU-composited top notice rolling marquee */
+@keyframes jv-ticker-scroll {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+.jv-ticker-track {
+  display: flex;
+  width: max-content;
+  animation: jv-ticker-scroll var(--jv-ticker-duration, 28s) linear infinite;
+  will-change: transform;
+}
+
+.jv-ticker-region:hover .jv-ticker-track,
+.jv-ticker-region:focus-within .jv-ticker-track,
+.jv-ticker-track[data-paused="true"] {
+  animation-play-state: paused;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .jv-ticker-track {
+    animation: none;
+  }
+}

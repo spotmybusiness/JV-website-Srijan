@@ -6,12 +6,23 @@ import { AlertTriangle, ArrowRight, X } from 'lucide-react';
 import { usePreferences } from '@/components/providers/PreferencesProvider';
 import type { UrgentAlertConfig } from '@/types/database';
 
-export function UrgentAlertRibbon({ alert }: { alert: UrgentAlertConfig }) {
+export function UrgentAlertRibbon({
+  alert,
+  onDismiss,
+}: {
+  alert: UrgentAlertConfig;
+  onDismiss?: () => void;
+}) {
   const { lang } = usePreferences();
   const [dismissed, setDismissed] = useState(false);
 
   if (!alert.enabled || dismissed) {
     return null;
+  }
+
+  function handleDismiss() {
+    setDismissed(true);
+    onDismiss?.();
   }
 
   const text = lang === 'bn' && alert.message_bn ? alert.message_bn : alert.message_en;
@@ -39,7 +50,7 @@ export function UrgentAlertRibbon({ alert }: { alert: UrgentAlertConfig }) {
         </Link>
         <button
           type="button"
-          onClick={() => setDismissed(true)}
+          onClick={handleDismiss}
           aria-label="Dismiss urgent notice"
           className="shrink-0 rounded-md p-1 text-[#8CC1E9] transition-colors hover:bg-white/10 hover:text-white cursor-pointer"
         >

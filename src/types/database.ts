@@ -42,6 +42,7 @@ export interface Notice {
   attachment_path: string | null;
   attachment_size_bytes: number | null;
   is_pinned: boolean;
+  show_in_ticker?: boolean;
   published_at: string;
   expires_at: string | null;
   created_by: string | null;
@@ -120,4 +121,17 @@ export interface UrgentAlertConfig {
   message_en: string;
   message_bn: string;
   href: string;
+}
+
+export interface TickerNoticeItem {
+  id: string;
+  title_en: string;
+  title_bn: string | null;
+  body_en: string | null;
+  body_bn: string | null;
+  category: NoticeCategory;
+  section_label?: string | null;
+  reference_no?: string | null;
+  href: string;
+  published_at: string;
 }

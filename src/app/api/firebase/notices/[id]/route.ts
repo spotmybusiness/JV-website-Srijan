@@ -8,6 +8,7 @@ import { FIREBASE_SECTION_IDS } from '@/lib/firebase/sections';
 
 const updateSchema = z.object({
   isPinned: z.boolean().optional(),
+  showInTicker: z.boolean().optional(),
   title: z.string().trim().min(3).max(240).optional(),
   titleBn: z.string().trim().max(240).optional().nullable(),
   description: z.string().trim().max(8000).optional().nullable(),
@@ -20,6 +21,7 @@ function revalidateAllNoticePaths() {
   revalidatePath('/tenders');
   revalidatePath('/portal');
   revalidatePath('/');
+  revalidatePath('/', 'layout');
   revalidatePath('/staff-portal/notices');
   revalidatePath('/staff-portal/dashboard');
 }

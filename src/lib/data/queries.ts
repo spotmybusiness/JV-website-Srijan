@@ -16,6 +16,7 @@ import type {
   Notice,
   SchoolClass,
   Tender,
+  TickerNoticeItem,
   Topper,
   UrgentAlertConfig,
 } from '@/types/database';
@@ -153,4 +154,20 @@ export async function getPublicTenders(): Promise<Tender[]> {
 
 export async function getUrgentAlertConfig(): Promise<UrgentAlertConfig> {
   return SEED_URGENT_ALERT;
+}
+
+export async function getRollingTickerNotices(): Promise<TickerNoticeItem[]> {
+  if (!isFirebaseAdminConfigured()) {
+    return [];
+  }
+
+  try {
+    const { listFirebaseNotices, mapFirebaseNoticesToTickerItems } = await import(
+      '@/lib/firebase/notices'
+    );
+    const records = await listFirebaseNotices(undefined, 100);
+    return mapFirebaseNoticesToTickerItems(records);
+  } catch {
+    return [];
+  }
 }

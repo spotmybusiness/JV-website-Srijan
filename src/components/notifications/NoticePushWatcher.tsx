@@ -7,6 +7,7 @@ import {
   getAlertsEnabledPref,
   getBaselineNoticeTimestamp,
   getNoticesSwRegistration,
+  getNotificationPermissionSafe,
   getSeenNoticeIds,
   markNoticeAsSeen,
   showBrowserNotificationForNotice,
@@ -21,7 +22,6 @@ export function NoticePushWatcher() {
 
   useEffect(() => {
     if (typeof window === 'undefined') return;
-    if (!('Notification' in window)) return;
 
     let cancelled = false;
     let channel: BroadcastChannel | null = null;
@@ -44,8 +44,9 @@ export function NoticePushWatcher() {
 
     async function checkNewNotices() {
       if (cancelled) return;
-      if (Notification.permission !== 'granted') return;
       if (!getAlertsEnabledPref()) return;
+
+      const permission = getNotificationPermissionSafe();
 
       try {
         const res = await fetch('/api/notifications/latest', { cache: 'no-store' });
@@ -90,18 +91,25 @@ export function NoticePushWatcher() {
         }
 
         setLiveToast(newest);
-        await showBrowserNotificationForNotice(newest);
+        if (permission === 'granted') {
+          await showBrowserNotificationForNotice(newest);
+        }
       } catch {
         // Ignore transient network polling errors
       }
     }
 
-    if (Notification.permission === 'granted' && getAlertsEnabledPref()) {
-      void getNoticesSwRegistration();
+    const syncBaselineIfEnabled = () => {
+      if (!getAlertsEnabledPref()) return;
+      if (getNotificationPermissionSafe() === 'granted') {
+        void getNoticesSwRegistration();
+      }
       if (getBaselineNoticeTimestamp() === 0 && getSeenNoticeIds().size === 0) {
         void syncNoticeBaseline();
       }
-    }
+    };
+
+    syncBaselineIfEnabled();
 
     const timer = window.setInterval(() => {
       if (document.visibilityState === 'visible') {
@@ -115,13 +123,19 @@ export function NoticePushWatcher() {
       }
     };
 
+    const onAlertsPrefChanged = () => {
+      syncBaselineIfEnabled();
+    };
+
     window.addEventListener('focus', onFocusOrVisible);
+    window.addEventListener('jv-notice-alerts-changed', onAlertsPrefChanged);
     document.addEventListener('visibilitychange', onFocusOrVisible);
 
     return () => {
       cancelled = true;
       window.clearInterval(timer);
       window.removeEventListener('focus', onFocusOrVisible);
+      window.removeEventListener('jv-notice-alerts-changed', onAlertsPrefChanged);
       document.removeEventListener('visibilitychange', onFocusOrVisible);
       if (channel) {
         try {

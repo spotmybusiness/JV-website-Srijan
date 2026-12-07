@@ -8,6 +8,12 @@ export type BrowserFamily =
   | 'safari'
   | 'samsung'
   | 'opera'
+  | 'vivo'
+  | 'miui'
+  | 'heytap'
+  | 'uc'
+  | 'huawei'
+  | 'webview'
   | 'other';
 
 export type ClientOS = 'ios' | 'android' | 'macos' | 'windows' | 'linux' | 'other';
@@ -16,6 +22,8 @@ export interface ClientEnvironmentInfo {
   browser: BrowserFamily;
   os: ClientOS;
   isStandalone: boolean;
+  isInAppWebView: boolean;
+  isAndroidOemBrowser: boolean;
   supportsNotification: boolean;
   supportsServiceWorker: boolean;
   supportsPushManager: boolean;
@@ -46,13 +54,90 @@ const KEY_PWA_INSTALLED = 'jv_notices_pwa_installed';
 export function isRunningStandalone(): boolean {
   if (typeof window === 'undefined') return false;
   const nav = window.navigator as Navigator & { standalone?: boolean };
-  const byMedia =
-    window.matchMedia('(display-mode: standalone)').matches ||
-    window.matchMedia('(display-mode: minimal-ui)').matches ||
-    window.matchMedia('(display-mode: window-controls-overlay)').matches;
+  let byMedia = false;
+  try {
+    if (typeof window.matchMedia === 'function') {
+      byMedia =
+        window.matchMedia('(display-mode: standalone)').matches ||
+        window.matchMedia('(display-mode: minimal-ui)').matches ||
+        window.matchMedia('(display-mode: window-controls-overlay)').matches;
+    }
+  } catch {
+    byMedia = false;
+  }
   const byIos = nav.standalone === true;
-  const byAndroidTwa = document.referrer.startsWith('android-app://');
+  const byAndroidTwa =
+    typeof document !== 'undefined' && document.referrer.startsWith('android-app://');
   return Boolean(byMedia || byIos || byAndroidTwa);
+}
+
+export function addMediaQueryChangeListener(queryStr: string, cb: () => void): () => void {
+  if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') {
+    return () => {};
+  }
+  try {
+    const mediaQuery = window.matchMedia(queryStr) as MediaQueryList & {
+      addListener?: (listener: () => void) => void;
+      removeListener?: (listener: () => void) => void;
+    };
+    if (typeof mediaQuery.addEventListener === 'function') {
+      mediaQuery.addEventListener('change', cb);
+      return () => {
+        try {
+          mediaQuery.removeEventListener('change', cb);
+        } catch {
+          // Ignore listener cleanup failure
+        }
+      };
+    }
+    if (typeof mediaQuery.addListener === 'function') {
+      mediaQuery.addListener(cb);
+      return () => {
+        try {
+          mediaQuery.removeListener?.(cb);
+        } catch {
+          // Ignore legacy listener cleanup failure
+        }
+      };
+    }
+  } catch {
+    // Ignore unsupported matchMedia query on older browsers
+  }
+  return () => {};
+}
+
+export function detectInAppWebView(): boolean {
+  if (typeof navigator === 'undefined') return false;
+  const ua = navigator.userAgent.toLowerCase();
+  const isAndroidWv =
+    ua.includes('; wv)') ||
+    (/\bversion\/\d+\.\d+/.test(ua) &&
+      ua.includes('chrome/') &&
+      !ua.includes('samsungbrowser/') &&
+      !ua.includes('vivobrowser/') &&
+      !ua.includes('miuibrowser/') &&
+      !ua.includes('heytapbrowser/') &&
+      !ua.includes('oppobrowser/') &&
+      !ua.includes('ucbrowser/'));
+  const isSocialIab =
+    ua.includes('fban') ||
+    ua.includes('fbav') ||
+    ua.includes('fb_iab') ||
+    ua.includes('instagram') ||
+    ua.includes('whatsapp') ||
+    ua.includes('telegram') ||
+    ua.includes('micromessenger') ||
+    ua.includes('snapchat') ||
+    ua.includes('line/');
+  return isAndroidWv || isSocialIab;
+}
+
+export function buildOpenInChromeIntentUrl(path = '/notices'): string {
+  if (typeof window === 'undefined') return path;
+  const host = window.location.host;
+  const scheme = window.location.protocol === 'http:' ? 'http' : 'https';
+  const normalizedPath = path.startsWith('/') ? path : `/${path}`;
+  return `intent://${host}${normalizedPath}#Intent;scheme=${scheme};package=com.android.chrome;end`;
 }
 
 export function detectOS(): ClientOS {
@@ -73,6 +158,12 @@ export function detectBrowserSync(): BrowserFamily {
   const ua = navigator.userAgent.toLowerCase();
   const nav = navigator as Navigator & { brave?: unknown };
   if (nav.brave) return 'brave';
+  if (detectInAppWebView()) return 'webview';
+  if (ua.includes('vivobrowser/')) return 'vivo';
+  if (ua.includes('miuibrowser/') || ua.includes('mintbrowser/')) return 'miui';
+  if (ua.includes('heytapbrowser/') || ua.includes('oppobrowser/')) return 'heytap';
+  if (ua.includes('ucbrowser/') || ua.includes('ucweb/')) return 'uc';
+  if (ua.includes('huaweibrowser/')) return 'huawei';
   if (ua.includes('edg/') || ua.includes('edga/') || ua.includes('edgios/')) return 'edge';
   if (ua.includes('samsungbrowser/')) return 'samsung';
   if (ua.includes('opr/') || ua.includes('opera/') || ua.includes('opios/')) return 'opera';
@@ -88,6 +179,7 @@ export async function detectClientEnv(): Promise<ClientEnvironmentInfo> {
   let browser = detectBrowserSync();
   const os = detectOS();
   const isStandalone = isRunningStandalone();
+  const isInAppWebView = detectInAppWebView();
 
   if (typeof navigator !== 'undefined') {
     const nav = navigator as Navigator & { brave?: { isBrave?: () => Promise<boolean> } };
@@ -102,7 +194,19 @@ export async function detectClientEnv(): Promise<ClientEnvironmentInfo> {
     }
   }
 
-  const supportsNotification = typeof window !== 'undefined' && 'Notification' in window;
+  const isAndroidOemBrowser =
+    os === 'android' &&
+    (browser === 'vivo' ||
+      browser === 'miui' ||
+      browser === 'heytap' ||
+      browser === 'uc' ||
+      browser === 'huawei' ||
+      browser === 'other');
+
+  const supportsNotification =
+    typeof window !== 'undefined' &&
+    'Notification' in window &&
+    typeof window.Notification?.requestPermission === 'function';
   const supportsServiceWorker =
     typeof navigator !== 'undefined' && 'serviceWorker' in navigator;
   const supportsPushManager = typeof window !== 'undefined' && 'PushManager' in window;
@@ -112,12 +216,15 @@ export async function detectClientEnv(): Promise<ClientEnvironmentInfo> {
     supportsNotification &&
     supportsServiceWorker &&
     supportsPushManager &&
-    !requiresIosInstallForPush;
+    !requiresIosInstallForPush &&
+    !isInAppWebView;
 
   return {
     browser,
     os,
     isStandalone,
+    isInAppWebView,
+    isAndroidOemBrowser,
     supportsNotification,
     supportsServiceWorker,
     supportsPushManager,
@@ -208,9 +315,58 @@ export function setAlertsEnabledPref(enabled: boolean): void {
   if (typeof window === 'undefined') return;
   try {
     window.localStorage.setItem(KEY_ALERTS_ENABLED, enabled ? '1' : '0');
+    window.dispatchEvent(new CustomEvent('jv-notice-alerts-changed', { detail: { enabled } }));
   } catch {
     // Ignore storage quota errors
   }
+}
+
+export function getNotificationPermissionSafe(): NotificationPermission | 'unsupported' {
+  if (typeof window === 'undefined' || !('Notification' in window)) {
+    return 'unsupported';
+  }
+  try {
+    return window.Notification.permission;
+  } catch {
+    return 'unsupported';
+  }
+}
+
+async function requestNotificationPermissionCompat(): Promise<NotificationPermission> {
+  if (typeof window === 'undefined' || !('Notification' in window)) {
+    return 'denied';
+  }
+  const current = getNotificationPermissionSafe();
+  if (current === 'granted' || current === 'denied') {
+    return current;
+  }
+  try {
+    return await new Promise<NotificationPermission>((resolve) => {
+      let settled = false;
+      const done = (perm: NotificationPermission) => {
+        if (settled) return;
+        settled = true;
+        resolve(perm || 'denied');
+      };
+      const maybePromise = window.Notification.requestPermission(done);
+      if (maybePromise && typeof maybePromise.then === 'function') {
+        maybePromise.then(done).catch(() => done(getNotificationPermissionSafe() === 'granted' ? 'granted' : 'denied'));
+      }
+    });
+  } catch {
+    return getNotificationPermissionSafe() === 'granted' ? 'granted' : 'denied';
+  }
+}
+
+export async function enableInAppLiveFallbackAlerts(): Promise<EnableAlertsResult> {
+  setAlertsEnabledPref(true);
+  await syncNoticeBaseline();
+  return {
+    ok: true,
+    mode: 'live-in-app',
+    message:
+      'In-App Live Alerts enabled! While this page or installed web app is open, new notices will automatically appear at the bottom of your screen.',
+  };
 }
 
 export function getSeenNoticeIds(): Set<string> {
@@ -271,7 +427,8 @@ export async function syncNoticeBaseline(): Promise<LatestNoticeItem[]> {
 
 export interface EnableAlertsResult {
   ok: boolean;
-  mode: 'web-push' | 'live-browser' | 'blocked';
+  mode: 'web-push' | 'live-browser' | 'live-in-app' | 'blocked';
+  blockedReason?: 'ios-install' | 'webview' | 'unsupported' | 'permission-denied';
   requiresIosInstall?: boolean;
   message: string;
   hint?: string;
@@ -280,30 +437,58 @@ export interface EnableAlertsResult {
 export async function enableNoticeNotifications(): Promise<EnableAlertsResult> {
   const env = await detectClientEnv();
 
-  if (env.requiresIosInstallForPush || !env.supportsNotification) {
+  if (env.requiresIosInstallForPush) {
     return {
       ok: false,
       mode: 'blocked',
-      requiresIosInstall: env.os === 'ios',
+      blockedReason: 'ios-install',
+      requiresIosInstall: true,
       message:
-        env.os === 'ios'
-          ? 'Safari on iOS requires installing JV Notices to your Home Screen first before push notifications can be enabled.'
-          : 'This browser does not support Web Notifications.',
+        'Safari on iOS requires installing JV Notices to your Home Screen first before push notifications can be enabled.',
     };
   }
 
-  let permission = Notification.permission;
+  if (env.isInAppWebView) {
+    return {
+      ok: false,
+      mode: 'blocked',
+      blockedReason: 'webview',
+      message:
+        'In-app browsers (WhatsApp / Facebook / Instagram) block system push notifications. Tap "Open in Chrome" or enable In-App Live Alerts below.',
+    };
+  }
+
+  if (!env.supportsNotification) {
+    return {
+      ok: false,
+      mode: 'blocked',
+      blockedReason: 'unsupported',
+      message:
+        'This browser does not expose system push notifications on this Android version. You can still use In-App Live Alerts or open in Google Chrome.',
+    };
+  }
+
+  let permission = getNotificationPermissionSafe();
   if (permission === 'default') {
-    permission = await Notification.requestPermission();
+    permission = await requestNotificationPermissionCompat();
   }
 
   if (permission !== 'granted') {
     setAlertsEnabledPref(false);
+    const androidHint =
+      env.os === 'android'
+        ? env.browser === 'vivo'
+          ? 'On Vivo / Funtouch OS: Open Vivo Browser or Chrome ⋮ -> Settings -> Site settings -> Notifications -> Allow, and check Android Settings -> Apps -> Browser -> Notifications.'
+          : 'On Android 13+: Check Chrome ⋮ -> Settings -> Site settings -> Notifications -> Allow, and Android Settings -> Apps -> Chrome -> Notifications.'
+        : 'Allow notifications for this site from your browser address bar lock/settings icon.';
+
     return {
       ok: false,
       mode: 'blocked',
+      blockedReason: permission === 'denied' ? 'permission-denied' : 'unsupported',
       message:
-        'Notification permission is blocked in your browser. Allow notifications for this site from the address bar lock/settings icon.',
+        'Notification permission is blocked or denied in your browser/phone settings. Follow the steps below to allow notifications, or turn on In-App Live Alerts.',
+      hint: androidHint,
     };
   }
 

@@ -28,7 +28,7 @@ const AccessibilityDrawer = dynamic(
   { ssr: false }
 );
 
-export function SiteNavbar() {
+export function SiteNavbar({ topOffsetClass = 'top-9' }: { topOffsetClass?: string }) {
   const pathname = usePathname();
   const isHome = pathname === '/';
   const { lang, toggleLang } = usePreferences();
@@ -93,7 +93,7 @@ export function SiteNavbar() {
           isHome ? 'fixed left-0 right-0' : 'sticky top-0',
           shouldHideHeader ? '-translate-y-full' : 'translate-y-0',
           floatingOverHero
-            ? 'top-9 bg-transparent py-1'
+            ? `${topOffsetClass} bg-transparent py-1`
             : 'top-0 border-b border-[#438BC4]/25 bg-[#12284B]/95 py-2.5 shadow-lg backdrop-blur-md'
         )}
       >

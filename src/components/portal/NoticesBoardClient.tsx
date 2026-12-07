@@ -305,8 +305,8 @@ export function NoticesBoardClient({
                     {pdfUrl && (
                       <a
                         href={toDownloadPdfUrl(pdfUrl)}
-                        target="_blank"
-                        rel="noopener noreferrer"
+                        target={pdfUrl.startsWith('/api/firebase/pdf/') ? undefined : '_blank'}
+                        rel={pdfUrl.startsWith('/api/firebase/pdf/') ? undefined : 'noopener noreferrer'}
                         download
                         className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-[#438BC4]/35 bg-[#FFF8E7] px-3 text-xs font-bold text-[#12284B] hover:bg-[#8CC1E9] sm:h-8"
                       >

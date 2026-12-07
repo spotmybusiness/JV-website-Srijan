@@ -2,10 +2,12 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react';
 import {
+  AlertCircle,
   BellRing,
   CheckCircle2,
   Compass,
   Download,
+  ExternalLink,
   MoreVertical,
   PlusSquare,
   Share,
@@ -13,7 +15,10 @@ import {
   X,
 } from 'lucide-react';
 import {
+  addMediaQueryChangeListener,
+  buildOpenInChromeIntentUrl,
   detectClientEnv,
+  enableInAppLiveFallbackAlerts,
   enableNoticeNotifications,
   getNoticesSwRegistration,
   isRunningStandalone,
@@ -43,6 +48,8 @@ export function NoticesPwaManager() {
   const [installing, setInstalling] = useState(false);
   const [notifyBusy, setNotifyBusy] = useState(false);
   const [notifyMsg, setNotifyMsg] = useState<string | null>(null);
+  const [notifySuccess, setNotifySuccess] = useState(true);
+  const [notifyShowFallbackBtn, setNotifyShowFallbackBtn] = useState(false);
   const [hasNativePrompt, setHasNativePrompt] = useState(false);
 
   const deferredPromptRef = useRef<BeforeInstallPromptEvent | null>(null);
@@ -64,21 +71,17 @@ export function NoticesPwaManager() {
     let fallbackTimer: number | null = null;
     let promptReceived = false;
 
-    // 1. Standalone / ?source=pwa quick check (defer setState to microtask for strict hook lint)
-    const params = new URLSearchParams(window.location.search);
-    const launchedAsPwa = params.get('source') === 'pwa';
-    if (isRunningStandalone() || launchedAsPwa) {
+    // 1. Only real standalone launch marks the PWA as installed (avoid false positives from shared ?source=pwa links)
+    if (isRunningStandalone()) {
       queueMicrotask(() => {
         if (cancelled) return;
         setStatus('installed');
         setPopupOpen(false);
         void persistPwaInstalledFlag(true);
       });
-      if (isRunningStandalone()) {
-        return () => {
-          cancelled = true;
-        };
-      }
+      return () => {
+        cancelled = true;
+      };
     }
 
     // Ensure Notices Service Worker (scope: /notices) is registered for installability
@@ -116,15 +119,13 @@ export function NoticesPwaManager() {
     };
     window.addEventListener(OPEN_NOTICES_INSTALL_POPUP_EVENT, handleManualOpenRequest);
 
-    const mediaQuery = window.matchMedia('(display-mode: standalone)');
-    const handleDisplayModeChange = (e: MediaQueryListEvent) => {
-      if (e.matches) {
+    const stopDisplayModeListener = addMediaQueryChangeListener('(display-mode: standalone)', () => {
+      if (isRunningStandalone()) {
         void persistPwaInstalledFlag(true);
         setStatus('installed');
         setPopupOpen(false);
       }
-    };
-    mediaQuery.addEventListener('change', handleDisplayModeChange);
+    });
 
     async function evaluateInstallState() {
       const detectedEnv = await detectClientEnv();
@@ -158,7 +159,7 @@ export function NoticesPwaManager() {
         }
       }
 
-      // 3. Give Chromium a brief window to emit beforeinstallprompt on page load
+      // 3. Give Chromium a brief window to emit beforeinstallprompt on slower mobile CPUs
       const isChromium =
         detectedEnv.browser === 'chrome' ||
         detectedEnv.browser === 'brave' ||
@@ -166,7 +167,7 @@ export function NoticesPwaManager() {
         detectedEnv.browser === 'samsung' ||
         detectedEnv.browser === 'opera';
 
-      const waitMs = isChromium ? 1100 : 250;
+      const waitMs = isChromium ? 1500 : 250;
 
       fallbackTimer = window.setTimeout(async () => {
         if (cancelled) return;
@@ -198,7 +199,7 @@ export function NoticesPwaManager() {
       window.removeEventListener('beforeinstallprompt', handleBeforeInstallPrompt);
       window.removeEventListener('appinstalled', handleAppInstalled);
       window.removeEventListener(OPEN_NOTICES_INSTALL_POPUP_EVENT, handleManualOpenRequest);
-      mediaQuery.removeEventListener('change', handleDisplayModeChange);
+      stopDisplayModeListener();
     };
   }, [openIfAllowed]);
 
@@ -227,9 +228,24 @@ export function NoticesPwaManager() {
   async function handleEnableAlertsFromPopup() {
     setNotifyBusy(true);
     setNotifyMsg(null);
+    setNotifyShowFallbackBtn(false);
     try {
       const res = await enableNoticeNotifications();
+      setNotifySuccess(res.ok);
+      setNotifyShowFallbackBtn(!res.ok);
       setNotifyMsg(res.hint ? `${res.message} ${res.hint}` : res.message);
+    } finally {
+      setNotifyBusy(false);
+    }
+  }
+
+  async function handleEnableInAppLiveFromPopup() {
+    setNotifyBusy(true);
+    try {
+      const res = await enableInAppLiveFallbackAlerts();
+      setNotifySuccess(res.ok);
+      setNotifyShowFallbackBtn(false);
+      setNotifyMsg(res.message);
     } finally {
       setNotifyBusy(false);
     }
@@ -248,9 +264,35 @@ export function NoticesPwaManager() {
   const browser = env?.browser ?? 'other';
   const isIos = os === 'ios';
   const isAndroid = os === 'android';
+  const isInAppWebView = Boolean(env?.isInAppWebView);
+  const isAndroidOemBrowser = Boolean(env?.isAndroidOemBrowser);
   const isSafariMac = os === 'macos' && browser === 'safari';
   const isFirefoxDesktop = browser === 'firefox' && !isAndroid && !isIos;
   const isFirefoxAndroid = browser === 'firefox' && isAndroid;
+  const chromeIntentUrl = buildOpenInChromeIntentUrl('/notices');
+
+  const friendlyBrowserName =
+    browser === 'brave'
+      ? 'Brave'
+      : browser === 'edge'
+        ? 'Edge'
+        : browser === 'samsung'
+          ? 'Samsung Internet'
+          : browser === 'opera'
+            ? 'Opera'
+            : browser === 'vivo'
+              ? 'Vivo Browser'
+              : browser === 'miui'
+                ? 'Mi Browser'
+                : browser === 'heytap'
+                  ? 'Phone Browser'
+                  : browser === 'uc'
+                    ? 'UC Browser'
+                    : browser === 'huawei'
+                      ? 'Huawei Browser'
+                      : browser === 'webview'
+                        ? 'In-App Browser'
+                        : 'Chrome';
 
   return (
     <>
@@ -327,7 +369,7 @@ export function NoticesPwaManager() {
               {hasNativePrompt ? (
                 <div className="space-y-2.5 rounded-xl border border-[#438BC4]/30 bg-[#FFF8E7]/65 p-3.5">
                   <p className="text-xs font-semibold text-[#12284B]">
-                    Your browser ({browser === 'brave' ? 'Brave' : browser === 'edge' ? 'Edge' : 'Chrome'}) is ready for instant installation:
+                    Your browser ({friendlyBrowserName}) is ready for instant installation:
                   </p>
                   <Button
                     type="button"
@@ -338,6 +380,26 @@ export function NoticesPwaManager() {
                     <Download className="h-4 w-4" aria-hidden="true" />
                     <span>{installing ? 'Installing App...' : 'Install Notices Web App'}</span>
                   </Button>
+                </div>
+              ) : isInAppWebView ? (
+                <div className="space-y-2.5 rounded-xl border border-[#438BC4]/35 bg-[#FFF8E7]/80 p-3.5 text-xs">
+                  <p className="font-bold text-[#12284B]">
+                    Opened inside an In-App Browser (WhatsApp / Facebook / Instagram)
+                  </p>
+                  <p className="leading-relaxed text-[#12284B]/85">
+                    In-app browsers block app installation and push alerts. Open this page in{' '}
+                    <strong>Google Chrome</strong>, then tap <strong>Install</strong> or{' '}
+                    <strong>Chrome Menu (&vellip;) &rarr; Add to home screen</strong>:
+                  </p>
+                  {isAndroid && (
+                    <a
+                      href={chromeIntentUrl}
+                      className="inline-flex w-full items-center justify-center gap-2 rounded-lg bg-[#0055A0] px-3 py-2 text-xs font-bold text-white hover:bg-[#12284B]"
+                    >
+                      <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
+                      <span>Open in Google Chrome</span>
+                    </a>
+                  )}
                 </div>
               ) : isIos ? (
                 <div className="space-y-2.5 rounded-xl border border-[#438BC4]/30 bg-[#FFF8E7]/70 p-3.5 text-xs">
@@ -404,17 +466,59 @@ export function NoticesPwaManager() {
                     still enable <strong>Firefox Desktop Push Notifications</strong> below!
                   </p>
                 </div>
+              ) : isAndroid ? (
+                <div className="space-y-2.5 rounded-xl border border-[#438BC4]/30 bg-[#FFF8E7]/70 p-3.5 text-xs">
+                  <p className="font-bold text-[#12284B]">
+                    Install via {friendlyBrowserName} (All Android Versions):
+                  </p>
+                  <ol className="space-y-1.5 leading-relaxed text-[#12284B]/85">
+                    <li className="flex items-start gap-2">
+                      <MoreVertical
+                        className="mt-0.5 h-4 w-4 shrink-0 text-[#0055A0]"
+                        aria-hidden="true"
+                      />
+                      <span>
+                        1. Tap the built-in browser menu (<strong>&vellip;</strong> at top-right in
+                        Chrome, or <strong>&equiv;</strong> menu at bottom in Vivo/phone browser).
+                      </span>
+                    </li>
+                    <li className="flex items-start gap-2">
+                      <PlusSquare
+                        className="mt-0.5 h-4 w-4 shrink-0 text-[#0055A0]"
+                        aria-hidden="true"
+                      />
+                      <span>
+                        2. Tap <strong>&ldquo;Add to home screen&rdquo;</strong> or{' '}
+                        <strong>&ldquo;Install app&rdquo;</strong>, then confirm{' '}
+                        <strong>Install / Add</strong>.
+                      </span>
+                    </li>
+                  </ol>
+                  {isAndroidOemBrowser && (
+                    <div className="border-t border-[#438BC4]/25 pt-2">
+                      <p className="mb-1.5 text-[11px] font-medium text-[#12284B]/80">
+                        Not seeing the option in {friendlyBrowserName}? Use Google Chrome instead:
+                      </p>
+                      <a
+                        href={chromeIntentUrl}
+                        className="inline-flex w-full items-center justify-center gap-1.5 rounded-lg bg-[#0055A0] px-3 py-1.5 text-xs font-bold text-white hover:bg-[#12284B]"
+                      >
+                        <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
+                        <span>Open in Google Chrome</span>
+                      </a>
+                    </div>
+                  )}
+                </div>
               ) : (
                 <div className="space-y-2 rounded-xl border border-[#438BC4]/30 bg-[#FFF8E7]/70 p-3.5 text-xs">
                   <p className="font-bold text-[#12284B]">
-                    Install in {browser === 'brave' ? 'Brave' : browser === 'edge' ? 'Edge' : 'Browser'}:
+                    Install in {friendlyBrowserName}:
                   </p>
                   <div className="flex items-start gap-2 text-[#12284B]/85">
                     <Compass className="mt-0.5 h-4 w-4 shrink-0 text-[#0055A0]" aria-hidden="true" />
                     <span>
-                      {isAndroid
-                        ? 'Open the browser menu (⋮ or ⋯) and tap "Install app" or "Add to Home screen".'
-                        : 'Click the Install icon on the right edge of your address bar, or open the browser menu → Cast, save, and share / Apps → Install JV Notices.'}
+                      Click the Install icon on the right edge of your address bar, or open the
+                      browser menu &rarr; Cast, save, and share / Apps &rarr; Install JV Notices.
                     </span>
                   </div>
                 </div>
@@ -440,10 +544,32 @@ export function NoticesPwaManager() {
                     </Button>
                   </div>
                   {notifyMsg && (
-                    <p className="mt-2 flex items-start gap-1.5 text-[11px] font-medium text-[#0055A0]">
-                      <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-                      <span>{notifyMsg}</span>
-                    </p>
+                    <div className="mt-2 space-y-2">
+                      <p
+                        className={`flex items-start gap-1.5 text-[11px] font-medium ${
+                          notifySuccess ? 'text-[#0055A0]' : 'text-amber-900'
+                        }`}
+                      >
+                        {notifySuccess ? (
+                          <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                        ) : (
+                          <AlertCircle className="mt-0.5 h-3.5 w-3.5 shrink-0 text-amber-600" aria-hidden="true" />
+                        )}
+                        <span>{notifyMsg}</span>
+                      </p>
+                      {notifyShowFallbackBtn && (
+                        <Button
+                          type="button"
+                          size="sm"
+                          variant="outline"
+                          disabled={notifyBusy}
+                          onClick={handleEnableInAppLiveFromPopup}
+                          className="h-7 w-full border-[#0055A0]/40 bg-white text-[11px] font-bold text-[#0055A0] hover:bg-[#FFF8E7]"
+                        >
+                          Use In-App Live Notice Banner Instead
+                        </Button>
+                      )}
+                    </div>
                   )}
                 </div>
               )}

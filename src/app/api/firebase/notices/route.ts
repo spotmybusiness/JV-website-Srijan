@@ -49,6 +49,7 @@ const createNoticeSchema = z
       .optional()
       .nullable(),
     isPinned: z.boolean().optional().default(false),
+    showInTicker: z.boolean().optional().default(false),
     referenceNo: z.string().trim().max(100).optional().nullable(),
     tenderDeadline: z.string().trim().max(64).optional().nullable(),
   })
@@ -118,6 +119,7 @@ export async function POST(request: Request) {
     fileName: payload.fileName || null,
     fileSizeBytes: payload.fileSizeBytes || null,
     isPinned: payload.isPinned,
+    showInTicker: payload.showInTicker,
     referenceNo: payload.referenceNo || null,
     tenderDeadline: payload.tenderDeadline || null,
     authorUid: session.uid,
@@ -130,6 +132,7 @@ export async function POST(request: Request) {
   revalidatePath('/tenders');
   revalidatePath('/portal');
   revalidatePath('/');
+  revalidatePath('/', 'layout');
   revalidatePath('/staff-portal/notices');
   revalidatePath('/staff-portal/dashboard');
 

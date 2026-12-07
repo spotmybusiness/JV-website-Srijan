@@ -4,10 +4,9 @@ import { Noto_Sans_Bengali, Playfair_Display, Plus_Jakarta_Sans } from 'next/fon
 import './globals.css';
 import { PreferencesProvider } from '@/components/providers/PreferencesProvider';
 import { MotionProvider } from '@/components/motion/MotionProvider';
-import { UrgentAlertRibbon } from '@/components/layout/UrgentAlertRibbon';
-import { SiteNavbar } from '@/components/layout/SiteNavbar';
+import { SiteTopChrome } from '@/components/layout/SiteTopChrome';
 import { SiteFooter } from '@/components/layout/SiteFooter';
-import { getUrgentAlertConfig } from '@/lib/data/queries';
+import { getRollingTickerNotices, getUrgentAlertConfig } from '@/lib/data/queries';
 import { isFirebaseAdminConfigured } from '@/lib/firebase/config';
 
 const NoticePushWatcher = dynamic(() =>
@@ -60,7 +59,10 @@ export default async function RootLayout({
 }: Readonly<{
   children: React.ReactNode;
 }>) {
-  const urgentAlert = await getUrgentAlertConfig();
+  const [urgentAlert, tickerNotices] = await Promise.all([
+    getUrgentAlertConfig(),
+    getRollingTickerNotices(),
+  ]);
   const usingSeedFallback = !isFirebaseAdminConfigured();
 
   return (
@@ -79,8 +81,7 @@ export default async function RootLayout({
         </a>
         <PreferencesProvider>
           <MotionProvider>
-            <UrgentAlertRibbon alert={urgentAlert} />
-            <SiteNavbar />
+            <SiteTopChrome urgentAlert={urgentAlert} tickerNotices={tickerNotices} />
             <main id="main-content" className="flex-1">
               {children}
             </main>

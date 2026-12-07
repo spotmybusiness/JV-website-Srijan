@@ -6,7 +6,7 @@ import {
   getFirebaseSectionMeta,
   type FirebaseNoticeSectionId,
 } from '@/lib/firebase/sections';
-import type { Notice, Tender } from '@/types/database';
+import type { Notice, Tender, TickerNoticeItem } from '@/types/database';
 
 export const FIREBASE_NOTICES_COLLECTION = 'firebase_notices';
 
@@ -22,6 +22,7 @@ export interface FirebaseNoticeRecord {
   fileName: string | null;
   fileSizeBytes: number | null;
   isPinned: boolean;
+  showInTicker: boolean;
   referenceNo: string | null;
   tenderDeadline: string | null;
   authorUid: string;
@@ -43,6 +44,7 @@ export interface CreateFirebaseNoticeInput {
   fileName?: string | null;
   fileSizeBytes?: number | null;
   isPinned?: boolean;
+  showInTicker?: boolean;
   referenceNo?: string | null;
   tenderDeadline?: string | null;
   authorUid: string;
@@ -82,6 +84,7 @@ function mapDocToNoticeRecord(
     fileName: data.fileName ? String(data.fileName) : null,
     fileSizeBytes: typeof data.fileSizeBytes === 'number' ? data.fileSizeBytes : null,
     isPinned: Boolean(data.isPinned),
+    showInTicker: Boolean(data.showInTicker),
     referenceNo: data.referenceNo ? String(data.referenceNo) : null,
     tenderDeadline: data.tenderDeadline ? String(data.tenderDeadline) : null,
     authorUid: String(data.authorUid ?? ''),
@@ -145,6 +148,7 @@ export async function createFirebaseNotice(
     fileName: input.fileName || null,
     fileSizeBytes: input.fileSizeBytes || null,
     isPinned: Boolean(input.isPinned),
+    showInTicker: Boolean(input.showInTicker),
     referenceNo: input.referenceNo || null,
     tenderDeadline: input.tenderDeadline || null,
     authorUid: input.authorUid,
@@ -164,6 +168,7 @@ export async function updateFirebaseNotice(
   id: string,
   updates: Partial<{
     isPinned: boolean;
+    showInTicker: boolean;
     title: string;
     titleBn: string | null;
     description: string | null;
@@ -250,12 +255,39 @@ export function mapFirebaseNoticesToPublicNotices(records: FirebaseNoticeRecord[
         attachment_path: item.pdfUrl,
         attachment_size_bytes: item.fileSizeBytes,
         is_pinned: item.isPinned,
+        show_in_ticker: item.showInTicker,
         published_at: item.publishedAt,
         expires_at: null,
         created_by: null,
         updated_at: item.updatedAt,
         attachment_url: item.pdfUrl,
         reference_no: item.referenceNo ?? undefined,
+      };
+    });
+}
+
+export function mapFirebaseNoticesToTickerItems(
+  records: FirebaseNoticeRecord[]
+): TickerNoticeItem[] {
+  return records
+    .filter((item) => item.showInTicker)
+    .map((item) => {
+      const meta = getFirebaseSectionMeta(item.section);
+      const noticePublicId = `fb-${item.id}`;
+      return {
+        id: noticePublicId,
+        title_en: item.title,
+        title_bn: item.titleBn,
+        body_en: item.description,
+        body_bn: item.descriptionBn,
+        category: meta?.defaultCategory ?? 'general',
+        section_label: meta?.label ?? null,
+        reference_no: item.referenceNo ?? null,
+        href:
+          item.section === 'tender-notice'
+            ? '/tenders'
+            : `/notices?notice=${encodeURIComponent(noticePublicId)}`,
+        published_at: item.publishedAt,
       };
     });
 }

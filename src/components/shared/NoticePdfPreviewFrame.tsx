@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import { AlertCircle, Download, ExternalLink, FileText, Loader2 } from 'lucide-react';
+import { detectOS } from '@/lib/notifications/client';
 import { formatFileSize } from '@/lib/utils';
 
 interface NoticePdfPreviewFrameProps {
@@ -51,15 +52,30 @@ export function NoticePdfPreviewFrame({
 }: NoticePdfPreviewFrameProps) {
   const isSameOriginPdf = pdfUrl.startsWith('/api/firebase/pdf/');
   const externalEmbedUrl = toEmbeddablePdfUrl(pdfUrl);
+  const inlineOpenUrl = toInlineFetchUrl(pdfUrl);
   const downloadUrl = toDownloadPdfUrl(pdfUrl);
 
+  const [isAndroid, setIsAndroid] = useState(false);
   const [blobUrl, setBlobUrl] = useState<string | null>(null);
   const [loadingBlob, setLoadingBlob] = useState<boolean>(isSameOriginPdf);
   const [blobError, setBlobError] = useState<string | null>(null);
 
   useEffect(() => {
-    if (!isSameOriginPdf) {
-      return;
+    const android = detectOS() === 'android';
+    let cancelled = false;
+    queueMicrotask(() => {
+      if (!cancelled) {
+        setIsAndroid(android);
+        if (android) {
+          setLoadingBlob(false);
+        }
+      }
+    });
+
+    if (!isSameOriginPdf || android) {
+      return () => {
+        cancelled = true;
+      };
     }
 
     let revokedUrl: string | null = null;
@@ -71,7 +87,7 @@ export function NoticePdfPreviewFrame({
       setBlobUrl(null);
 
       try {
-        const res = await fetch(toInlineFetchUrl(pdfUrl), {
+        const res = await fetch(inlineOpenUrl, {
           signal: controller.signal,
           cache: 'no-store',
         });
@@ -102,12 +118,13 @@ export function NoticePdfPreviewFrame({
     void loadSameOriginPdfAsBlob();
 
     return () => {
+      cancelled = true;
       controller.abort();
       if (revokedUrl) {
         URL.revokeObjectURL(revokedUrl);
       }
     };
-  }, [isSameOriginPdf, pdfUrl]);
+  }, [inlineOpenUrl, isSameOriginPdf, pdfUrl]);
 
   const activeFrameSrc = isSameOriginPdf ? blobUrl : externalEmbedUrl;
 
@@ -123,16 +140,16 @@ export function NoticePdfPreviewFrame({
         <div className="flex flex-wrap items-center gap-2">
           <a
             href={downloadUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            download
+            target={isSameOriginPdf ? undefined : '_blank'}
+            rel={isSameOriginPdf ? undefined : 'noopener noreferrer'}
+            download={fileName || true}
             className="inline-flex items-center gap-1 rounded-lg border border-[#438BC4]/35 bg-white px-2.5 py-1 font-bold text-[#12284B] hover:bg-[#8CC1E9]/30"
           >
             <Download className="h-3.5 w-3.5 text-[#0055A0]" aria-hidden="true" />
             <span>Download</span>
           </a>
           <a
-            href={activeFrameSrc || pdfUrl}
+            href={activeFrameSrc || inlineOpenUrl}
             target="_blank"
             rel="noopener noreferrer"
             className="inline-flex items-center gap-1 rounded-lg bg-[#0055A0] px-2.5 py-1 font-bold text-white hover:bg-[#12284B]"
@@ -143,7 +160,39 @@ export function NoticePdfPreviewFrame({
         </div>
       </div>
 
-      {isSameOriginPdf && loadingBlob ? (
+      {isSameOriginPdf && isAndroid ? (
+        <div className="flex min-h-[280px] flex-1 flex-col items-center justify-center gap-4 rounded-xl border border-[#438BC4]/30 bg-[#FFF8E7]/55 p-6 text-center">
+          <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[#0055A0]/10 text-[#0055A0]">
+            <FileText className="h-6 w-6" aria-hidden="true" />
+          </div>
+          <div className="space-y-1">
+            <p className="text-sm font-bold text-[#12284B]">{fileName || title}</p>
+            <p className="max-w-sm text-xs text-[#12284B]/80">
+              Android browsers open official PDFs directly via your phone&apos;s PDF viewer or
+              Download Manager.
+            </p>
+          </div>
+          <div className="flex flex-wrap items-center justify-center gap-2.5">
+            <a
+              href={inlineOpenUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-1.5 rounded-lg bg-[#0055A0] px-4 py-2 text-xs font-bold text-white hover:bg-[#12284B]"
+            >
+              <span>View PDF Document</span>
+              <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
+            </a>
+            <a
+              href={downloadUrl}
+              download={fileName || true}
+              className="inline-flex items-center gap-1.5 rounded-lg border border-[#438BC4]/40 bg-white px-4 py-2 text-xs font-bold text-[#12284B] hover:bg-[#8CC1E9]/30"
+            >
+              <Download className="h-3.5 w-3.5 text-[#0055A0]" aria-hidden="true" />
+              <span>Download PDF ({formatFileSize(fileSizeBytes)})</span>
+            </a>
+          </div>
+        </div>
+      ) : isSameOriginPdf && loadingBlob ? (
         <div className="flex min-h-[340px] flex-1 flex-col items-center justify-center gap-3 rounded-xl border border-[#438BC4]/30 bg-slate-50 p-6 text-center sm:min-h-[480px]">
           <Loader2 className="h-6 w-6 animate-spin text-[#0055A0]" aria-hidden="true" />
           <p className="text-xs font-semibold text-[#12284B]/80">

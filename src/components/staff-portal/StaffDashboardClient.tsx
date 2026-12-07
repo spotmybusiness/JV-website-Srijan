@@ -14,6 +14,7 @@ import {
   FileUp,
   Images,
   LogOut,
+  Megaphone,
   Pin,
   PinOff,
   Search,
@@ -93,6 +94,7 @@ export function StaffDashboardClient({
   const [referenceNo, setReferenceNo] = useState('');
   const [tenderDeadline, setTenderDeadline] = useState('');
   const [isPinned, setIsPinned] = useState(false);
+  const [showInTicker, setShowInTicker] = useState(false);
   const [pdfFile, setPdfFile] = useState<File | null>(null);
   const [pdfUploadMode, setPdfUploadMode] = useState<UploadDestinationMode>('drive');
   const [externalPdfUrl, setExternalPdfUrl] = useState('');
@@ -291,6 +293,7 @@ export function StaffDashboardClient({
           fileName: uploaded?.fileName ?? null,
           fileSizeBytes: uploaded?.fileSizeBytes ?? null,
           isPinned,
+          showInTicker,
           referenceNo: referenceNo.trim() || null,
           tenderDeadline: deadlineIso,
         }),
@@ -318,6 +321,7 @@ export function StaffDashboardClient({
       setReferenceNo('');
       setTenderDeadline('');
       setIsPinned(false);
+      setShowInTicker(false);
       setPdfFile(null);
       setExternalPdfUrl('');
       if (fileInputRef.current) {
@@ -356,6 +360,21 @@ export function StaffDashboardClient({
     if (res.ok) {
       setNotices((prev) =>
         prev.map((n) => (n.id === item.id ? { ...n, isPinned: nextPinned } : n))
+      );
+      router.refresh();
+    }
+  }
+
+  async function handleToggleTicker(item: FirebaseNoticeRecord) {
+    const nextTicker = !item.showInTicker;
+    const res = await fetch(`/api/firebase/notices/${item.id}`, {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ showInTicker: nextTicker }),
+    });
+    if (res.ok) {
+      setNotices((prev) =>
+        prev.map((n) => (n.id === item.id ? { ...n, showInTicker: nextTicker } : n))
       );
       router.refresh();
     }
@@ -784,6 +803,24 @@ export function StaffDashboardClient({
                 <span>Pin this notice to top</span>
               </label>
 
+              <label className="flex cursor-pointer items-start gap-2.5 rounded-xl border border-[#438BC4]/30 bg-[#FFF8E7]/65 p-3 text-xs text-[#12284B]">
+                <input
+                  type="checkbox"
+                  checked={showInTicker}
+                  onChange={(e) => setShowInTicker(e.target.checked)}
+                  className="mt-0.5 h-4 w-4 shrink-0 accent-[#0055A0]"
+                />
+                <span className="space-y-0.5">
+                  <span className="flex items-center gap-1.5 font-bold text-[#12284B]">
+                    <Megaphone className="h-3.5 w-3.5 text-[#0055A0]" aria-hidden="true" />
+                    <span>Roll notice description &amp; body on top of all pages</span>
+                  </span>
+                  <span className="block text-[11px] font-medium text-[#12284B]/70">
+                    When checked, the notice title and body text roll across the top announcement ticker of the website.
+                  </span>
+                </span>
+              </label>
+
               <Button type="submit" disabled={submitting} className="w-full">
                 {submitting ? 'Uploading & Publishing...' : 'Publish Notice to Section'}
               </Button>
@@ -836,6 +873,11 @@ export function StaffDashboardClient({
                           {item.isPinned && (
                             <Badge variant="clouds" className="text-[10px]">
                               Pinned
+                            </Badge>
+                          )}
+                          {item.showInTicker && (
+                            <Badge variant="default" className="bg-[#0055A0] text-[10px] text-white">
+                              Rolling on Top
                             </Badge>
                           )}
                           {item.pdfUrl && (
@@ -899,6 +941,29 @@ export function StaffDashboardClient({
                             </a>
                           </>
                         )}
+                        <Button
+                          type="button"
+                          variant="ghost"
+                          size="icon"
+                          title={
+                            item.showInTicker
+                              ? 'Stop rolling on top of website'
+                              : 'Roll notice & description on top of website'
+                          }
+                          aria-label={
+                            item.showInTicker
+                              ? `Remove ${item.title} from top rolling ticker`
+                              : `Roll ${item.title} on top of website`
+                          }
+                          onClick={() => handleToggleTicker(item)}
+                          className={`h-8 w-8 ${
+                            item.showInTicker
+                              ? 'bg-[#0055A0]/15 text-[#0055A0]'
+                              : 'text-[#12284B]/60 hover:text-[#0055A0]'
+                          }`}
+                        >
+                          <Megaphone className="h-4 w-4" aria-hidden="true" />
+                        </Button>
                         <Button
                           type="button"
                           variant="ghost"

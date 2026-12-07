@@ -1,0 +1,157 @@
+'use client';
+
+import { useState, type CSSProperties } from 'react';
+import Link from 'next/link';
+import { Megaphone, Pause, Play } from 'lucide-react';
+import { usePreferences } from '@/components/providers/PreferencesProvider';
+import type { TickerNoticeItem } from '@/types/database';
+
+function formatTickerBody(raw: string | null | undefined, maxLen = 420): string {
+  if (!raw) return '';
+  const collapsed = raw.replace(/\s+/g, ' ').trim();
+  if (!collapsed) return '';
+  if (collapsed.length <= maxLen) return collapsed;
+  return `${collapsed.slice(0, maxLen).trimEnd()}…`;
+}
+
+export function RollingNoticeTicker({ notices }: { notices: TickerNoticeItem[] }) {
+  const { lang } = usePreferences();
+  const [paused, setPaused] = useState(false);
+
+  if (!notices || notices.length === 0) {
+    return null;
+  }
+
+  const formattedItems = notices.map((item) => {
+    const title = lang === 'bn' && item.title_bn ? item.title_bn : item.title_en;
+    const body = formatTickerBody(lang === 'bn' && item.body_bn ? item.body_bn : item.body_en);
+    const label = item.reference_no || item.section_label || null;
+    return {
+      id: item.id,
+      href: item.href || '/notices',
+      label,
+      title,
+      body,
+    };
+  });
+
+  // Repeat items inside a single half when there are very few notices so the marquee stays filled on wide screens
+  const repeatFactor = formattedItems.length === 1 ? 3 : formattedItems.length === 2 ? 2 : 1;
+  const halfTrackItems = Array.from({ length: repeatFactor }, (_, copyIndex) =>
+    formattedItems.map((item) => ({
+      ...item,
+      renderKey: `${item.id}-copy-${copyIndex}`,
+      isDuplicateInHalf: copyIndex > 0,
+    }))
+  ).flat();
+
+  const totalChars = halfTrackItems.reduce(
+    (sum, item) => sum + item.title.length + item.body.length + (item.label?.length ?? 0) + 12,
+    0
+  );
+  const durationSec = Math.max(20, Math.min(95, Math.round(totalChars / 7)));
+  const trackStyle = {
+    '--jv-ticker-duration': `${durationSec}s`,
+  } as CSSProperties;
+
+  return (
+    <div
+      role="region"
+      aria-label={lang === 'bn' ? 'সর্বশেষ নোটিশ স্ক্রলিং বার' : 'Rolling Notice Announcements'}
+      className="jv-ticker-region relative z-50 border-b border-[#8CC1E9]/35 bg-[#0055A0] text-white"
+    >
+      <div className="mx-auto flex h-9 max-w-7xl items-center gap-2 px-3 sm:gap-3 sm:px-6">
+        <Link
+          href="/notices"
+          className="inline-flex min-h-[24px] shrink-0 items-center gap-1.5 rounded-full bg-[#FFF8E7] px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-[#12284B] transition-colors hover:bg-[#8CC1E9]"
+        >
+          <Megaphone className="h-3 w-3 text-[#0055A0]" aria-hidden="true" />
+          <span>{lang === 'bn' ? 'বিজ্ঞপ্তি' : 'NOTICE'}</span>
+        </Link>
+
+        <div className="min-w-0 flex-1 overflow-hidden">
+          <div
+            className="jv-ticker-track items-center text-xs font-medium"
+            data-paused={paused ? 'true' : 'false'}
+            style={trackStyle}
+          >
+            {/* First seamless pass */}
+            <div className="flex shrink-0 items-center gap-8 pr-8">
+              {halfTrackItems.map((item) => (
+                <Link
+                  key={`a-${item.renderKey}`}
+                  href={item.href}
+                  aria-hidden={item.isDuplicateInHalf ? true : undefined}
+                  tabIndex={item.isDuplicateInHalf ? -1 : undefined}
+                  className="inline-flex shrink-0 items-center gap-2 whitespace-nowrap text-white/95 transition-colors hover:text-[#FFF8E7] hover:underline"
+                >
+                  {item.label && (
+                    <span className="rounded bg-white/15 px-1.5 py-0.5 text-[10px] font-bold tracking-wide text-[#FFF8E7]">
+                      {item.label}
+                    </span>
+                  )}
+                  <span className="font-bold text-white">{item.title}</span>
+                  {item.body && (
+                    <span className="text-white/90">
+                      <span className="mx-1.5 text-[#8CC1E9]" aria-hidden="true">
+                        &mdash;
+                      </span>
+                      {item.body}
+                    </span>
+                  )}
+                  <span className="ml-4 text-[#8CC1E9]/70" aria-hidden="true">
+                    &bull;
+                  </span>
+                </Link>
+              ))}
+            </div>
+
+            {/* Duplicate pass for continuous loop */}
+            <div className="flex shrink-0 items-center gap-8 pr-8" aria-hidden="true">
+              {halfTrackItems.map((item) => (
+                <Link
+                  key={`b-${item.renderKey}`}
+                  href={item.href}
+                  tabIndex={-1}
+                  className="inline-flex shrink-0 items-center gap-2 whitespace-nowrap text-white/95 transition-colors hover:text-[#FFF8E7] hover:underline"
+                >
+                  {item.label && (
+                    <span className="rounded bg-white/15 px-1.5 py-0.5 text-[10px] font-bold tracking-wide text-[#FFF8E7]">
+                      {item.label}
+                    </span>
+                  )}
+                  <span className="font-bold text-white">{item.title}</span>
+                  {item.body && (
+                    <span className="text-white/90">
+                      <span className="mx-1.5 text-[#8CC1E9]" aria-hidden="true">
+                        &mdash;
+                      </span>
+                      {item.body}
+                    </span>
+                  )}
+                  <span className="ml-4 text-[#8CC1E9]/70" aria-hidden="true">
+                    &bull;
+                  </span>
+                </Link>
+              ))}
+            </div>
+          </div>
+        </div>
+
+        <button
+          type="button"
+          onClick={() => setPaused((prev) => !prev)}
+          aria-pressed={paused}
+          aria-label={paused ? 'Resume rolling notice ticker' : 'Pause rolling notice ticker'}
+          className="inline-flex h-6 w-6 shrink-0 cursor-pointer items-center justify-center rounded-md text-[#FFF8E7] transition-colors hover:bg-white/15"
+        >
+          {paused ? (
+            <Play className="h-3 w-3" aria-hidden="true" />
+          ) : (
+            <Pause className="h-3 w-3" aria-hidden="true" />
+          )}
+        </button>
+      </div>
+    </div>
+  );
+}
