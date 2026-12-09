@@ -8,6 +8,7 @@ import {
   AlertCircle,
   CalendarDays,
   CheckCircle2,
+  Clock,
   Download,
   ExternalLink,
   FileText,
@@ -96,6 +97,30 @@ const DEFAULT_STAFF_QR_FALLBACK: DonationQrConfig = {
   updatedByEmail: null,
 };
 
+function getTodayIstDateString(): string {
+  return new Intl.DateTimeFormat('en-CA', {
+    timeZone: 'Asia/Kolkata',
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+  }).format(new Date());
+}
+
+function getDefaultScheduledIstDateTimeLocal(): string {
+  const plusOneHour = new Date(Date.now() + 60 * 60 * 1000);
+  const parts = new Intl.DateTimeFormat('en-GB', {
+    timeZone: 'Asia/Kolkata',
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+    hour: '2-digit',
+    minute: '2-digit',
+    hour12: false,
+  }).formatToParts(plusOneHour);
+  const get = (t: string) => parts.find((p) => p.type === t)?.value ?? '00';
+  return `${get('year')}-${get('month')}-${get('day')}T${get('hour')}:${get('minute')}`;
+}
+
 export function StaffDashboardClient({
   user,
   initialNotices,
@@ -110,6 +135,7 @@ export function StaffDashboardClient({
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   const [studioTab, setStudioTab] = useState<DashboardStudioTab>('notices');
+  const [renderNowMs, setRenderNowMs] = useState(() => Date.now());
   const [notices, setNotices] = useState<FirebaseNoticeRecord[]>(initialNotices);
   const [events, setEvents] = useState<FirebaseEventRecord[]>(initialEvents);
   const [galleryPhotos, setGalleryPhotos] = useState<FirebaseGalleryRecord[]>(initialGalleryPhotos);
@@ -122,14 +148,21 @@ export function StaffDashboardClient({
   >(initialDonationConfirmations);
   const [activeSectionTab, setActiveSectionTab] = useState<'all' | FirebaseNoticeSectionId>('all');
   const [formSection, setFormSection] = useState<FirebaseNoticeSectionId>('general-notice');
+  const [customNoticeType, setCustomNoticeType] = useState('');
   const [title, setTitle] = useState('');
   const [titleBn, setTitleBn] = useState('');
   const [description, setDescription] = useState('');
   const [descriptionBn, setDescriptionBn] = useState('');
   const [referenceNo, setReferenceNo] = useState('');
   const [tenderDeadline, setTenderDeadline] = useState('');
+  const [publicationDate, setPublicationDate] = useState(() => getTodayIstDateString());
+  const [scheduleEnabled, setScheduleEnabled] = useState(false);
+  const [scheduledFor, setScheduledFor] = useState(() => getDefaultScheduledIstDateTimeLocal());
   const [isPinned, setIsPinned] = useState(false);
-  const [showInTicker, setShowInTicker] = useState(false);
+  const [showInTicker, setShowInTicker] = useState(true);
+  const [noticeSortOrder, setNoticeSortOrder] = useState<'pinned-newest' | 'date-desc' | 'date-asc'>(
+    'pinned-newest'
+  );
   const [pdfFile, setPdfFile] = useState<File | null>(null);
   const [pdfUploadMode, setPdfUploadMode] = useState<UploadDestinationMode>('drive');
   const [externalPdfUrl, setExternalPdfUrl] = useState('');
@@ -154,9 +187,14 @@ export function StaffDashboardClient({
     return counts;
   }, [notices]);
 
+  const pendingAlumniCount = useMemo(
+    () => alumniRequests.filter((a) => a.status === 'pending').length,
+    [alumniRequests]
+  );
+
   const filteredNotices = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
-    return notices.filter((item) => {
+    const list = notices.filter((item) => {
       if (activeSectionTab !== 'all' && item.section !== activeSectionTab) {
         return false;
       }
@@ -166,6 +204,7 @@ export function StaffDashboardClient({
           item.titleBn ?? '',
           item.description ?? '',
           item.descriptionBn ?? '',
+          item.customNoticeType ?? '',
           item.referenceNo ?? '',
         ]
           .join(' ')
@@ -174,7 +213,16 @@ export function StaffDashboardClient({
       }
       return true;
     });
-  }, [notices, activeSectionTab, searchQuery]);
+
+    return [...list].sort((a, b) => {
+      if (noticeSortOrder === 'pinned-newest' && a.isPinned !== b.isPinned) {
+        return a.isPinned ? -1 : 1;
+      }
+      const timeA = new Date(a.publishedAt).getTime();
+      const timeB = new Date(b.publishedAt).getTime();
+      return noticeSortOrder === 'date-asc' ? timeA - timeB : timeB - timeA;
+    });
+  }, [notices, activeSectionTab, searchQuery, noticeSortOrder]);
 
   function handleSelectSectionTab(sectionId: 'all' | FirebaseNoticeSectionId) {
     setActiveSectionTab(sectionId);
@@ -314,11 +362,31 @@ export function StaffDashboardClient({
           ? new Date(tenderDeadline).toISOString()
           : null;
 
+      if (formSection === 'other' && customNoticeType.trim().length < 2) {
+        setStatusMessage({
+          type: 'error',
+          text: 'Please specify a custom notice type label when "Other Notice Type" is selected.',
+        });
+        setSubmitting(false);
+        return;
+      }
+
+      const scheduledForIso =
+        scheduleEnabled && scheduledFor ? `${scheduledFor}:00+05:30` : null;
+
+      const todayIst = getTodayIstDateString();
+      const publishedAtIso = scheduledForIso
+        ? scheduledForIso
+        : publicationDate && publicationDate !== todayIst
+          ? `${publicationDate}T12:00:00+05:30`
+          : null;
+
       const res = await fetch('/api/firebase/notices', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           section: formSection,
+          customNoticeType: formSection === 'other' ? customNoticeType.trim() : null,
           title: title.trim(),
           titleBn: titleBn.trim() || null,
           description: description.trim() || null,
@@ -331,6 +399,8 @@ export function StaffDashboardClient({
           showInTicker,
           referenceNo: referenceNo.trim() || null,
           tenderDeadline: deadlineIso,
+          publishedAt: publishedAtIso,
+          scheduledFor: scheduledForIso,
         }),
       });
 
@@ -349,26 +419,37 @@ export function StaffDashboardClient({
       }
 
       setNotices((prev) => [data.notice!, ...prev]);
+      setRenderNowMs(Date.now());
+      setCustomNoticeType('');
       setTitle('');
       setTitleBn('');
       setDescription('');
       setDescriptionBn('');
       setReferenceNo('');
       setTenderDeadline('');
+      setPublicationDate(getTodayIstDateString());
+      setScheduleEnabled(false);
+      setScheduledFor(getDefaultScheduledIstDateTimeLocal());
       setIsPinned(false);
-      setShowInTicker(false);
+      setShowInTicker(true);
       setPdfFile(null);
       setExternalPdfUrl('');
       if (fileInputRef.current) {
         fileInputRef.current.value = '';
       }
 
-      const secLabel = getFirebaseSectionMeta(formSection)?.label ?? formSection;
+      const secLabel =
+        formSection === 'other' && data.notice.customNoticeType
+          ? data.notice.customNoticeType
+          : getFirebaseSectionMeta(formSection)?.label ?? formSection;
       const sentCount = data.notificationStats?.sent ?? 0;
+      const isFutureScheduled =
+        Boolean(scheduledForIso) && Date.parse(scheduledForIso!) > Date.now();
       setStatusMessage({
         type: 'success',
-        text:
-          sentCount > 0
+        text: isFutureScheduled
+          ? `Scheduled "${data.notice.title}" (${secLabel}) for ${formatDateTimeIST(scheduledForIso!)} IST.`
+          : sentCount > 0
             ? `Published to ${secLabel}, synced live, and pushed browser notifications to ${sentCount} device${sentCount === 1 ? '' : 's'}.`
             : `Published to ${secLabel} and synced live to the school website.`,
       });
@@ -553,11 +634,24 @@ export function StaffDashboardClient({
             className={`inline-flex shrink-0 cursor-pointer items-center gap-2 rounded-xl px-3.5 py-2.5 text-xs font-bold transition-colors sm:px-4 sm:py-2 ${
               studioTab === 'alumni'
                 ? 'bg-[#12284B] text-white shadow-xs'
-                : 'border border-[#438BC4]/30 bg-slate-50 text-[#12284B] hover:border-[#0055A0]'
+                : pendingAlumniCount > 0
+                  ? 'border border-red-300 bg-red-50 text-red-900 hover:border-red-500'
+                  : 'border border-[#438BC4]/30 bg-slate-50 text-[#12284B] hover:border-[#0055A0]'
             }`}
           >
-            <Users className="h-4 w-4 text-[#8CC1E9]" aria-hidden="true" />
-            <span>Alumni Requests ({alumniRequests.filter((a) => a.status === 'pending').length} pending)</span>
+            <Users
+              className={`h-4 w-4 ${pendingAlumniCount > 0 ? 'text-red-500' : 'text-[#8CC1E9]'}`}
+              aria-hidden="true"
+            />
+            <span>Alumni Requests</span>
+            {pendingAlumniCount > 0 ? (
+              <span className="inline-flex items-center gap-1 rounded-full bg-red-600 px-2 py-0.5 text-[10px] font-bold text-white">
+                <span className="h-1.5 w-1.5 rounded-full bg-white animate-pulse" aria-hidden="true" />
+                {pendingAlumniCount} Pending
+              </span>
+            ) : (
+              <span>(0 pending)</span>
+            )}
           </button>
 
           <button
@@ -579,6 +673,33 @@ export function StaffDashboardClient({
           </button>
         </div>
       </div>
+
+      {/* Prominent Red Alert when Alumni Registrations await HM / Admin Approval */}
+      {pendingAlumniCount > 0 && studioTab !== 'alumni' && (
+        <div
+          role="status"
+          className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-red-300 bg-red-50 px-5 py-3.5 text-xs text-red-950 shadow-xs"
+        >
+          <div className="flex items-center gap-2.5 font-semibold">
+            <span className="h-2.5 w-2.5 shrink-0 rounded-full bg-red-600 animate-pulse" aria-hidden="true" />
+            <span>
+              <strong>Pending Alumni Approvals ({pendingAlumniCount}):</strong>{' '}
+              {pendingAlumniCount === 1
+                ? '1 alumni registration request is'
+                : `${pendingAlumniCount} alumni registration requests are`}{' '}
+              waiting for Headmaster / Admin roll-number &amp; marksheet review.
+            </span>
+          </div>
+          <Button
+            type="button"
+            size="sm"
+            onClick={() => setStudioTab('alumni')}
+            className="h-8 bg-red-600 text-white hover:bg-red-700"
+          >
+            Review Pending Alumni &rarr;
+          </Button>
+        </div>
+      )}
 
       {/* Unified 5 TB Google Drive Storage Connection & Fallback Quota Bar */}
       <GoogleDriveStorageSection sparkStats={sparkStats} />
@@ -741,6 +862,20 @@ export function StaffDashboardClient({
                 </select>
               </div>
 
+              {formSection === 'other' && (
+                <div className="space-y-1.5 rounded-xl border border-[#438BC4]/30 bg-[#FFF8E7]/55 p-3">
+                  <Label htmlFor="fb-custom-type">Specify Notice Type (Others) *</Label>
+                  <Input
+                    id="fb-custom-type"
+                    required
+                    maxLength={80}
+                    value={customNoticeType}
+                    onChange={(e) => setCustomNoticeType(e.target.value)}
+                    placeholder="e.g., Scholarship Circular, Annual Sports, PTM..."
+                  />
+                </div>
+              )}
+
               <div className="space-y-1.5">
                 <Label htmlFor="fb-title">Notice Title *</Label>
                 <Input
@@ -797,6 +932,53 @@ export function StaffDashboardClient({
                   />
                 </div>
               )}
+
+              {/* Publication Date Calendar + Future Scheduled Release */}
+              <div className="space-y-3 rounded-xl border border-[#438BC4]/25 bg-[#FFF8E7]/50 p-3.5">
+                <div className="space-y-1.5">
+                  <Label htmlFor="fb-pub-date" className="flex items-center gap-1.5 text-xs font-bold">
+                    <CalendarDays className="h-3.5 w-3.5 text-[#0055A0]" aria-hidden="true" />
+                    <span>Publication Date (Calendar)</span>
+                  </Label>
+                  <Input
+                    id="fb-pub-date"
+                    type="date"
+                    disabled={scheduleEnabled}
+                    value={publicationDate}
+                    onChange={(e) => setPublicationDate(e.target.value)}
+                  />
+                </div>
+
+                <label className="flex cursor-pointer items-center gap-2 text-xs font-semibold text-[#12284B]">
+                  <input
+                    type="checkbox"
+                    checked={scheduleEnabled}
+                    onChange={(e) => setScheduleEnabled(e.target.checked)}
+                    className="h-4 w-4 accent-[#0055A0]"
+                  />
+                  <Clock className="h-3.5 w-3.5 text-[#0055A0]" aria-hidden="true" />
+                  <span>Schedule notice publication for future date &amp; time</span>
+                </label>
+
+                {scheduleEnabled && (
+                  <div className="space-y-1.5">
+                    <Label htmlFor="fb-scheduled-for" className="text-xs font-bold text-[#0055A0]">
+                      Scheduled Publish Date &amp; Time (IST) *
+                    </Label>
+                    <Input
+                      id="fb-scheduled-for"
+                      type="datetime-local"
+                      required
+                      value={scheduledFor}
+                      onChange={(e) => setScheduledFor(e.target.value)}
+                    />
+                    <p className="text-[11px] text-[#12284B]/75">
+                      Stays hidden from public Notice Board and Top Rolling Ticker until this IST
+                      time.
+                    </p>
+                  </div>
+                )}
+              </div>
 
               <div className="space-y-1.5">
                 <Label htmlFor="fb-desc">Description / Notice Text</Label>
@@ -910,7 +1092,11 @@ export function StaffDashboardClient({
               </label>
 
               <Button type="submit" disabled={submitting} className="w-full">
-                {submitting ? 'Uploading & Publishing...' : 'Publish Notice to Section'}
+                {submitting
+                  ? 'Uploading & Publishing...'
+                  : scheduleEnabled
+                    ? 'Schedule Notice Publication'
+                    : 'Publish Notice to Section'}
               </Button>
             </form>
           </CardContent>
@@ -925,18 +1111,34 @@ export function StaffDashboardClient({
                   ? `All Published Notices (${filteredNotices.length})`
                   : `${getFirebaseSectionMeta(activeSectionTab)?.label ?? activeSectionTab} (${filteredNotices.length})`}
               </CardTitle>
-              <div className="relative w-full min-w-0 sm:w-56">
-                <Search
-                  className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#438BC4]"
-                  aria-hidden="true"
-                />
-                <Input
-                  type="search"
-                  value={searchQuery}
-                  onChange={(e) => setSearchQuery(e.target.value)}
-                  placeholder="Search notices..."
-                  className="h-9 pl-8 text-xs"
-                />
+              <div className="flex w-full flex-col gap-2 sm:w-auto sm:flex-row sm:items-center">
+                <select
+                  aria-label="Sort notices by date"
+                  value={noticeSortOrder}
+                  onChange={(e) =>
+                    setNoticeSortOrder(
+                      e.target.value as 'pinned-newest' | 'date-desc' | 'date-asc'
+                    )
+                  }
+                  className="h-9 rounded-lg border border-[#438BC4]/40 bg-white px-2.5 text-xs font-semibold text-[#12284B]"
+                >
+                  <option value="pinned-newest">Pinned &amp; Latest Date</option>
+                  <option value="date-desc">Date: Newest First ↓</option>
+                  <option value="date-asc">Date: Oldest First ↑</option>
+                </select>
+                <div className="relative w-full min-w-0 sm:w-48">
+                  <Search
+                    className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#438BC4]"
+                    aria-hidden="true"
+                  />
+                  <Input
+                    type="search"
+                    value={searchQuery}
+                    onChange={(e) => setSearchQuery(e.target.value)}
+                    placeholder="Search notices..."
+                    className="h-9 pl-8 text-xs"
+                  />
+                </div>
               </div>
             </div>
           </CardHeader>
@@ -956,8 +1158,18 @@ export function StaffDashboardClient({
                       <div className="space-y-1">
                         <div className="flex flex-wrap items-center gap-2">
                           <Badge variant="default" className="text-[10px]">
-                            {secMeta?.label ?? item.section}
+                            {item.section === 'other' && item.customNoticeType
+                              ? item.customNoticeType
+                              : secMeta?.label ?? item.section}
                           </Badge>
+                          {item.scheduledFor && Date.parse(item.scheduledFor) > renderNowMs && (
+                            <Badge
+                              variant="clouds"
+                              className="border border-amber-300 bg-amber-50 text-[10px] text-amber-900"
+                            >
+                              Scheduled: {formatDateTimeIST(item.scheduledFor)} IST
+                            </Badge>
+                          )}
                           {item.isPinned && (
                             <Badge variant="clouds" className="text-[10px]">
                               Pinned

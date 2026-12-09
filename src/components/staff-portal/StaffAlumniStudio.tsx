@@ -158,20 +158,37 @@ export function StaffAlumniStudio({ requests, onRequestsChange }: StaffAlumniStu
 
         <div className="mt-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex flex-wrap gap-1.5">
-            {(['pending', 'approved', 'rejected', 'all'] as const).map((tab) => (
-              <button
-                key={tab}
-                type="button"
-                onClick={() => setStatusFilter(tab)}
-                className={`cursor-pointer rounded-full px-3 py-1.5 text-xs font-bold capitalize transition-colors ${
-                  statusFilter === tab
-                    ? 'bg-[#12284B] text-white'
-                    : 'border border-[#438BC4]/30 bg-white text-[#12284B] hover:border-[#0055A0]'
-                }`}
-              >
-                {tab} ({counts[tab]})
-              </button>
-            ))}
+            {(['pending', 'approved', 'rejected', 'all'] as const).map((tab) => {
+              const isPendingTab = tab === 'pending' && counts.pending > 0;
+              return (
+                <button
+                  key={tab}
+                  type="button"
+                  onClick={() => setStatusFilter(tab)}
+                  className={`inline-flex cursor-pointer items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-bold capitalize transition-colors ${
+                    statusFilter === tab
+                      ? isPendingTab
+                        ? 'bg-red-600 text-white'
+                        : 'bg-[#12284B] text-white'
+                      : isPendingTab
+                        ? 'border border-red-300 bg-red-50 text-red-800 hover:bg-red-100'
+                        : 'border border-[#438BC4]/30 bg-white text-[#12284B] hover:border-[#0055A0]'
+                  }`}
+                >
+                  {isPendingTab && (
+                    <span
+                      className={`h-2 w-2 rounded-full ${
+                        statusFilter === tab ? 'bg-white' : 'bg-red-600 animate-pulse'
+                      }`}
+                      aria-hidden="true"
+                    />
+                  )}
+                  <span>
+                    {tab} ({counts[tab]})
+                  </span>
+                </button>
+              );
+            })}
           </div>
 
           <div className="relative w-full sm:w-64">
@@ -218,47 +235,55 @@ export function StaffAlumniStudio({ requests, onRequestsChange }: StaffAlumniStu
             appear here for Headmaster &amp; Admin approval.
           </div>
         ) : (
-          filtered.map((item) => (
-            <div key={item.id} className="space-y-4 py-5 first:pt-0 last:pb-0">
-              <div className="flex flex-wrap items-start justify-between gap-4">
-                <div className="flex items-start gap-3">
-                  {item.photoUrl && (
-                    /* eslint-disable-next-line @next/next/no-img-element */
-                    <img
-                      src={item.photoUrl}
-                      alt={item.fullName}
-                      className="h-12 w-12 shrink-0 rounded-xl border border-[#438BC4]/35 object-cover"
-                    />
-                  )}
-                  <div className="space-y-1">
-                    <div className="flex flex-wrap items-center gap-2">
-                      <Badge
-                        variant={
-                          item.status === 'approved'
-                            ? 'default'
-                            : item.status === 'rejected'
-                              ? 'clouds'
-                              : 'sky'
-                        }
-                        className="text-[10px] uppercase"
-                      >
-                        {item.status}
-                      </Badge>
-                      <span className="font-mono text-[11px] font-bold text-[#0055A0]">
-                        {item.referenceCode}
-                      </span>
-                      <span className="text-xs text-[#12284B]/60">
-                        Submitted {formatDateTimeIST(item.submittedAt)} IST
-                      </span>
+          filtered.map((item) => {
+            const isPending = item.status === 'pending';
+            return (
+              <div
+                key={item.id}
+                className={`space-y-4 py-5 first:pt-0 last:pb-0 ${
+                  isPending ? 'rounded-xl border-l-4 border-l-red-600 bg-red-50/40 px-4 my-2 first:mt-0' : ''
+                }`}
+              >
+                <div className="flex flex-wrap items-start justify-between gap-4">
+                  <div className="flex items-start gap-3">
+                    {item.photoUrl && (
+                      /* eslint-disable-next-line @next/next/no-img-element */
+                      <img
+                        src={item.photoUrl}
+                        alt={item.fullName}
+                        className="h-12 w-12 shrink-0 rounded-xl border border-[#438BC4]/35 object-cover"
+                      />
+                    )}
+                    <div className="space-y-1">
+                      <div className="flex flex-wrap items-center gap-2">
+                        {isPending ? (
+                          <span className="inline-flex items-center gap-1.5 rounded-full bg-red-600 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-white">
+                            <span className="h-1.5 w-1.5 rounded-full bg-white animate-pulse" aria-hidden="true" />
+                            Pending HM / Admin Approval
+                          </span>
+                        ) : (
+                          <Badge
+                            variant={item.status === 'approved' ? 'default' : 'clouds'}
+                            className="text-[10px] uppercase"
+                          >
+                            {item.status}
+                          </Badge>
+                        )}
+                        <span className="font-mono text-[11px] font-bold text-[#0055A0]">
+                          {item.referenceCode}
+                        </span>
+                        <span className="text-xs text-[#12284B]/60">
+                          Submitted {formatDateTimeIST(item.submittedAt)} IST
+                        </span>
+                      </div>
+                      <h3 className="text-base font-bold text-[#12284B]">{item.fullName}</h3>
+                      <p className="text-xs font-semibold text-[#0055A0]">
+                        Enrolled: {item.enrolledYear} ({item.yearsAtJv} yrs) • Madhyamik:{' '}
+                        {item.madhyamikYear} ({item.madhyamikSchool})
+                        {item.hsYear ? ` • H.S.: ${item.hsYear} (${item.hsSchool ?? 'JV'})` : ''}
+                      </p>
                     </div>
-                    <h3 className="text-base font-bold text-[#12284B]">{item.fullName}</h3>
-                    <p className="text-xs font-semibold text-[#0055A0]">
-                      Enrolled: {item.enrolledYear} ({item.yearsAtJv} yrs) • Madhyamik:{' '}
-                      {item.madhyamikYear} ({item.madhyamikSchool})
-                      {item.hsYear ? ` • H.S.: ${item.hsYear} (${item.hsSchool ?? 'JV'})` : ''}
-                    </p>
                   </div>
-                </div>
 
                 <div className="flex flex-wrap items-center gap-2">
                   {item.certificateUrl && (
@@ -339,14 +364,32 @@ export function StaffAlumniStudio({ requests, onRequestsChange }: StaffAlumniStu
                 </div>
                 <div>
                   <span className="block text-[10px] font-bold uppercase text-[#0055A0]">
-                    Remembered Teachers &amp; Memories
+                    JV Board Roll Numbers &amp; Memories
                   </span>
+                  <p className="mt-1 font-semibold text-[#12284B]">
+                    Class X (JV):{' '}
+                    <span className="font-mono text-[#0055A0]">
+                      {item.passedMadhyamikFromJv
+                        ? `Yes • Roll: ${item.madhyamikRollNo || 'Not provided'}`
+                        : `No (${item.madhyamikSchool})`}
+                    </span>
+                  </p>
+                  <p className="font-semibold text-[#12284B]">
+                    Class XII (JV):{' '}
+                    <span className="font-mono text-[#0055A0]">
+                      {item.passedHsFromJv
+                        ? `Yes • Roll: ${item.hsRollNo || 'Not provided'}`
+                        : item.hsYear
+                          ? `No (${item.hsSchool || 'Other'})`
+                          : 'N/A'}
+                    </span>
+                  </p>
                   {item.rememberedTeachers && (
-                    <p className="mt-1 font-medium text-[#12284B]">
+                    <p className="mt-0.5 font-medium text-[#12284B]">
                       Teachers: {item.rememberedTeachers}
                     </p>
                   )}
-                  <p className="mt-0.5 line-clamp-3 text-[#12284B]/80">
+                  <p className="mt-0.5 line-clamp-2 text-[#12284B]/80">
                     {item.memories || 'No memories written.'}
                   </p>
                 </div>
@@ -359,8 +402,9 @@ export function StaffAlumniStudio({ requests, onRequestsChange }: StaffAlumniStu
                   {item.reviewedAt ? ` on ${formatDateTimeIST(item.reviewedAt)} IST` : ''}
                 </p>
               )}
-            </div>
-          ))
+              </div>
+            );
+          })
         )}
       </CardContent>
     </Card>

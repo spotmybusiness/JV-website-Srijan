@@ -39,10 +39,14 @@ export function AlumniRegistrationClient() {
   const [occupation, setOccupation] = useState('');
   const [enrolledYear, setEnrolledYear] = useState('');
   const [yearsAtJv, setYearsAtJv] = useState('');
+  const [passedMadhyamikFromJv, setPassedMadhyamikFromJv] = useState(true);
   const [madhyamikYear, setMadhyamikYear] = useState('');
   const [madhyamikSchool, setMadhyamikSchool] = useState('Jadavpur Vidyapith');
+  const [madhyamikRollNo, setMadhyamikRollNo] = useState('');
+  const [passedHsFromJv, setPassedHsFromJv] = useState(false);
   const [hsYear, setHsYear] = useState('');
   const [hsSchool, setHsSchool] = useState('Jadavpur Vidyapith');
+  const [hsRollNo, setHsRollNo] = useState('');
   const [rememberedTeachers, setRememberedTeachers] = useState('');
   const [memories, setMemories] = useState('');
 
@@ -127,6 +131,20 @@ export function AlumniRegistrationClient() {
       return;
     }
 
+    if (passedMadhyamikFromJv && madhyamikRollNo.trim().length < 2) {
+      setErrorMsg(
+        'Please enter your Madhyamik Roll Number as you passed Class X from Jadavpur Vidyapith.'
+      );
+      return;
+    }
+
+    if (passedHsFromJv && (hsYear.trim().length !== 4 || hsRollNo.trim().length < 2)) {
+      setErrorMsg(
+        'Please enter both your Higher Secondary passing year and Roll Number for Class XII from Jadavpur Vidyapith.'
+      );
+      return;
+    }
+
     const cleanPhone = phone.replace(/\D/g, '');
     if (cleanPhone.length !== 10) {
       setErrorMsg('Please enter a valid 10-digit mobile number without +91 or 0.');
@@ -155,10 +173,18 @@ export function AlumniRegistrationClient() {
           occupation: occupation.trim() || null,
           enrolledYear: enrolledYear.trim(),
           yearsAtJv: Number(yearsAtJv),
+          passedMadhyamikFromJv,
           madhyamikYear: madhyamikYear.trim(),
-          madhyamikSchool: madhyamikSchool.trim(),
+          madhyamikSchool: passedMadhyamikFromJv ? 'Jadavpur Vidyapith' : madhyamikSchool.trim(),
+          madhyamikRollNo: madhyamikRollNo.trim() || null,
+          passedHsFromJv,
           hsYear: hsYear.trim() || null,
-          hsSchool: hsYear.trim() ? hsSchool.trim() || 'Jadavpur Vidyapith' : null,
+          hsSchool: passedHsFromJv
+            ? 'Jadavpur Vidyapith'
+            : hsYear.trim()
+              ? hsSchool.trim() || 'Jadavpur Vidyapith'
+              : null,
+          hsRollNo: hsRollNo.trim() || null,
           rememberedTeachers: rememberedTeachers.trim() || null,
           memories: memories.trim() || null,
           photoUrl: uploadedPhoto?.url ?? null,
@@ -190,10 +216,14 @@ export function AlumniRegistrationClient() {
       setOccupation('');
       setEnrolledYear('');
       setYearsAtJv('');
+      setPassedMadhyamikFromJv(true);
       setMadhyamikYear('');
       setMadhyamikSchool('Jadavpur Vidyapith');
+      setMadhyamikRollNo('');
+      setPassedHsFromJv(false);
       setHsYear('');
       setHsSchool('Jadavpur Vidyapith');
+      setHsRollNo('');
       setRememberedTeachers('');
       setMemories('');
       setPhotoFile(null);
@@ -443,52 +473,188 @@ export function AlumniRegistrationClient() {
               </div>
             </div>
 
-            {/* Academic History */}
-            <div className="grid gap-5 rounded-2xl border border-[#438BC4]/25 bg-[#FFF8E7]/45 p-4 sm:grid-cols-2 sm:p-5">
-              <div className="space-y-1.5">
-                <Label htmlFor="alm-madhyamik-yr">Madhyamik appearing year *</Label>
-                <Input
-                  id="alm-madhyamik-yr"
-                  inputMode="numeric"
-                  maxLength={4}
-                  required
-                  value={madhyamikYear}
-                  onChange={(e) => setMadhyamikYear(e.target.value.replace(/\D/g, '').slice(0, 4))}
-                  placeholder="e.g., 2010"
-                />
+            {/* Foolproof JV Academic Verification History */}
+            <div className="space-y-5 rounded-2xl border border-[#438BC4]/30 bg-[#FFF8E7]/55 p-4 sm:p-5">
+              <div>
+                <p className="text-xs font-bold uppercase tracking-wider text-[#0055A0]">
+                  Academic Verification at Jadavpur Vidyapith
+                </p>
+                <p className="mt-0.5 text-[11px] text-[#12284B]/75">
+                  Roll numbers are kept strictly confidential for Headmaster &amp; Admin records
+                  verification and are never shown publicly.
+                </p>
               </div>
 
-              <div className="space-y-1.5">
-                <Label htmlFor="alm-madhyamik-sch">Class X school name *</Label>
-                <Input
-                  id="alm-madhyamik-sch"
-                  required
-                  maxLength={90}
-                  value={madhyamikSchool}
-                  onChange={(e) => setMadhyamikSchool(e.target.value)}
-                />
+              {/* Class X / Madhyamik check */}
+              <div className="space-y-3 rounded-xl border border-[#438BC4]/25 bg-white p-4">
+                <div className="flex flex-col justify-between gap-2 sm:flex-row sm:items-center">
+                  <Label className="text-xs font-bold text-[#12284B]">
+                    Did you pass Class X (Madhyamik) from Jadavpur Vidyapith? *
+                  </Label>
+                  <div className="flex items-center gap-2">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setPassedMadhyamikFromJv(true);
+                        setMadhyamikSchool('Jadavpur Vidyapith');
+                      }}
+                      className={`cursor-pointer rounded-lg px-3 py-1.5 text-xs font-bold transition-colors ${
+                        passedMadhyamikFromJv
+                          ? 'bg-[#0055A0] text-white'
+                          : 'border border-[#438BC4]/35 bg-slate-50 text-[#12284B]'
+                      }`}
+                    >
+                      Yes (From JV)
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setPassedMadhyamikFromJv(false);
+                        setMadhyamikSchool('');
+                        setMadhyamikRollNo('');
+                      }}
+                      className={`cursor-pointer rounded-lg px-3 py-1.5 text-xs font-bold transition-colors ${
+                        !passedMadhyamikFromJv
+                          ? 'bg-[#12284B] text-white'
+                          : 'border border-[#438BC4]/35 bg-slate-50 text-[#12284B]'
+                      }`}
+                    >
+                      No (Other School)
+                    </button>
+                  </div>
+                </div>
+
+                <div className="grid gap-4 sm:grid-cols-3">
+                  <div className="space-y-1.5">
+                    <Label htmlFor="alm-madhyamik-yr">Madhyamik passing year *</Label>
+                    <Input
+                      id="alm-madhyamik-yr"
+                      inputMode="numeric"
+                      maxLength={4}
+                      required
+                      value={madhyamikYear}
+                      onChange={(e) => setMadhyamikYear(e.target.value.replace(/\D/g, '').slice(0, 4))}
+                      placeholder="e.g., 2010"
+                    />
+                  </div>
+
+                  <div className="space-y-1.5">
+                    <Label htmlFor="alm-madhyamik-sch">Class X school name *</Label>
+                    <Input
+                      id="alm-madhyamik-sch"
+                      required
+                      maxLength={90}
+                      readOnly={passedMadhyamikFromJv}
+                      value={passedMadhyamikFromJv ? 'Jadavpur Vidyapith' : madhyamikSchool}
+                      onChange={(e) => setMadhyamikSchool(e.target.value)}
+                      placeholder="Enter Class X school name"
+                      className={passedMadhyamikFromJv ? 'bg-slate-50 font-semibold' : ''}
+                    />
+                  </div>
+
+                  {passedMadhyamikFromJv && (
+                    <div className="space-y-1.5">
+                      <Label htmlFor="alm-madhyamik-roll" className="text-[#0055A0]">
+                        Madhyamik Roll Number @ JV *
+                      </Label>
+                      <Input
+                        id="alm-madhyamik-roll"
+                        required
+                        maxLength={50}
+                        value={madhyamikRollNo}
+                        onChange={(e) => setMadhyamikRollNo(e.target.value)}
+                        placeholder="e.g., 123456N 0042"
+                      />
+                    </div>
+                  )}
+                </div>
               </div>
 
-              <div className="space-y-1.5">
-                <Label htmlFor="alm-hs-yr">Higher Secondary (H.S.) year (if applicable)</Label>
-                <Input
-                  id="alm-hs-yr"
-                  inputMode="numeric"
-                  maxLength={4}
-                  value={hsYear}
-                  onChange={(e) => setHsYear(e.target.value.replace(/\D/g, '').slice(0, 4))}
-                  placeholder="e.g., 2012"
-                />
-              </div>
+              {/* Class XII / H.S. check */}
+              <div className="space-y-3 rounded-xl border border-[#438BC4]/25 bg-white p-4">
+                <div className="flex flex-col justify-between gap-2 sm:flex-row sm:items-center">
+                  <Label className="text-xs font-bold text-[#12284B]">
+                    Did you pass Class XII (Higher Secondary) from Jadavpur Vidyapith? *
+                  </Label>
+                  <div className="flex items-center gap-2">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setPassedHsFromJv(true);
+                        setHsSchool('Jadavpur Vidyapith');
+                      }}
+                      className={`cursor-pointer rounded-lg px-3 py-1.5 text-xs font-bold transition-colors ${
+                        passedHsFromJv
+                          ? 'bg-[#0055A0] text-white'
+                          : 'border border-[#438BC4]/35 bg-slate-50 text-[#12284B]'
+                      }`}
+                    >
+                      Yes (From JV)
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setPassedHsFromJv(false);
+                        setHsRollNo('');
+                      }}
+                      className={`cursor-pointer rounded-lg px-3 py-1.5 text-xs font-bold transition-colors ${
+                        !passedHsFromJv
+                          ? 'bg-[#12284B] text-white'
+                          : 'border border-[#438BC4]/35 bg-slate-50 text-[#12284B]'
+                      }`}
+                    >
+                      No / Different School
+                    </button>
+                  </div>
+                </div>
 
-              <div className="space-y-1.5">
-                <Label htmlFor="alm-hs-sch">Class XII school name (if applicable)</Label>
-                <Input
-                  id="alm-hs-sch"
-                  maxLength={90}
-                  value={hsSchool}
-                  onChange={(e) => setHsSchool(e.target.value)}
-                />
+                <div className="grid gap-4 sm:grid-cols-3">
+                  <div className="space-y-1.5">
+                    <Label htmlFor="alm-hs-yr">
+                      Higher Secondary (H.S.) year {passedHsFromJv ? '*' : '(Optional)'}
+                    </Label>
+                    <Input
+                      id="alm-hs-yr"
+                      inputMode="numeric"
+                      maxLength={4}
+                      required={passedHsFromJv}
+                      value={hsYear}
+                      onChange={(e) => setHsYear(e.target.value.replace(/\D/g, '').slice(0, 4))}
+                      placeholder="e.g., 2012"
+                    />
+                  </div>
+
+                  <div className="space-y-1.5">
+                    <Label htmlFor="alm-hs-sch">
+                      Class XII school name {passedHsFromJv ? '*' : '(Optional)'}
+                    </Label>
+                    <Input
+                      id="alm-hs-sch"
+                      maxLength={90}
+                      readOnly={passedHsFromJv}
+                      value={passedHsFromJv ? 'Jadavpur Vidyapith' : hsSchool}
+                      onChange={(e) => setHsSchool(e.target.value)}
+                      placeholder="Leave blank if N/A"
+                      className={passedHsFromJv ? 'bg-slate-50 font-semibold' : ''}
+                    />
+                  </div>
+
+                  {passedHsFromJv && (
+                    <div className="space-y-1.5">
+                      <Label htmlFor="alm-hs-roll" className="text-[#0055A0]">
+                        H.S. Roll Number @ JV *
+                      </Label>
+                      <Input
+                        id="alm-hs-roll"
+                        required
+                        maxLength={50}
+                        value={hsRollNo}
+                        onChange={(e) => setHsRollNo(e.target.value)}
+                        placeholder="e.g., 400112 089"
+                      />
+                    </div>
+                  )}
+                </div>
               </div>
             </div>
 

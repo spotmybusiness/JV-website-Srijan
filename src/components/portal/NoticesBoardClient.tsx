@@ -71,6 +71,7 @@ export function NoticesBoardClient({
   const { lang } = usePreferences();
   const [categoryFilter, setCategoryFilter] = useState<'all' | NoticeCategory>('all');
   const [classFilter, setClassFilter] = useState<string>('all');
+  const [sortOrder, setSortOrder] = useState<'pinned-newest' | 'date-desc' | 'date-asc'>('pinned-newest');
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedNotice, setSelectedNotice] = useState<Notice | null>(null);
 
@@ -93,7 +94,7 @@ export function NoticesBoardClient({
 
   const filteredNotices = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
-    return notices.filter((notice) => {
+    const list = notices.filter((notice) => {
       if (categoryFilter !== 'all' && notice.category !== categoryFilter) {
         return false;
       }
@@ -118,7 +119,16 @@ export function NoticesBoardClient({
       }
       return true;
     });
-  }, [notices, categoryFilter, classFilter, searchQuery]);
+
+    return [...list].sort((a, b) => {
+      if (sortOrder === 'pinned-newest' && a.is_pinned !== b.is_pinned) {
+        return a.is_pinned ? -1 : 1;
+      }
+      const timeA = new Date(a.published_at).getTime();
+      const timeB = new Date(b.published_at).getTime();
+      return sortOrder === 'date-asc' ? timeA - timeB : timeB - timeA;
+    });
+  }, [notices, categoryFilter, classFilter, sortOrder, searchQuery]);
 
   const selectedPdfUrl = selectedNotice
     ? getPublicMediaUrl(selectedNotice.attachment_path)
@@ -157,8 +167,8 @@ export function NoticesBoardClient({
             })}
           </div>
 
-          {/* Search & Class Filter */}
-          <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center">
+          {/* Search, Class Filter & Date Sorting */}
+          <div className="flex flex-col gap-2.5 sm:flex-row sm:flex-wrap sm:items-center">
             <select
               aria-label="Filter by Class"
               value={classFilter}
@@ -175,7 +185,26 @@ export function NoticesBoardClient({
               ))}
             </select>
 
-            <div className="relative w-full min-w-0 sm:w-64">
+            <select
+              aria-label="Sort notices by date"
+              value={sortOrder}
+              onChange={(e) =>
+                setSortOrder(e.target.value as 'pinned-newest' | 'date-desc' | 'date-asc')
+              }
+              className="h-10 w-full rounded-lg border border-[#438BC4]/40 bg-white px-3 text-xs font-semibold text-[#12284B] focus-visible:border-[#0055A0] sm:w-auto"
+            >
+              <option value="pinned-newest">
+                {lang === 'bn' ? 'পিন করা ও সাম্প্রতিক' : 'Pinned & Latest Date'}
+              </option>
+              <option value="date-desc">
+                {lang === 'bn' ? 'তারিখ: নতুন আগে ↓' : 'Date: Newest First ↓'}
+              </option>
+              <option value="date-asc">
+                {lang === 'bn' ? 'তারিখ: পুরোনো আগে ↑' : 'Date: Oldest First ↑'}
+              </option>
+            </select>
+
+            <div className="relative w-full min-w-0 sm:w-56">
               <Search
                 className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#438BC4]"
                 aria-hidden="true"

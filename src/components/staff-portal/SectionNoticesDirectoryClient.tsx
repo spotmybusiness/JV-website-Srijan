@@ -34,6 +34,9 @@ export function SectionNoticesDirectoryClient({
   const [selectedSection, setSelectedSection] = useState<'all' | FirebaseNoticeSectionId>(
     validInitial
   );
+  const [sortOrder, setSortOrder] = useState<'pinned-newest' | 'date-desc' | 'date-asc'>(
+    'pinned-newest'
+  );
   const [searchQuery, setSearchQuery] = useState('');
   const [previewNotice, setPreviewNotice] = useState<FirebaseNoticeRecord | null>(null);
 
@@ -48,7 +51,7 @@ export function SectionNoticesDirectoryClient({
 
   const filteredNotices = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
-    return notices.filter((item) => {
+    const list = notices.filter((item) => {
       if (selectedSection !== 'all' && item.section !== selectedSection) return false;
       if (q) {
         const hay = [
@@ -56,6 +59,7 @@ export function SectionNoticesDirectoryClient({
           item.titleBn ?? '',
           item.description ?? '',
           item.descriptionBn ?? '',
+          item.customNoticeType ?? '',
           item.referenceNo ?? '',
         ]
           .join(' ')
@@ -64,7 +68,16 @@ export function SectionNoticesDirectoryClient({
       }
       return true;
     });
-  }, [notices, selectedSection, searchQuery]);
+
+    return [...list].sort((a, b) => {
+      if (sortOrder === 'pinned-newest' && a.isPinned !== b.isPinned) {
+        return a.isPinned ? -1 : 1;
+      }
+      const timeA = new Date(a.publishedAt).getTime();
+      const timeB = new Date(b.publishedAt).getTime();
+      return sortOrder === 'date-asc' ? timeA - timeB : timeB - timeA;
+    });
+  }, [notices, selectedSection, sortOrder, searchQuery]);
 
   const institutionalSections = FIREBASE_NOTICE_SECTIONS.filter(
     (s) => s.group === 'institutional'
@@ -104,18 +117,32 @@ export function SectionNoticesDirectoryClient({
             ))}
           </div>
 
-          <div className="relative w-full min-w-0 sm:w-60">
-            <Search
-              className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#438BC4]"
-              aria-hidden="true"
-            />
-            <Input
-              type="search"
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="Search section circulars..."
-              className="pl-9 text-xs"
-            />
+          <div className="flex w-full flex-col gap-2 sm:w-auto sm:flex-row sm:items-center">
+            <select
+              aria-label="Sort section notices by date"
+              value={sortOrder}
+              onChange={(e) =>
+                setSortOrder(e.target.value as 'pinned-newest' | 'date-desc' | 'date-asc')
+              }
+              className="h-10 rounded-lg border border-[#438BC4]/40 bg-white px-3 text-xs font-semibold text-[#12284B]"
+            >
+              <option value="pinned-newest">Pinned &amp; Latest Date</option>
+              <option value="date-desc">Date: Newest First ↓</option>
+              <option value="date-asc">Date: Oldest First ↑</option>
+            </select>
+            <div className="relative w-full min-w-0 sm:w-56">
+              <Search
+                className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#438BC4]"
+                aria-hidden="true"
+              />
+              <Input
+                type="search"
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                placeholder="Search section circulars..."
+                className="pl-9 text-xs"
+              />
+            </div>
           </div>
         </div>
 
@@ -157,7 +184,9 @@ export function SectionNoticesDirectoryClient({
                   <div className="space-y-2">
                     <div className="flex flex-wrap items-center gap-2">
                       <Badge variant="default" className="text-[10px]">
-                        {secMeta?.label ?? item.section}
+                        {item.section === 'other' && item.customNoticeType
+                          ? item.customNoticeType
+                          : secMeta?.label ?? item.section}
                       </Badge>
                       {item.isPinned && (
                         <Badge variant="clouds" className="text-[10px]">

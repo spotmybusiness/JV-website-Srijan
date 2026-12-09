@@ -13,6 +13,7 @@ export const FIREBASE_NOTICES_COLLECTION = 'firebase_notices';
 export interface FirebaseNoticeRecord {
   id: string;
   section: FirebaseNoticeSectionId;
+  customNoticeType: string | null;
   title: string;
   titleBn: string | null;
   description: string | null;
@@ -25,6 +26,7 @@ export interface FirebaseNoticeRecord {
   showInTicker: boolean;
   referenceNo: string | null;
   tenderDeadline: string | null;
+  scheduledFor: string | null;
   authorUid: string;
   authorEmail: string;
   authorName: string;
@@ -35,6 +37,7 @@ export interface FirebaseNoticeRecord {
 
 export interface CreateFirebaseNoticeInput {
   section: FirebaseNoticeSectionId;
+  customNoticeType?: string | null;
   title: string;
   titleBn?: string | null;
   description?: string | null;
@@ -47,10 +50,22 @@ export interface CreateFirebaseNoticeInput {
   showInTicker?: boolean;
   referenceNo?: string | null;
   tenderDeadline?: string | null;
+  publishedAt?: string | null;
+  scheduledFor?: string | null;
   authorUid: string;
   authorEmail: string;
   authorName: string;
   authorRole: 'headmaster' | 'admin';
+}
+
+export function isNoticeReleasedNow(
+  record: Pick<FirebaseNoticeRecord, 'scheduledFor'>,
+  nowMs = Date.now()
+): boolean {
+  if (!record.scheduledFor) return true;
+  const scheduledMs = Date.parse(record.scheduledFor);
+  if (Number.isNaN(scheduledMs)) return true;
+  return scheduledMs <= nowMs;
 }
 
 function toIsoString(value: unknown): string {
@@ -75,6 +90,7 @@ function mapDocToNoticeRecord(
   return {
     id,
     section: (data.section ?? 'general-notice') as FirebaseNoticeSectionId,
+    customNoticeType: data.customNoticeType ? String(data.customNoticeType) : null,
     title: String(data.title ?? ''),
     titleBn: data.titleBn ? String(data.titleBn) : null,
     description: data.description ? String(data.description) : null,
@@ -87,6 +103,7 @@ function mapDocToNoticeRecord(
     showInTicker: Boolean(data.showInTicker),
     referenceNo: data.referenceNo ? String(data.referenceNo) : null,
     tenderDeadline: data.tenderDeadline ? String(data.tenderDeadline) : null,
+    scheduledFor: data.scheduledFor ? toIsoString(data.scheduledFor) : null,
     authorUid: String(data.authorUid ?? ''),
     authorEmail: String(data.authorEmail ?? ''),
     authorName: String(data.authorName ?? 'School Administration'),
@@ -136,9 +153,16 @@ export async function createFirebaseNotice(
   ]);
   const db = getAdminDb();
   const nowIso = new Date().toISOString();
+  const effectivePublishedAt =
+    input.scheduledFor && !Number.isNaN(Date.parse(input.scheduledFor))
+      ? new Date(input.scheduledFor).toISOString()
+      : input.publishedAt && !Number.isNaN(Date.parse(input.publishedAt))
+        ? new Date(input.publishedAt).toISOString()
+        : nowIso;
 
   const docPayload = {
     section: input.section,
+    customNoticeType: input.customNoticeType || null,
     title: input.title,
     titleBn: input.titleBn || null,
     description: input.description || null,
@@ -151,13 +175,17 @@ export async function createFirebaseNotice(
     showInTicker: Boolean(input.showInTicker),
     referenceNo: input.referenceNo || null,
     tenderDeadline: input.tenderDeadline || null,
+    scheduledFor:
+      input.scheduledFor && !Number.isNaN(Date.parse(input.scheduledFor))
+        ? new Date(input.scheduledFor).toISOString()
+        : null,
     authorUid: input.authorUid,
     authorEmail: input.authorEmail,
     authorName: input.authorName,
     authorRole: input.authorRole,
-    publishedAt: nowIso,
+    publishedAt: effectivePublishedAt,
     updatedAt: nowIso,
-    publishedAtTs: Timestamp.now(),
+    publishedAtTs: Timestamp.fromDate(new Date(effectivePublishedAt)),
   };
 
   const ref = await db.collection(FIREBASE_NOTICES_COLLECTION).add(docPayload);
@@ -169,6 +197,9 @@ export async function updateFirebaseNotice(
   updates: Partial<{
     isPinned: boolean;
     showInTicker: boolean;
+    customNoticeType: string | null;
+    scheduledFor: string | null;
+    publishedAt: string;
     title: string;
     titleBn: string | null;
     description: string | null;
@@ -239,15 +270,19 @@ export async function deleteFirebaseNotice(id: string): Promise<boolean> {
 
 export function mapFirebaseNoticesToPublicNotices(records: FirebaseNoticeRecord[]): Notice[] {
   return records
-    .filter((item) => item.section !== 'tender-notice')
+    .filter((item) => item.section !== 'tender-notice' && isNoticeReleasedNow(item))
     .map((item) => {
       const meta = getFirebaseSectionMeta(item.section);
-      const sectionTag = meta ? `[${meta.label}] ` : '';
+      const displaySectionLabel =
+        item.section === 'other' && item.customNoticeType
+          ? item.customNoticeType
+          : meta?.label ?? null;
+      const sectionTag = displaySectionLabel ? `[${displaySectionLabel}] ` : '';
       return {
         id: `fb-${item.id}`,
         title_en: item.title,
         title_bn: item.titleBn,
-        body_en: item.description ? `${sectionTag}${item.description}` : meta?.label ?? null,
+        body_en: item.description ? `${sectionTag}${item.description}` : displaySectionLabel,
         body_bn: item.descriptionBn,
         category: meta?.defaultCategory ?? 'general',
         target_class_ids:
@@ -270,10 +305,14 @@ export function mapFirebaseNoticesToTickerItems(
   records: FirebaseNoticeRecord[]
 ): TickerNoticeItem[] {
   return records
-    .filter((item) => item.showInTicker)
+    .filter((item) => item.showInTicker && isNoticeReleasedNow(item))
     .map((item) => {
       const meta = getFirebaseSectionMeta(item.section);
       const noticePublicId = `fb-${item.id}`;
+      const displaySectionLabel =
+        item.section === 'other' && item.customNoticeType
+          ? item.customNoticeType
+          : meta?.label ?? null;
       return {
         id: noticePublicId,
         title_en: item.title,
@@ -281,7 +320,7 @@ export function mapFirebaseNoticesToTickerItems(
         body_en: item.description,
         body_bn: item.descriptionBn,
         category: meta?.defaultCategory ?? 'general',
-        section_label: meta?.label ?? null,
+        section_label: displaySectionLabel,
         reference_no: item.referenceNo ?? null,
         href:
           item.section === 'tender-notice'
@@ -294,7 +333,7 @@ export function mapFirebaseNoticesToTickerItems(
 
 export function mapFirebaseNoticesToPublicTenders(records: FirebaseNoticeRecord[]): Tender[] {
   return records
-    .filter((item) => item.section === 'tender-notice')
+    .filter((item) => item.section === 'tender-notice' && isNoticeReleasedNow(item))
     .map((item) => {
       const deadline = item.tenderDeadline || item.publishedAt;
       const isOpen = new Date(deadline).getTime() > Date.now();

@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import { ArrowLeft, LayoutGrid } from 'lucide-react';
-import { listFirebaseNotices } from '@/lib/firebase/notices';
+import { isNoticeReleasedNow, listFirebaseNotices } from '@/lib/firebase/notices';
 import { SectionNoticesDirectoryClient } from '@/components/staff-portal/SectionNoticesDirectoryClient';
 
 export const revalidate = 60;
@@ -17,7 +17,8 @@ export default async function StaffPortalPublicNoticesPage({
   searchParams: Promise<{ section?: string }>;
 }) {
   const params = await searchParams;
-  const notices = await listFirebaseNotices(undefined, 150);
+  const allNotices = await listFirebaseNotices(undefined, 150);
+  const notices = allNotices.filter((item) => isNoticeReleasedNow(item));
 
   return (
     <div className="min-h-screen bg-slate-50/70">

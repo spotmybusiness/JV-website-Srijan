@@ -26,10 +26,14 @@ export interface FirebaseAlumniApplicationRecord {
   occupation: string | null;
   enrolledYear: string;
   yearsAtJv: number;
+  passedMadhyamikFromJv: boolean;
   madhyamikYear: string;
   madhyamikSchool: string;
+  madhyamikRollNo: string | null;
+  passedHsFromJv: boolean;
   hsYear: string | null;
   hsSchool: string | null;
+  hsRollNo: string | null;
   rememberedTeachers: string | null;
   memories: string | null;
   photoUrl: string | null;
@@ -56,10 +60,14 @@ export interface CreateAlumniApplicationInput {
   occupation?: string | null;
   enrolledYear: string;
   yearsAtJv: number;
+  passedMadhyamikFromJv?: boolean;
   madhyamikYear: string;
   madhyamikSchool: string;
+  madhyamikRollNo?: string | null;
+  passedHsFromJv?: boolean;
   hsYear?: string | null;
   hsSchool?: string | null;
+  hsRollNo?: string | null;
   rememberedTeachers?: string | null;
   memories?: string | null;
   photoUrl?: string | null;
@@ -166,10 +174,23 @@ function mapDocToAlumniRecord(
     occupation: data.occupation ? String(data.occupation) : null,
     enrolledYear: String(data.enrolledYear ?? ''),
     yearsAtJv: typeof data.yearsAtJv === 'number' ? data.yearsAtJv : Number(data.yearsAtJv ?? 0),
+    passedMadhyamikFromJv:
+      typeof data.passedMadhyamikFromJv === 'boolean'
+        ? data.passedMadhyamikFromJv
+        : String(data.madhyamikSchool ?? '').toLowerCase().includes('jadavpur vidyapith'),
     madhyamikYear: String(data.madhyamikYear ?? ''),
     madhyamikSchool: String(data.madhyamikSchool ?? 'Jadavpur Vidyapith'),
+    madhyamikRollNo: data.madhyamikRollNo ? String(data.madhyamikRollNo) : null,
+    passedHsFromJv:
+      typeof data.passedHsFromJv === 'boolean'
+        ? data.passedHsFromJv
+        : Boolean(
+            data.hsYear &&
+              String(data.hsSchool ?? '').toLowerCase().includes('jadavpur vidyapith')
+          ),
     hsYear: data.hsYear ? String(data.hsYear) : null,
     hsSchool: data.hsSchool ? String(data.hsSchool) : null,
+    hsRollNo: data.hsRollNo ? String(data.hsRollNo) : null,
     rememberedTeachers: data.rememberedTeachers ? String(data.rememberedTeachers) : null,
     memories: data.memories ? String(data.memories) : null,
     photoUrl: data.photoUrl ? String(data.photoUrl) : null,
@@ -231,10 +252,14 @@ export async function createAlumniApplication(
     occupation: input.occupation || null,
     enrolledYear: input.enrolledYear,
     yearsAtJv: input.yearsAtJv,
+    passedMadhyamikFromJv: Boolean(input.passedMadhyamikFromJv),
     madhyamikYear: input.madhyamikYear,
     madhyamikSchool: input.madhyamikSchool,
+    madhyamikRollNo: input.madhyamikRollNo || null,
+    passedHsFromJv: Boolean(input.passedHsFromJv),
     hsYear: input.hsYear || null,
     hsSchool: input.hsSchool || null,
+    hsRollNo: input.hsRollNo || null,
     rememberedTeachers: input.rememberedTeachers || null,
     memories: input.memories || null,
     photoUrl: input.photoUrl || null,

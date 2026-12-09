@@ -3,7 +3,7 @@ import { ArrowLeft } from 'lucide-react';
 import { getPublicClasses, getPublicNotices } from '@/lib/data/queries';
 import { NoticesBoardClient } from '@/components/portal/NoticesBoardClient';
 
-export const revalidate = 300;
+export const revalidate = 60;
 
 export const metadata = {
   title: 'Bilingual Notice Board',

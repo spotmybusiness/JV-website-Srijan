@@ -11,7 +11,8 @@ export type FirebaseNoticeSectionId =
   | 'class-12'
   | 'general-notice'
   | 'public-notice'
-  | 'tender-notice';
+  | 'tender-notice'
+  | 'other';
 
 export interface FirebaseSectionMeta {
   id: FirebaseNoticeSectionId;
@@ -120,6 +121,15 @@ export const FIREBASE_NOTICE_SECTIONS: FirebaseSectionMeta[] = [
     labelBn: 'টেন্ডার বিজ্ঞপ্তি',
     group: 'institutional',
     description: 'Government NIQ/NIT tender documents, quotation deadlines & procurement PDFs.',
+    defaultCategory: 'general',
+    mappedClassIds: [],
+  },
+  {
+    id: 'other',
+    label: 'Other Notice Type',
+    labelBn: 'অন্যান্য বিজ্ঞপ্তি',
+    group: 'institutional',
+    description: 'Custom circular categories specified by Headmaster or School Admin.',
     defaultCategory: 'general',
     mappedClassIds: [],
   },

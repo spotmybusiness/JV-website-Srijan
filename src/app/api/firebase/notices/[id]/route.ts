@@ -9,6 +9,9 @@ import { FIREBASE_SECTION_IDS } from '@/lib/firebase/sections';
 const updateSchema = z.object({
   isPinned: z.boolean().optional(),
   showInTicker: z.boolean().optional(),
+  customNoticeType: z.string().trim().max(80).optional().nullable(),
+  scheduledFor: z.string().trim().max(64).optional().nullable(),
+  publishedAt: z.string().trim().max(64).optional(),
   title: z.string().trim().min(3).max(240).optional(),
   titleBn: z.string().trim().max(240).optional().nullable(),
   description: z.string().trim().max(8000).optional().nullable(),
