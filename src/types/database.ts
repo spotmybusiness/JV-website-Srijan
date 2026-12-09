@@ -135,3 +135,35 @@ export interface TickerNoticeItem {
   href: string;
   published_at: string;
 }
+
+export type AlumniRequestStatus = 'pending' | 'approved' | 'rejected';
+
+export interface PublicAlumniMember {
+  id: string;
+  referenceCode: string;
+  fullName: string;
+  enrolledYear: string;
+  yearsAtJv: number;
+  madhyamikYear: string;
+  madhyamikSchool: string;
+  hsYear: string | null;
+  hsSchool: string | null;
+  rememberedTeachers: string | null;
+  memories: string | null;
+  photoUrl: string | null;
+  approvedAt: string;
+}
+
+export interface DonationQrConfig {
+  enabled: boolean;
+  qrImageUrl: string | null;
+  qrStoragePath: string | null;
+  payeeName: string;
+  upiId: string | null;
+  bankDetails: string | null;
+  instructions: string | null;
+  updatedAt: string | null;
+  updatedByEmail: string | null;
+}
+
+export type DonationConfirmationStatus = 'pending' | 'verified' | 'rejected';

@@ -10,9 +10,11 @@ import {
   Compass,
   FileText,
   GraduationCap,
+  HeartHandshake,
   LayoutGrid,
   Menu,
   ShieldCheck,
+  Users,
   X,
 } from 'lucide-react';
 import { usePreferences } from '@/components/providers/PreferencesProvider';
@@ -78,6 +80,8 @@ export function SiteNavbar({ topOffsetClass = 'top-9' }: { topOffsetClass?: stri
     { label: copy.navAdmissions, href: '/admissions', icon: GraduationCap },
     { label: copy.navEvents, href: '/events', icon: CalendarDays },
     { label: copy.navNotices, href: '/notices', icon: FileText },
+    { label: lang === 'bn' ? 'প্রাক্তনী' : 'Alumni', href: '/alumni', icon: Users },
+    { label: lang === 'bn' ? 'অনুদান' : 'Donate', href: '/donate', icon: HeartHandshake },
     { label: copy.navPortal, href: '/portal', icon: LayoutGrid },
   ];
 
@@ -131,7 +135,7 @@ export function SiteNavbar({ topOffsetClass = 'top-9' }: { topOffsetClass?: stri
                   key={item.label}
                   href={item.href}
                   className={cn(
-                    'inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-[11px] font-semibold uppercase tracking-wider transition-colors xl:px-3.5',
+                    'inline-flex items-center gap-1.5 rounded-full px-2.5 py-1.5 text-[11px] font-semibold uppercase tracking-wider transition-colors xl:px-3',
                     isActive
                       ? 'bg-[#0055A0] text-white'
                       : 'text-white/90 hover:bg-white/15 hover:text-[#FFF8E7]'

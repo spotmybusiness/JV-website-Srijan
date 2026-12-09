@@ -12,6 +12,7 @@ import {
   ExternalLink,
   FileText,
   FileUp,
+  HeartHandshake,
   Images,
   LogOut,
   Megaphone,
@@ -20,6 +21,7 @@ import {
   Search,
   Trash2,
   UserCheck,
+  Users,
   ShieldCheck,
   X,
 } from 'lucide-react';
@@ -35,11 +37,18 @@ import type {
   FirebaseGalleryRecord,
   SparkMediaStats,
 } from '@/lib/firebase/media-content';
+import type {
+  FirebaseAlumniApplicationRecord,
+  FirebaseDonationConfirmationRecord,
+} from '@/lib/firebase/alumni-donations';
+import type { DonationQrConfig } from '@/types/database';
 import {
   GoogleDriveStorageSection,
   UploadDestinationControl,
   type UploadDestinationMode,
 } from '@/components/staff-portal/GoogleDriveStorageBar';
+import { StaffAlumniStudio } from '@/components/staff-portal/StaffAlumniStudio';
+import { StaffDonationsStudio } from '@/components/staff-portal/StaffDonationsStudio';
 import { StaffEventsStudio } from '@/components/staff-portal/StaffEventsStudio';
 import { StaffGalleryStudio } from '@/components/staff-portal/StaffGalleryStudio';
 import {
@@ -57,7 +66,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input, Label, Textarea } from '@/components/ui/input';
 import { formatDateIST, formatDateTimeIST, formatFileSize } from '@/lib/utils';
 
-type DashboardStudioTab = 'notices' | 'events' | 'gallery';
+type DashboardStudioTab = 'notices' | 'events' | 'gallery' | 'alumni' | 'donations';
 
 interface StaffDashboardClientProps {
   user: FirebaseVerifiedUser;
@@ -65,11 +74,27 @@ interface StaffDashboardClientProps {
   initialEvents?: FirebaseEventRecord[];
   initialGalleryPhotos?: FirebaseGalleryRecord[];
   sparkStats?: SparkMediaStats;
+  initialAlumniRequests?: FirebaseAlumniApplicationRecord[];
+  initialDonationQrConfig?: DonationQrConfig;
+  initialDonationConfirmations?: FirebaseDonationConfirmationRecord[];
 }
 
 const MAX_PDF_BYTES = 10 * 1024 * 1024; // 10 MB (Free Spark-plan Firestore chunked upload)
 const MAX_DRIVE_PDF_BYTES = 150 * 1024 * 1024; // 150 MB (5 TB Google Drive upload)
 const CHUNK_SIZE_BYTES = 500 * 1024; // 500 KB per chunk
+
+const DEFAULT_STAFF_QR_FALLBACK: DonationQrConfig = {
+  enabled: true,
+  qrImageUrl: null,
+  qrStoragePath: null,
+  payeeName: 'Jadavpur Vidyapith',
+  upiId: null,
+  bankDetails: null,
+  instructions:
+    'Scan the official QR code with any UPI app and submit the Payment Confirmation form below.',
+  updatedAt: null,
+  updatedByEmail: null,
+};
 
 export function StaffDashboardClient({
   user,
@@ -77,6 +102,9 @@ export function StaffDashboardClient({
   initialEvents = [],
   initialGalleryPhotos = [],
   sparkStats,
+  initialAlumniRequests = [],
+  initialDonationQrConfig = DEFAULT_STAFF_QR_FALLBACK,
+  initialDonationConfirmations = [],
 }: StaffDashboardClientProps) {
   const router = useRouter();
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -85,6 +113,13 @@ export function StaffDashboardClient({
   const [notices, setNotices] = useState<FirebaseNoticeRecord[]>(initialNotices);
   const [events, setEvents] = useState<FirebaseEventRecord[]>(initialEvents);
   const [galleryPhotos, setGalleryPhotos] = useState<FirebaseGalleryRecord[]>(initialGalleryPhotos);
+  const [alumniRequests, setAlumniRequests] =
+    useState<FirebaseAlumniApplicationRecord[]>(initialAlumniRequests);
+  const [donationQrConfig, setDonationQrConfig] =
+    useState<DonationQrConfig>(initialDonationQrConfig);
+  const [donationConfirmations, setDonationConfirmations] = useState<
+    FirebaseDonationConfirmationRecord[]
+  >(initialDonationConfirmations);
   const [activeSectionTab, setActiveSectionTab] = useState<'all' | FirebaseNoticeSectionId>('all');
   const [formSection, setFormSection] = useState<FirebaseNoticeSectionId>('general-notice');
   const [title, setTitle] = useState('');
@@ -509,11 +544,64 @@ export function StaffDashboardClient({
             <Images className="h-4 w-4 text-[#8CC1E9]" aria-hidden="true" />
             <span>Website Gallery ({galleryPhotos.length})</span>
           </button>
+
+          <button
+            type="button"
+            role="tab"
+            aria-selected={studioTab === 'alumni'}
+            onClick={() => setStudioTab('alumni')}
+            className={`inline-flex shrink-0 cursor-pointer items-center gap-2 rounded-xl px-3.5 py-2.5 text-xs font-bold transition-colors sm:px-4 sm:py-2 ${
+              studioTab === 'alumni'
+                ? 'bg-[#12284B] text-white shadow-xs'
+                : 'border border-[#438BC4]/30 bg-slate-50 text-[#12284B] hover:border-[#0055A0]'
+            }`}
+          >
+            <Users className="h-4 w-4 text-[#8CC1E9]" aria-hidden="true" />
+            <span>Alumni Requests ({alumniRequests.filter((a) => a.status === 'pending').length} pending)</span>
+          </button>
+
+          <button
+            type="button"
+            role="tab"
+            aria-selected={studioTab === 'donations'}
+            onClick={() => setStudioTab('donations')}
+            className={`inline-flex shrink-0 cursor-pointer items-center gap-2 rounded-xl px-3.5 py-2.5 text-xs font-bold transition-colors sm:px-4 sm:py-2 ${
+              studioTab === 'donations'
+                ? 'bg-[#12284B] text-white shadow-xs'
+                : 'border border-[#438BC4]/30 bg-slate-50 text-[#12284B] hover:border-[#0055A0]'
+            }`}
+          >
+            <HeartHandshake className="h-4 w-4 text-[#8CC1E9]" aria-hidden="true" />
+            <span>
+              Donations &amp; QR (
+              {donationConfirmations.filter((d) => d.status === 'pending').length} pending)
+            </span>
+          </button>
         </div>
       </div>
 
       {/* Unified 5 TB Google Drive Storage Connection & Fallback Quota Bar */}
       <GoogleDriveStorageSection sparkStats={sparkStats} />
+
+      {studioTab === 'alumni' && (
+        <div data-motion-skip-batch="true">
+          <StaffAlumniStudio
+            requests={alumniRequests}
+            onRequestsChange={setAlumniRequests}
+          />
+        </div>
+      )}
+
+      {studioTab === 'donations' && (
+        <div data-motion-skip-batch="true">
+          <StaffDonationsStudio
+            qrConfig={donationQrConfig}
+            onQrConfigChange={setDonationQrConfig}
+            confirmations={donationConfirmations}
+            onConfirmationsChange={setDonationConfirmations}
+          />
+        </div>
+      )}
 
       {studioTab === 'events' && (
         <div data-motion-skip-batch="true">

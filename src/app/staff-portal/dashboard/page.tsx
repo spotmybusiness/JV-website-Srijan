@@ -1,5 +1,10 @@
 import { redirect } from 'next/navigation';
 import { getVerifiedFirebaseSession } from '@/lib/firebase/auth-server';
+import {
+  getDonationQrConfig,
+  listAllAlumniApplications,
+  listAllDonationConfirmations,
+} from '@/lib/firebase/alumni-donations';
 import { listFirebaseNotices } from '@/lib/firebase/notices';
 import {
   getSparkMediaStats,
@@ -20,11 +25,22 @@ export default async function StaffPortalDashboardPage() {
     redirect('/staff-portal');
   }
 
-  const [notices, events, galleryPhotos, sparkStats] = await Promise.all([
+  const [
+    notices,
+    events,
+    galleryPhotos,
+    sparkStats,
+    alumniRequests,
+    donationQrConfig,
+    donationConfirmations,
+  ] = await Promise.all([
     listFirebaseNotices(undefined, 150),
     listFirebaseEvents(100),
     listFirebaseGalleryPhotos(200),
     getSparkMediaStats(),
+    listAllAlumniApplications(250),
+    getDonationQrConfig(),
+    listAllDonationConfirmations(250),
   ]);
 
   return (
@@ -32,7 +48,7 @@ export default async function StaffPortalDashboardPage() {
       <section className="border-b border-[#438BC4]/25 bg-[#12284B] py-8 text-white">
         <div className="mx-auto max-w-7xl px-4 sm:px-6">
           <p className="text-xs font-bold uppercase tracking-widest text-[#8CC1E9]">
-            Firebase Institutional CMS • Notices (V–XII), Events &amp; Campus Gallery
+            Firebase Institutional CMS • Notices (V–XII), Alumni, Donations &amp; Media
           </p>
           <h1 className="mt-1 font-editorial text-3xl font-bold">
             Headmaster &amp; Admin Upload Studio
@@ -47,6 +63,9 @@ export default async function StaffPortalDashboardPage() {
           initialEvents={events}
           initialGalleryPhotos={galleryPhotos}
           sparkStats={sparkStats}
+          initialAlumniRequests={alumniRequests}
+          initialDonationQrConfig={donationQrConfig}
+          initialDonationConfirmations={donationConfirmations}
         />
       </div>
     </div>

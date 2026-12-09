@@ -5,7 +5,9 @@ import {
   FileCheck2,
   FileText,
   Gavel,
+  HeartHandshake,
   Lock,
+  Users,
 } from 'lucide-react';
 import { getPublicNotices, getPublicTenders } from '@/lib/data/queries';
 import { NoticeAlertsToggle } from '@/components/notices/NoticeAlertsToggle';
@@ -44,6 +46,18 @@ const UTILITY_LINKS = [
     desc: 'Attendance policy, uniform code, library rules & campus conduct.',
     href: '/academics/rules',
     icon: FileCheck2,
+  },
+  {
+    title: 'Alumni Association & Membership',
+    desc: 'Welcome Back registration form & Headmaster/Admin verified directory.',
+    href: '/alumni',
+    icon: Users,
+  },
+  {
+    title: 'Donate & Payment Confirmation',
+    desc: 'Contribute via Official School QR Code and confirm your transaction.',
+    href: '/donate',
+    icon: HeartHandshake,
   },
 ] as const;
 

@@ -167,7 +167,17 @@ export function SiteFooter({ usingSeedFallback }: { usingSeedFallback: boolean }
               </li>
               <li>
                 <Link href="/alumni" className="hover:text-[#8CC1E9]">
-                  Alumni Association
+                  Alumni Registration
+                </Link>
+              </li>
+              <li>
+                <Link href="/alumni/membership" className="hover:text-[#8CC1E9]">
+                  Alumni Membership Records
+                </Link>
+              </li>
+              <li>
+                <Link href="/donate" className="hover:text-[#8CC1E9]">
+                  Donate &amp; Payment Confirmation
                 </Link>
               </li>
             </ul>
