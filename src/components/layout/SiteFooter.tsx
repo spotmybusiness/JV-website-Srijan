@@ -14,7 +14,7 @@ export function SiteFooter({ usingSeedFallback }: { usingSeedFallback: boolean }
 
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
-    const launchedAsPwa = params.get('source') === 'pwa';
+    const launchedAsPwa = params.get('source') === 'pwa' || params.get('source') === 'staff-pwa';
     if (launchedAsPwa) {
       try {
         window.sessionStorage.setItem('jv_pwa_session', '1');

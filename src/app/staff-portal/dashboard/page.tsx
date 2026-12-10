@@ -44,30 +44,15 @@ export default async function StaffPortalDashboardPage() {
   ]);
 
   return (
-    <div className="min-h-screen bg-slate-50">
-      <section className="border-b border-[#438BC4]/25 bg-[#12284B] py-8 text-white">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6">
-          <p className="text-xs font-bold uppercase tracking-widest text-[#8CC1E9]">
-            Firebase Institutional CMS • Notices (V–XII), Alumni, Donations &amp; Media
-          </p>
-          <h1 className="mt-1 font-editorial text-3xl font-bold">
-            Headmaster &amp; Admin Upload Studio
-          </h1>
-        </div>
-      </section>
-
-      <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6">
-        <StaffDashboardClient
-          user={session}
-          initialNotices={notices}
-          initialEvents={events}
-          initialGalleryPhotos={galleryPhotos}
-          sparkStats={sparkStats}
-          initialAlumniRequests={alumniRequests}
-          initialDonationQrConfig={donationQrConfig}
-          initialDonationConfirmations={donationConfirmations}
-        />
-      </div>
-    </div>
+    <StaffDashboardClient
+      user={session}
+      initialNotices={notices}
+      initialEvents={events}
+      initialGalleryPhotos={galleryPhotos}
+      sparkStats={sparkStats}
+      initialAlumniRequests={alumniRequests}
+      initialDonationQrConfig={donationQrConfig}
+      initialDonationConfirmations={donationConfirmations}
+    />
   );
 }

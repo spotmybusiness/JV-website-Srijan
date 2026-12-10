@@ -1,6 +1,6 @@
 'use client';
 
-import { useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { signOut } from 'firebase/auth';
@@ -20,6 +20,7 @@ import {
   Pin,
   PinOff,
   Search,
+  Smartphone,
   Trash2,
   UserCheck,
   Users,
@@ -48,10 +49,13 @@ import {
   UploadDestinationControl,
   type UploadDestinationMode,
 } from '@/components/staff-portal/GoogleDriveStorageBar';
+import { HeadmasterMobileConsole } from '@/components/staff-portal/HeadmasterMobileConsole';
 import { StaffAlumniStudio } from '@/components/staff-portal/StaffAlumniStudio';
 import { StaffDonationsStudio } from '@/components/staff-portal/StaffDonationsStudio';
 import { StaffEventsStudio } from '@/components/staff-portal/StaffEventsStudio';
 import { StaffGalleryStudio } from '@/components/staff-portal/StaffGalleryStudio';
+import { StaffPwaInstallManager } from '@/components/staff-portal/StaffPwaInstallManager';
+import { isRunningStandalone } from '@/lib/notifications/client';
 import {
   NoticePdfPreviewFrame,
   toDownloadPdfUrl,
@@ -135,6 +139,7 @@ export function StaffDashboardClient({
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   const [studioTab, setStudioTab] = useState<DashboardStudioTab>('notices');
+  const [simpleAppMode, setSimpleAppMode] = useState<boolean>(user.role === 'headmaster');
   const [renderNowMs, setRenderNowMs] = useState(() => Date.now());
   const [notices, setNotices] = useState<FirebaseNoticeRecord[]>(initialNotices);
   const [events, setEvents] = useState<FirebaseEventRecord[]>(initialEvents);
@@ -175,6 +180,31 @@ export function StaffDashboardClient({
     type: 'success' | 'error';
     text: string;
   } | null>(null);
+
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const launchedAsStaffPwa = params.get('source') === 'staff-pwa' || isRunningStandalone();
+    let storedPref: string | null = null;
+    try {
+      storedPref = window.localStorage.getItem('jv_staff_ui_mode');
+    } catch {
+      storedPref = null;
+    }
+    if (storedPref === 'simple' || (storedPref === null && (user.role === 'headmaster' || launchedAsStaffPwa))) {
+      queueMicrotask(() => setSimpleAppMode(true));
+    } else if (storedPref === 'full') {
+      queueMicrotask(() => setSimpleAppMode(false));
+    }
+  }, [user.role]);
+
+  function handleSetUiMode(useSimple: boolean) {
+    setSimpleAppMode(useSimple);
+    try {
+      window.localStorage.setItem('jv_staff_ui_mode', useSimple ? 'simple' : 'full');
+    } catch {
+      // Ignore storage error
+    }
+  }
 
   const sectionCounts = useMemo(() => {
     const counts: Record<string, number> = { all: notices.length };
@@ -532,8 +562,58 @@ export function StaffDashboardClient({
     (s) => s.group === 'institutional'
   );
 
+  if (simpleAppMode) {
+    return (
+      <HeadmasterMobileConsole
+        user={user}
+        notices={notices}
+        events={events}
+        alumniRequests={alumniRequests}
+        donationConfirmations={donationConfirmations}
+        onSwitchToFullStudio={() => handleSetUiMode(false)}
+        onNoticeCreated={(added) => setNotices((prev) => [added, ...prev])}
+        onNoticeUpdated={(id, patch) =>
+          setNotices((prev) => prev.map((n) => (n.id === id ? { ...n, ...patch } : n)))
+        }
+        onNoticeDeleted={(id) => {
+          setNotices((prev) => prev.filter((n) => n.id !== id));
+          if (previewNotice?.id === id) setPreviewNotice(null);
+        }}
+        onEventCreated={(ev, syncedGallery) => {
+          setEvents((prev) => [ev, ...prev]);
+          if (syncedGallery && syncedGallery.length > 0) {
+            setGalleryPhotos((prev) => [...syncedGallery, ...prev]);
+          }
+        }}
+        onEventDeleted={(id) => setEvents((prev) => prev.filter((ev) => ev.id !== id))}
+        onAlumniUpdated={(updated) =>
+          setAlumniRequests((prev) => prev.map((a) => (a.id === updated.id ? updated : a)))
+        }
+        onDonationUpdated={(updated) =>
+          setDonationConfirmations((prev) =>
+            prev.map((d) => (d.id === updated.id ? updated : d))
+          )
+        }
+      />
+    );
+  }
+
   return (
-    <div className="space-y-8">
+    <div className="min-h-screen bg-slate-50">
+      <section className="border-b border-[#438BC4]/25 bg-[#12284B] py-8 text-white">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6">
+          <p className="text-xs font-bold uppercase tracking-widest text-[#8CC1E9]">
+            Firebase Institutional CMS • Notices (V–XII), Alumni, Donations &amp; Media
+          </p>
+          <h1 className="mt-1 font-editorial text-3xl font-bold">
+            Headmaster &amp; Admin Upload Studio
+          </h1>
+        </div>
+      </section>
+
+      <div className="mx-auto max-w-7xl space-y-8 px-4 py-10 sm:px-6">
+        <StaffPwaInstallManager variant="dashboard" />
+
       {/* Verified Staff Bar */}
       <div className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-[#438BC4]/25 bg-white p-5 shadow-xs">
         <div className="flex items-center gap-3.5">
@@ -560,6 +640,16 @@ export function StaffDashboardClient({
         </div>
 
         <div className="flex flex-wrap items-center gap-2.5">
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            onClick={() => handleSetUiMode(true)}
+            className="border-[#0055A0]/40 bg-[#FFF8E7] text-xs font-bold text-[#12284B] hover:bg-[#8CC1E9]/30"
+          >
+            <Smartphone className="h-3.5 w-3.5 text-[#0055A0]" aria-hidden="true" />
+            <span>Simple HM Mobile App View</span>
+          </Button>
           <Link
             href="/staff-portal/notices"
             className="inline-flex items-center gap-1.5 rounded-lg border border-[#438BC4]/35 bg-[#FFF8E7] px-3.5 py-2 text-xs font-bold text-[#12284B] hover:bg-[#8CC1E9]/30"
@@ -1347,6 +1437,7 @@ export function StaffDashboardClient({
       )}
         </div>
       )}
+      </div>
     </div>
   );
 }

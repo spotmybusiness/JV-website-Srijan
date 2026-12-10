@@ -7,6 +7,7 @@ import {
   isFirebaseAdminConfigured,
   isFirebaseConfigured,
 } from '@/lib/firebase/config';
+import { StaffPwaInstallManager } from '@/components/staff-portal/StaffPwaInstallManager';
 import { StaffUnifiedLoginClient } from '@/components/staff-portal/StaffUnifiedLoginClient';
 
 export const dynamic = 'force-dynamic';
@@ -38,7 +39,8 @@ export default async function StaffPortalLoginPage() {
         className="pointer-events-none absolute inset-0 bg-gradient-to-br from-[#12284B]/86 via-[#12284B]/78 to-[#0055A0]/70"
       />
 
-      <div className="relative z-10 w-full max-w-md">
+      <div className="relative z-10 w-full max-w-md space-y-4">
+        <StaffPwaInstallManager variant="login" />
         <StaffUnifiedLoginClient
           initialMode="headmaster"
           firebaseConfigured={isFirebaseConfigured()}
